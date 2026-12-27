@@ -1,29 +1,12 @@
-/* VOM environment switch: test hosts use the isolated test Supabase project,
-   every other host uses production. Publishable keys are safe to ship. */
-(function () {
-  var host = (window.location.hostname || "").toLowerCase();
-  var path = (window.location.pathname || "").toLowerCase();
-  var isTest =
-    host === "" ||
-    host === "localhost" ||
-    host === "127.0.0.1" ||
-    host === "::1" ||
-    (host.endsWith(".github.io") && !path.startsWith("/vom-shop-live/")) ||
-    (host.endsWith(".vercel.app") &&
-      (host.includes("preview") || host.startsWith("vitamin-order-manager-shop-preview")));
-  window.VOM_CONFIG = {
-    environment: isTest ? "test" : "production",
-    isTest: isTest,
-    supabaseUrl: isTest
-      ? "https://ocfktmzyriqbgckhnnji.supabase.co"
-      : "https://sygxbenfjjpwubilncat.supabase.co",
-    supabaseAnonKey: isTest
-      ? "sb_publishable_7hcsXD7WJU2ayhWlfPZF6g_4pqP2NEi"
-      : "sb_publishable_cuVQInV7fWiUVhfbOlTXlg_I4Z6ltmb"
-  };
-  document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll("[data-vom-test-banner]").forEach(function (el) {
-      el.hidden = !isTest;
-    });
-  });
-})();
+/* Statikus shop -> SaaS ÉLES (universal-business-platform, gkbmlxplufepjmbttuzj).
+   ELŐKÉSZÍTÉS: még nem élesítve, push nélkül. Csak publishable kulcs kerülhet bele,
+   dashboardból (Project Settings > API), nem chatből. Service kulcs SOHA. */
+window.VOM_CONFIG = {
+  environment: "saas-production", isTest: false,
+  supabaseUrl: "https://gkbmlxplufepjmbttuzj.supabase.co",
+  supabaseAnonKey: "sb_publishable_kMgB-4fxfnn18e3cswSxag_Z-upYIUZ", // éles SaaS dashboardból töltendő
+  organizationId: "c5540e5b-5012-4316-aee1-cf43b18841c1",
+  tables: { products: "shop_products", categories: "shop_categories",
+    productCategories: "shop_product_categories", exchangeRates: "exchange_rates" },
+  submitRpc: "submit_shop_reservation"
+};
