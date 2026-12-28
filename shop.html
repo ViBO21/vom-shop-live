@@ -608,6 +608,199 @@ function chatRestoreMemory(){
 }
 function chatPlainText(value){return String(value||"").replace(/<\/?[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;/g,"'").replace(/\s+/g," ").trim()}
 function chatTokens(value){return chatPlainText(value).toLocaleLowerCase("hu").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^\p{L}\p{N}]+/u).filter(Boolean)}
+// Shared catalogue search for the chat assistant (shop + product page).
+// Question words are filtered out, ingredient names are matched through
+// Hungarian/English synonym groups, and results are relevance-ranked.
+const CHAT_SYNONYM_GROUPS=[
+ ["kalium","potassium","potassio"],
+ ["magnezium","magnesium","magnesio"],
+ ["kalcium","calcium","calcio"],
+ ["vas","iron","ferro"],
+ ["cink","zinc","zinco"],
+ ["szelen","selenium","selenio"],
+ ["jod","iodine","iodio"],
+ ["krom","chromium"],
+ ["rez","copper"],
+ ["mangan","manganese"],
+ ["molibden","molybdenum"],
+ ["boron","bor"],
+ ["krem","silicon","silica","szilicium"],
+ ["natrium","sodium"],
+ ["klorid","chloride"],
+ ["foszfor","phosphorus"],
+ ["feherje","protein","proteina"],
+ ["kollagen","collagen","collagene"],
+ ["rost","fiber","fibre"],
+ ["omega","halolaj","epa","dha"],
+ ["probiotikum","probiotic","probiotici"],
+ ["prebiotikum","prebiotic"],
+ ["enzim","enzyme","enzima"],
+ ["antioxidans","antioxidant"],
+ ["elektrolit","electrolyte","electrolytes","elettroliti"],
+ ["kreatin","creatine","creatina"],
+ ["kurkuma","turmeric","kurkumin","curcumin","curcuma"],
+ ["gyomber","ginger","zenzero"],
+ ["fokhagyma","garlic","aglio"],
+ ["ginzeng","ginseng"],
+ ["melatonin","melatonina"],
+ ["biotin","biotina"],
+ ["folat","folate","folsav","folic"],
+ ["niacin","niacina"],
+ ["riboflavin","riboflavina"],
+ ["tiamin","thiamin","thiamine","tiamina"],
+ ["piridoxin","pyridoxine"],
+ ["kobalamin","cobalamin"],
+ ["aszkorbinsav","ascorbic"],
+ ["kolekalciferol","cholecalciferol"],
+ ["tokoferol","tocopherol"],
+ ["menakinon","menaquinone"],
+ ["retinol","retinolo"],
+ ["lutein","luteina"],
+ ["zeaxantin","zeaxanthin"],
+ ["likopin","lycopene"],
+ ["koenzim","coenzyme","q10","ubikinon","ubiquinone"],
+ ["glutation","glutathione","glutatione"],
+ ["taurin","taurine","taurina"],
+ ["glicin","glycine","glicina","glicinat","glycinate"],
+ ["lizin","lysine","lisina"],
+ ["triptofan","tryptophan","triptofano"],
+ ["teanin","theanine","teanina"],
+ ["karnozin","carnosine"],
+ ["inozitol","inositol","inositolo"],
+ ["kolin","choline","colina"],
+ ["lecitin","lecithin","lecitina"],
+ ["klorella","chlorella"],
+ ["csalan","nettle","ortica"],
+ ["mariatovis","silymarin","szilimarin","cardo"],
+ ["articsoka","artichoke","carciofo"],
+ ["edesgyoker","licorice","liquirizia"],
+ ["borsmenta","peppermint","menta"],
+ ["kamilla","chamomile","camomilla"],
+ ["levendula","lavender","lavanda"],
+ ["citromfu","melissa"],
+ ["kasvirag","echinacea"],
+ ["propolisz","propolis","propoli"],
+ ["mehpempo","royal"],
+ ["viragpor","pollen","polline"],
+ ["almaecet","aceto"],
+ ["c-vitamin","ascorbico"],
+ ["d-vitamin","d3"],
+ ["b-vitamin","b-complex","b-komplex"],
+ ["multivitamin","multivitaminico"],
+ ["vitamin","vitamina","vitamine"],
+ ["asvanyi","mineral","minerali"],
+ ["kapszula","capsule","capsules","capsula"],
+ ["tabletta","tablet","tablets","compressa","compresse"],
+ ["por","powder","polvere"],
+ ["olaj","oil","olio"],
+ ["csepp","drops","gocce"],
+ ["italpor","shake","frullato"],
+ ["vegan","vegano"],
+ ["glutenmentes","gluten"],
+ ["cukormentes","sugar"],
+ ["izület","izulet","joint","articolazioni"],
+ ["alvás","alvas","sleep","sonno"],
+ ["immun","immune","immunitario"],
+ ["emesztes","digestive","digestione"],
+ ["haj","hair","capelli"],
+ ["skin","pelle"],
+ ["csont","bone","ossa"],
+ ["sziv","heart","cuore"],
+ ["agy","brain","cervello"],
+ ["energia","energy"]
+];
+const CHAT_SYNONYM_MAP=(()=>{const m=new Map();for(const g of CHAT_SYNONYM_GROUPS)for(const t of g)m.set(t,g);return m})();
+const CHAT_STOPWORDS=new Set(("keresek szeretnek szeretnem milyen melyik melyikben miben mit mi tudsz tudna ajanlasz ajanlani ajanlj ajanlanal ajanlat termek termeket termekek termekrol termeknel neked nekem kerlek van vannak vagy es egy ami amit rola mondj mutass mutat mutasson talalhato nalatok nalunk kinalatban kinalat arra valo lehet kapni leirasa leiras tudni az a azt is hogyan mely hogyan legtobb legkevesebb legmagasabb legalacsonyabb legnagyobb legkisebb legerosebb legjobb legolcsobb legdragabb tobb kevesebb per adag adagonkent adagban tartalmaz tartalmazo tartalmazza mennyit mennyi mennyiben erdemes jo rossz hatas hatasa mire segit segitenek hasznaljak szedjek szedni kellene kene szerint velemeny tapasztalat kerdes kerdezem ismeretlen erdekel erdeklodom szeretnek venni vasarolni rendeles rendelni kosarba tudom tudunk volna lenne legyen vannak-e van-e the and for with what which most highest lowest best per serving dose contains contain looking search find show recommend please product products supplement supplements").split(/\s+/));
+function chatNormalizeText(value){return String(value||"").replace(/<\/?[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;/g,"'").toLocaleLowerCase("hu").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
+function chatStemToken(t){let x=t;for(const suffix of ["okkal","ekkel","kent","nak","nek","ban","ben","bol","rol","tol","hoz","hez","nal","nel","val","vel","ba","be","ra","re","at","et","ot","ok","ek","ak","unk","juk","tok","tek"])if(x.length>=suffix.length+3&&x.endsWith(suffix)){x=x.slice(0,-suffix.length);break}return x}
+function chatQueryGroups(question){
+ const raw=chatNormalizeText(question).split(/[^a-z0-9]+/).filter(Boolean);
+ const groups=[];const seen=new Set();
+ for(let i=0;i<raw.length;i++){
+  const t=raw[i];
+  // "c vitamin" / "d3 vitamin" style queries: keep the letter with vitamin.
+  if((t==="c"||t==="d"||t==="b"||t==="a"||t==="e"||t==="k")&&/^vitamin/.test(raw[i+1]||"")){const key=t+"-vitamin";if(!seen.has(key)){seen.add(key);groups.push({label:key,terms:CHAT_SYNONYM_MAP.get(key)||[t,"vitamin"]})}i++;continue}
+  if(t.length<2||CHAT_STOPWORDS.has(t))continue;
+  if(/^vitamin/.test(t)&&groups.length)continue; // "c vitamint": letter group already added
+  if(/^(feherje|protein)(por|port|porok)?$/.test(t)&&t.length>7){for(const key of ["feherje","por"])if(!seen.has(key)){seen.add(key);groups.push({label:key,terms:CHAT_SYNONYM_MAP.get(key)||[key]})}continue}
+  const stem=chatStemToken(t);
+  if(CHAT_STOPWORDS.has(stem))continue;
+  const terms=CHAT_SYNONYM_MAP.get(t)||CHAT_SYNONYM_MAP.get(stem)||[stem];
+  const key=terms[0];
+  if(seen.has(key))continue;
+  seen.add(key);
+  groups.push({label:t,terms});
+ }
+ return groups;
+}
+function chatIngredientAmount(text,terms){
+ // Amount stated after the ingredient name ("kálium 317 mg"), converted
+ // to mg. The most frequently stated value wins, which filters out
+ // serving sizes and daily-reference mentions. Approximate by design:
+ // labels differ, so callers add a caveat.
+ const plain=chatNormalizeText(text);
+ const counts=new Map();
+ for(const term of terms){
+  let idx=plain.indexOf(term);
+  while(idx>=0){
+   const window=plain.slice(idx+term.length,idx+term.length+40);
+   const m=window.match(/(\d+(?:[.,]\d+)?)\s*(mcg|ug|mg|g)\b/);
+   if(m){
+    let v=parseFloat(m[1].replace(",","."));
+    if(m[2]==="g")v*=1000;else if(m[2]==="mcg"||m[2]==="ug")v/=1000;
+    if(v>0&&v<=10000)counts.set(v,(counts.get(v)||0)+1);
+   }
+   idx=plain.indexOf(term,idx+term.length);
+  }
+ }
+ let best=0,bestCount=0;
+ for(const [v,c] of counts)if(c>bestCount||(c===bestCount&&v<best)){best=v;bestCount=c}
+ return best;
+}
+function chatSearchProducts(items,question){
+ const groups=chatQueryGroups(question);
+ if(!groups.length)return {found:[],matched:[],groups,superlative:false};
+ const q=chatNormalizeText(question);
+ const superlative=/legtobb|legmagasabb|legnagyobb|legerosebb|most|highest/.test(q);
+ const scored=(items||[]).map(p=>{
+  const nameText=chatNormalizeText([p.name,p.brand,p.variant].filter(Boolean).join(" "));
+  const catText=chatNormalizeText([...(p.shop_categories||[]).map(x=>x.name),p.category].filter(Boolean).join(" "));
+  const descText=chatNormalizeText(p.description||"");
+  const nameTokens=new Set(nameText.split(/[^a-z0-9]+/).filter(Boolean).map(chatStemToken));
+  const catTokens=new Set(catText.split(/[^a-z0-9]+/).filter(Boolean).map(chatStemToken));
+  let score=0,matchedGroups=0,nameHit=false;const matched=[];
+  for(const g of groups){
+   let hit=false;
+   for(const term of g.terms){
+    const stem=chatStemToken(term);
+    const inText=(text,tokens)=>term.length<4?tokens.has(stem):text.includes(term);
+    if(inText(nameText,nameTokens)){score+=12;hit=true;nameHit=true;break}
+    if(inText(catText,catTokens)){score+=8;hit=true;break}
+    if(term.length<4?new RegExp("(^|[^a-z0-9])"+term+"([^a-z0-9]|$)").test(descText):descText.includes(term)){
+     const freq=Math.min(5,descText.split(term).length-1);
+     score+=2+freq;hit=true;break;
+    }
+   }
+   if(hit){matchedGroups++;matched.push(g.label)}
+  }
+  const coverage=groups.length?matchedGroups/groups.length:0;
+  const qualifies=nameHit||coverage>=0.5||(groups.length===1&&matchedGroups===1);
+  let amount=0;
+  if(superlative&&qualifies)amount=chatIngredientAmount([p.name,p.description].filter(Boolean).join(" "),groups[0].terms);
+  return {p,score:score+coverage*20,qualifies,matched,amount};
+ }).filter(x=>x.qualifies&&x.score>0);
+ scored.sort((a,b)=>{
+  if(superlative&&(b.amount-a.amount))return b.amount-a.amount;
+  return b.score-a.score;
+ });
+ const found=scored.slice(0,8);
+ return {found:found.map(x=>x.p),matched:[...new Set(found.flatMap(x=>x.matched))],groups,superlative,amounts:found.map(x=>x.amount)};
+}
+function chatSearchIntro(result){
+ if(result.superlative&&result.groups.length)
+  return "A leírásban szereplő "+result.groups[0].label+" mennyiség alapján ezeket találtam (a pontos adagonkénti értéket a termék címkéjén ellenőrizd):";
+ return "Ezeket a termékeket találtam a katalógus nevében vagy leírásában"+(result.matched&&result.matched.length?" (egyező kifejezés: "+result.matched.join(", ")+")":"")+":";
+}
 function chatAnswer(question){
  const q=question.toLocaleLowerCase("hu").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
  if(/(^|\s)(adam|adammal|adamnak)(\s|$)/.test(q)||/^(vele|emberrel|szemelyes segitseg)$/.test(q))return {type:"contact",text:"Rendben! Itt tudsz közvetlenül üzenetet küldeni Ádámnak Messengerben:"};
@@ -631,39 +824,15 @@ function chatAnswer(question){
  if(/szia|hell[oó]|j[oó] napot/.test(q))return {type:"text",text:"Szia! A termékkatalógus nevében és leírásában tudok keresni. Kérdezhetsz összetevőkről, kiszerelésről, márkákról vagy a termékek leírásában szereplő tulajdonságokról."};
  if(/foglal|rendel|kos[aá]r|v[aá]s[aá]rol/.test(q))return {type:"text",text:PREVIEW_MODE?"Az előnézeti oldalon a foglalásküldés tesztelési okból le van tiltva. A működő webshopban a kosárból tudod elküldeni a foglalást; ez még nem végleges megrendelés.":"A termékeket tedd a kosárba, majd add meg az elérhetőségeidet és küldd el a foglalást. Ez még nem végleges megrendelés."};
  if(/kateg[oó]ri/.test(q))return {type:"text",text:"A kategóriák között a kereső alatti gombokkal vagy a kategóriaszűrővel tudsz böngészni. Terméknévre, márkára és a termékleírásban szereplő kifejezésekre is rákereshetek."};
- const stop=new Set(["keresek","szeretnek","milyen","melyik","tudsz","ajanlasz","ajanlani","ajanlat","termek","termeket","termekek","nekem","kerlek","van","vannak","vagy","es","egy","ami","amit","rola","mondj","mutass","talalhato","nalatok","kinalatban","kinalat","mi","mit","arra","valo","való","lehet","kapni","leirasa","leiras","termeknel","termekrol","tudni","szeretnek","mutat","mutasson","ajanlj","ajanlani","ajanlanal","kerlek","nekem","az","a","azt","is","hogyan","mely","milyen","vannak"]);
- const synonyms={"c":["c","vitamin","c-vitamin","aszkorbinsav","ascorbic"],"d":["d","d3","d-vitamin","kolekalciferol"],"d3":["d3","d-vitamin","kolekalciferol"],"feherje":["feherje","protein"],"protein":["protein","feherje"],"magnezium":["magnezium","magnesium"],"magnesium":["magnesium","magnezium"],"kollagen":["kollagen","collagen"],"collagen":["collagen","kollagen"],"omega":["omega","halolaj","epa","dha"]};
- const stem=t=>{let x=t;for(const suffix of ["tok","tek","tök","nak","nek","ban","ben","val","vel","rol","ről","hoz","hez","höz","ra","re","ba","be","on","en","ön","at","et","ot","öt","ok","ek","ök","ak","eik","ai","ei"])if(x.length>suffix.length+3&&x.endsWith(suffix)){x=x.slice(0,-suffix.length);break}return x};
- const tokens=[...new Set(chatTokens(q).filter(t=>t.length>1&&!stop.has(t)).map(stem))];
- const expanded=[...new Set(tokens.flatMap(t=>synonyms[t]||[t]))];
-
- if(!expanded.length)return {type:"text",text:"Írd meg a keresett összetevőt, terméknevet vagy tulajdonságot, és megkeresem a katalógusban."};
- const found=products.map(p=>{
-  const name=chatTokens([p.name,p.brand,p.variant].filter(Boolean).join(" ")).map(stem);
-  const desc=chatTokens(p.description).map(stem);
-  const cats=chatTokens([...(p.shop_categories||[]).map(x=>x.name),p.category].filter(Boolean).join(" ")).map(stem);
-  let nameHits=0,catHits=0,descHits=0;const matched=[];
-  for(const t of expanded){
-   const inName=name.includes(t),inCat=cats.includes(t),inDesc=desc.includes(t);
-   if(inName){nameHits++;matched.push(t)}
-   else if(inCat){catHits++;matched.push(t)}
-   else if(inDesc){descHits++;matched.push(t)}
-  }
-  // Names and supplier categories establish product relevance. Description-only
-  // matches need at least two distinct query terms, preventing incidental mentions.
-  const strong=nameHits+catHits;
-  const qualifies=strong>0||(expanded.length>=2&&descHits>=2)||(expanded.length===1&&descHits===1);
-  const score=nameHits*10+catHits*8+descHits*2;
-  return {p,score,qualifies,matched:[...new Set(matched)]};
- }).filter(x=>x.qualifies&&x.score>=2).sort((a,b)=>b.score-a.score).slice(0,8);
- if(found.length)return {type:"products",products:found.map(x=>x.p),matched:[...new Set(found.flatMap(x=>x.matched))]};
+ const result=chatSearchProducts(products,q);
+ if(result.found.length)return {type:"products",products:result.found,matched:result.matched,intro:chatSearchIntro(result)};
  if(/adagol|d[oó]zis|mell[eé]khat[aá]s|gy[oó]gyszer|terhess|szoptat|diagn[oó]zis|kezel[eé]s|autoimmun|cukorbeteg|v[eé]rnyom[aá]s/.test(q))return {type:"contact",text:"A katalógusban nem találtam olyan termékleírást, amely ezt a kérdést megbízhatóan megválaszolná. Egészségügyi állapothoz, gyógyszerszedéshez vagy adagoláshoz kapcsolódó tanácsot nem adok találgatás alapján. Ilyen kérdésben kezelőorvossal egyeztess."};
  return {type:"text",text:"A katalógusban most nem találtam egyértelmű egyezést a termékek nevében vagy leírásában. Próbálj meg egy konkrét összetevőt, márkát vagy terméktulajdonságot megadni."};
 }
-function chatRenderProducts(items,matched=[],preserveContext=false,restore=false){
+function chatRenderProducts(items,matched=[],preserveContext=false,restore=false,introText=""){
  if(!preserveContext)lastChatProducts=items.slice();
  if(!restore){chatHistory.push({type:"products",ids:items.map(p=>p.id),matched});saveChatMemory()}
- const box=$("vomChatMessages"),intro=document.createElement("div");intro.className="vom-chat-message bot";intro.textContent="Ezeket a termékeket találtam a katalógus nevében vagy leírásában"+(matched.length?" (egyező kifejezés: "+matched.join(", ")+")":"")+":";box.appendChild(intro);
+ const box=$("vomChatMessages"),intro=document.createElement("div");intro.className="vom-chat-message bot";intro.textContent=introText||("Ezeket a termékeket találtam a katalógus nevében vagy leírásában"+(matched.length?" (egyező kifejezés: "+matched.join(", ")+")":"")+":");box.appendChild(intro);
  items.forEach(p=>{const card=document.createElement("div");card.className="vom-chat-card";const unavail=!!p.unavailable;card.innerHTML=(p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy">':'')+'<div class="vom-chat-card-body"><a class="vom-chat-card-name" href="product.html?id='+encodeURIComponent(p.id)+'">'+esc(p.name)+'</a>'+([p.brand,p.variant].filter(Boolean).length?'<div class="vom-chat-card-meta">'+esc([p.brand,p.variant].filter(Boolean).join(" · "))+'</div>':'')+(unavail?'<span class="vom-chat-card-unavail">Nem elérhető</span>':'')+'<div class="vom-chat-card-price">'+esc(priceInfo(p).main)+'</div><div class="vom-chat-card-actions"><a class="vom-chat-card-view" href="product.html?id='+encodeURIComponent(p.id)+'">Megnézem</a><button type="button" class="vom-chat-card-add" data-chat-add="'+esc(p.id)+'"'+(unavail?' disabled':'')+'>'+(unavail?'Nem elérhető':'Kosárba')+'</button></div></div>';box.appendChild(card)});
  box.scrollTop=box.scrollHeight;
 }
@@ -691,7 +860,7 @@ function chatShowContactLink(restore=false){
  const box=$("vomChatMessages"),link=document.createElement("a");link.href="https://m.me/nemes.adam.9";link.target="_blank";link.rel="noopener noreferrer";link.className="vom-chat-contact-link";link.textContent="Üzenet küldése Ádámnak Messengerben";box.appendChild(link);box.scrollTop=box.scrollHeight;
  if(!restore){chatHistory.push({type:"contact"});saveChatMemory()}
 }
-function chatAsk(q){chatSay(q,"user");const result=chatAnswer(q);if(result.type==="products"){chatRenderProducts(result.products,result.matched)}else if(result.type==="recommendation"){chatSay(result.text,"bot");chatRenderProducts(result.products||[result.product],["az előző keresésed találatai közül"],true)}else if(result.type==="contact"){chatSay(result.text);chatShowContactLink()}else{chatSay(result.text,"bot")}}
+function chatAsk(q){chatSay(q,"user");const result=chatAnswer(q);if(result.type==="products"){chatRenderProducts(result.products,result.matched,false,false,result.intro)}else if(result.type==="recommendation"){chatSay(result.text,"bot");chatRenderProducts(result.products||[result.product],["az előző keresésed találatai közül"],true)}else if(result.type==="contact"){chatSay(result.text);chatShowContactLink()}else{chatSay(result.text,"bot")}}
 $("vomChatForm").addEventListener("submit",e=>{e.preventDefault();const q=$("vomChatInput").value.trim();if(!q)return;$("vomChatInput").value="";chatAsk(q)});
 document.querySelectorAll("[data-chat-quick]").forEach(b=>b.addEventListener("click",()=>chatAsk(b.dataset.chatQuick)));
 $("vomChatMessages").addEventListener("click",e=>{const b=e.target.closest("[data-chat-add]");if(!b||b.disabled)return;const id=b.dataset.chatAdd;if(!cart.has(id)&&cart.size>=50){chatSay("A kosár legfeljebb 50 különböző terméket tartalmazhat.");return}cart.set(id,Math.min(100,(cart.get(id)||0)+1));persistCart();renderProducts();renderCart();updateHeaderCart();b.textContent="Kosárba téve ✓";setTimeout(()=>{b.textContent="Kosárba"},1800)});
