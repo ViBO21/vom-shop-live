@@ -249,6 +249,28 @@ body.vom-chat-open #vomChatLauncher,body.vom-chat-open #vomProductChatLauncher{d
 #vomChatLauncher svg,#vomProductChatLauncher svg{flex:0 0 auto;display:block}
 @media(max-width:850px){#vomChatLauncher,#vomProductChatLauncher{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;padding:9px 14px 9px 12px!important;min-height:40px!important;font-size:13.5px!important}}
 </style>
+
+<style>
+/* Responsive audit 2026-12-29 */
+html,body{overflow-x:clip}
+img,video,iframe{max-width:100%}
+.description img,.short-description img{height:auto}
+.description table{display:block;max-width:100%;overflow-x:auto}
+.description,.short-description{overflow-wrap:anywhere}
+.meta-action{min-height:44px}
+.variant-option{min-height:52px}
+.breadcrumbs a{display:inline-block;padding:6px 2px}
+#vomLanguageSwitcher button{height:40px!important}
+footer a{display:inline-block;padding:8px 4px}
+#vomChatClose{min-width:44px;min-height:44px}.vom-chat-quick button{min-height:44px}.vom-chat-clear{min-height:40px}
+@media(max-width:850px){
+ .header-search input,.field input,.field select,.field textarea,.auth-dialog input{font-size:16px}
+ .auth-close{width:40px;height:40px}
+ .gallery-lightbox{padding:60px 12px}
+ .lightbox-prev,.lightbox-next{width:44px;height:44px}
+}
+@media(max-width:380px){.wrap{padding-left:10px;padding-right:10px}.top{margin-left:-10px;margin-right:-10px}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div class="masthead"><a class="brand vom-brand" href="./shop.html" aria-label="VOM – Elérhető egészség"><img src="./logo.svg" alt="VOM – Elérhető egészség"></a><div class="header-search"><input id="headerSearch" type="search" autocomplete="off" placeholder="Keressen terméknévre vagy márkára…"><span class="search-mark">⌕</span><div id="searchSuggestions" class="search-suggestions" hidden role="listbox" aria-label="Keresési javaslatok"></div></div><div class="account-actions"><a class="header-action" href="./shop.html#favorites"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5-8.2 10-8.2 10s-8.2-5-8.2-10A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.2 2.4Z"/></svg><span class="action-label">Kedvencek</span></a><button class="header-action" id="authButton" type="button"><svg class="header-user-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.2-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg><span class="action-label">Bejelentkezés</span></button><a class="header-action cart-header-action" href="./shop.html#cart"><svg class="header-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/></svg><span class="action-label">Kosár</span><span id="headerCartCount" class="header-cart-count">0</span></a></div></div></header>
