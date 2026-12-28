@@ -220,6 +220,27 @@ html{scroll-padding-top:100px}
 }
 @media(max-width:380px){.masthead>.account-actions{gap:1px!important}.account-actions>.header-action,.account-actions>.cart-header-action{width:34px!important;min-width:34px!important;max-width:34px!important;flex-basis:34px!important}#vomLanguageSwitcher button{min-width:28px!important;font-size:9px!important}}
 </style>
+<style>
+/* Chat UI: full-space mobile panel, unified greens, persistent conversation */
+#vomChatLauncher,#vomProductChatLauncher{background:#176b3a!important;color:#fff!important}
+body.vom-chat-open #vomChatLauncher,body.vom-chat-open #vomProductChatLauncher{display:none!important}
+#vomChatPanel,#vomProductChatPanel{width:min(430px,calc(100vw - 32px))!important;height:min(660px,calc(100dvh - 40px))!important;max-height:calc(100dvh - 40px)!important;border-radius:22px!important}
+.vom-chat-head,.vom-product-chat-head{background:#176b3a!important}
+.vom-chat-message.user{background:#176b3a!important;color:#fff!important;border:0!important}
+.vom-product-chat-message.user{background:#176b3a!important;color:#fff!important;border:0!important;align-self:flex-end}
+.vom-chat-quick button{background:#e7f4ec!important;border:1px solid #176b3a!important;color:#176b3a!important}
+.vom-chat-quick button:hover{background:#d3eadb!important}
+#vomChatForm button,#vomProductChatForm button,.vom-chat-card-add{background:#176b3a!important;color:#fff!important}
+.vom-chat-card-view{border:1px solid #176b3a!important;color:#176b3a!important;background:#fff!important}
+.vom-chat-clear{border:1px solid #ffffff88;background:transparent;color:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-left:auto;margin-right:8px}
+.vom-chat-clear:hover{background:#ffffff22}
+@media(max-width:850px){
+ #vomChatPanel,#vomProductChatPanel{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important}
+ #vomChatPanel.keyboard-open{height:var(--vom-chat-visible-height,100dvh)!important;bottom:var(--vom-chat-visible-bottom,0)!important;top:auto!important}
+ .vom-chat-message,.vom-product-chat-message{max-width:92%}
+ .vom-chat-card{width:100%;max-width:100%}
+}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div class="masthead"><a class="brand vom-brand" href="./shop.html" aria-label="VOM – Elérhető egészség"><img src="./logo.svg" alt="VOM – Elérhető egészség"></a><div class="header-search"><input id="headerSearch" type="search" autocomplete="off" placeholder="Keressen terméknévre vagy márkára…"><span class="search-mark">⌕</span><div id="searchSuggestions" class="search-suggestions" hidden role="listbox" aria-label="Keresési javaslatok"></div></div><div class="account-actions"><a class="header-action" href="./shop.html#favorites"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5-8.2 10-8.2 10s-8.2-5-8.2-10A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.2 2.4Z"/></svg><span class="action-label">Kedvencek</span></a><button class="header-action" id="authButton" type="button"><svg class="header-user-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.2-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg><span class="action-label">Bejelentkezés</span></button><a class="header-action cart-header-action" href="./shop.html#cart"><svg class="header-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/></svg><span class="action-label">Kosár</span><span id="headerCartCount" class="header-cart-count">0</span></a></div></div></header>
@@ -231,7 +252,7 @@ Nemes Ádám EV · 9022 Győr, Batthyány tér 25. FSZ 2. ajtó · Adószám: 91
 <a href="./aszf.html">ÁSZF</a> · <a href="./adatvedelem.html">Adatvédelmi tájékoztató</a> · <a href="./kapcsolat.html">Kapcsolat</a></footer></main>
 <button id="vomProductChatLauncher" type="button" aria-expanded="false">💬 Segíthetek?</button>
 <section id="vomProductChatPanel" aria-label="VOM termékasszisztens">
- <div class="vom-product-chat-head"><div><strong>VOM termékasszisztens</strong><small>Segítek eligazodni a kínálatban</small></div><button id="vomProductChatClose" type="button" aria-label="Bezárás">×</button></div>
+ <div class="vom-product-chat-head"><div><strong>VOM termékasszisztens</strong><small>Segítek eligazodni a kínálatban</small></div><button class="vom-chat-clear" id="vomProductChatClear" type="button">Beszélgetés törlése</button><button id="vomProductChatClose" type="button" aria-label="Bezárás">×</button></div>
  <div id="vomProductChatMessages"><div class="vom-product-chat-message">Szia! Miben segíthetek? Kérdezhetsz termékekről, márkákról vagy kategóriákról. Ádámnak az alábbi Messenger gombbal tudsz írni.</div></div>
  <div class="vom-product-chat-actions"><a class="vom-chat-messenger" href="https://m.me/nemes.adam.9" target="_blank" rel="noopener noreferrer">💬 Üzenet Ádámnak Messengerben</a><div class="vom-chat-quick"><button type="button" data-chat-quick="Rendelés állapota">Rendelés állapota</button><button type="button" data-chat-quick="Szállítás">Szállítás</button><button type="button" data-chat-quick="Terméket keresek">Terméket keresek</button></div><form id="vomProductChatForm"><input id="vomProductChatInput" placeholder="Írd be a kérdésed…" autocomplete="off" required><button type="submit">Küldés</button></form><p style="font-size:10px;color:#7a887e;margin:8px 2px 0;line-height:1.35">Az itt írt üzenetek nem jutnak el Ádámhoz – személyes üzenethez használd a fenti Messenger gombot.</p></div>
 </section>
@@ -525,26 +546,37 @@ function chatSearchIntro(result){
 }
 const productChatCache={items:null};
 const productChatMessages=$("vomProductChatMessages");
-function productChatSay(text,who){const node=document.createElement("div");node.className="vom-product-chat-message";if(who==="user")node.style.cssText="align-self:flex-end;background:#e4f4e9;color:#164b2b";node.textContent=text;productChatMessages.appendChild(node);productChatMessages.scrollTop=productChatMessages.scrollHeight}
-$("vomProductChatLauncher").addEventListener("click",()=>{const open=$("vomProductChatPanel").classList.toggle("open");$("vomProductChatLauncher").setAttribute("aria-expanded",String(open));$("vomProductChatLauncher").classList.toggle("chat-open",open);if(open&&window.matchMedia("(min-width: 851px)").matches)$("vomProductChatInput").focus()});
-$("vomProductChatClose").addEventListener("click",()=>{$("vomProductChatPanel").classList.remove("open");$("vomProductChatLauncher").setAttribute("aria-expanded","false");$("vomProductChatLauncher").classList.remove("chat-open")});
+const CHAT_MEMORY_KEY="vom_shop_chat_memory_v1";
+let productChatHistory=[],productChatRestored=false;
+function saveProductChatMemory(){try{localStorage.setItem(CHAT_MEMORY_KEY,JSON.stringify({updatedAt:Date.now(),items:productChatHistory.slice(-60)}))}catch{}}
+function productChatSay(text,who,restore=false){const node=document.createElement("div");node.className="vom-product-chat-message"+(who==="user"?" user":"");node.textContent=text;productChatMessages.appendChild(node);productChatMessages.scrollTop=productChatMessages.scrollHeight;if(!restore){productChatHistory.push({type:"text",text,who:who||"bot"});saveProductChatMemory()}}
+function productChatContactLink(restore=false){const a=document.createElement("a");a.className="vom-product-chat-link";a.href="https://m.me/nemes.adam.9";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Üzenet küldése Ádámnak Messengerben";productChatMessages.appendChild(a);productChatMessages.scrollTop=productChatMessages.scrollHeight;if(!restore){productChatHistory.push({type:"contact"});saveProductChatMemory()}}
+async function productChatLoadCatalog(){if(productChatCache.items)return productChatCache.items;const all=[];for(let offset=0;offset<3000;offset+=1000){const page=await rest("shop_products?organization_id=eq.c5540e5b-5012-4316-aee1-cf43b18841c1&select=id,name,brand,variant,description,image_url,customer_price,customer_currency,catalog_issue&active=eq.true&catalog_status=eq.ready&order=name.asc&limit=1000&offset="+offset);all.push(...page);if(page.length<1000)break}productChatCache.items=all;return all}
+function productChatRenderCard(p){const card=document.createElement("div");card.className="vom-chat-card";const unavail=isUnavailable(p);card.innerHTML=(p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy">':'')+'<div class="vom-chat-card-body"><a class="vom-chat-card-name" href="./product.html?id='+encodeURIComponent(p.id)+'&openChat=1">'+esc(p.name)+'</a>'+([p.brand,p.variant].filter(Boolean).length?'<div class="vom-chat-card-meta">'+esc([p.brand,p.variant].filter(Boolean).join(" · "))+'</div>':'')+(unavail?'<span class="vom-chat-card-unavail">Nem elérhető</span>':'')+'<div class="vom-chat-card-price">'+esc(money(p.customer_price,p.customer_currency||"HUF"))+'</div><div class="vom-chat-card-actions"><a class="vom-chat-card-view" href="./product.html?id='+encodeURIComponent(p.id)+'&openChat=1">Megnézem</a><button type="button" class="vom-chat-card-add" data-chat-add="'+esc(p.id)+'"'+(unavail?' disabled':'')+'>'+(unavail?'Nem elérhető':'Kosárba')+'</button></div></div>';productChatMessages.appendChild(card);productChatMessages.scrollTop=productChatMessages.scrollHeight}
+async function productChatRestoreMemory(){if(productChatRestored)return;productChatRestored=true;try{const saved=JSON.parse(localStorage.getItem(CHAT_MEMORY_KEY)||"null");if(!saved||Date.now()-Number(saved.updatedAt)>7*24*60*60*1000||!Array.isArray(saved.items)||!saved.items.length)return;productChatHistory=saved.items.slice(-60);let catalog=null;for(const item of productChatHistory){if(item.type==="text")productChatSay(item.text,item.who,true);else if(item.type==="contact")productChatContactLink(true);else if(item.type==="products"){if(!catalog)catalog=await productChatLoadCatalog();(item.ids||[]).map(id=>catalog.find(p=>p.id===id)).filter(Boolean).forEach(productChatRenderCard)}}}catch{}}
+function productChatSetOpen(open){$("vomProductChatPanel").classList.toggle("open",open);document.body.classList.toggle("vom-chat-open",open);$("vomProductChatLauncher").setAttribute("aria-expanded",String(open));$("vomProductChatLauncher").classList.toggle("chat-open",open);if(open)productChatRestoreMemory()}
+$("vomProductChatLauncher").addEventListener("click",()=>{const open=!$("vomProductChatPanel").classList.contains("open");productChatSetOpen(open);if(open&&window.matchMedia("(min-width: 851px)").matches)$("vomProductChatInput").focus()});
+$("vomProductChatClose").addEventListener("click",()=>{productChatSetOpen(false);saveProductChatMemory()});
+$("vomProductChatClear")?.addEventListener("click",()=>{productChatHistory=[];try{localStorage.removeItem(CHAT_MEMORY_KEY)}catch{}productChatMessages.innerHTML='<div class="vom-product-chat-message">Szia! Miben segíthetek? Kérdezhetsz termékekről, márkákról vagy kategóriákról. Ádámnak az alábbi Messenger gombbal tudsz írni.</div>'});
+window.addEventListener("beforeunload",saveProductChatMemory);
+if(new URLSearchParams(location.search).get("openChat")==="1")setTimeout(()=>productChatSetOpen(true),150);
 $("vomProductChatForm").addEventListener("submit",async e=>{
  e.preventDefault();const q=$("vomProductChatInput").value.trim();if(!q)return;$("vomProductChatInput").value="";productChatSay(q,"user");
  const normalized=q.toLocaleLowerCase("hu").replace(/[áàâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[íìîï]/g,"i").replace(/[óòôöő]/g,"o").replace(/[úùûüű]/g,"u").trim();
  if(/(^|\\s)(adam|adammal|adamnak)(\\s|$)/.test(normalized)||/^(vele|emberrel|szemelyes segitseg)$/.test(normalized)){
-  productChatSay("Rendben! Itt tudsz közvetlenül üzenetet küldeni Ádámnak Messengerben:");const a=document.createElement("a");a.className="vom-product-chat-link";a.href="https://m.me/nemes.adam.9";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Üzenet küldése Ádámnak Messengerben";productChatMessages.appendChild(a);productChatMessages.scrollTop=productChatMessages.scrollHeight;return;
+  productChatSay("Rendben! Itt tudsz közvetlenül üzenetet küldeni Ádámnak Messengerben:");productChatContactLink();return;
  }
  if(/rendeles allapota|rendelesem|hol tart|statusz/.test(normalized)){productChatSay("A rendelésed állapotáról Ádám tud tájékoztatni Messengerben a fenti gombbal, vagy e-mailben: adam.nemes21@gmail.com. Írd meg a rendelési kódodat (pl. VOM-XXXXXXXX), és utánanézünk.");return}
  if(/szallitas|szallitasi|atvetel|kiszallitas|futar/.test(normalized)){productChatSay("Személyes átvétel Budapesten, egyeztetett helyen lehetséges. Szállítás esetén a módot, díjat és határidőt a rendelés visszaigazolásában egyeztetjük. Fizetés: átutalás, Revolut vagy készpénz.");return}
  if(normalized==="termeket keresek"){productChatSay("Írd meg, milyen terméket, összetevőt vagy márkát keresel (pl. magnézium, kollagén, C-vitamin), és megmutatom a találatokat képpel és árral.");return}
  try{
-  if(!productChatCache.items){const all=[];for(let offset=0;offset<3000;offset+=1000){const page=await rest("shop_products?organization_id=eq.c5540e5b-5012-4316-aee1-cf43b18841c1&select=id,name,brand,variant,description,image_url,customer_price,customer_currency,catalog_issue&active=eq.true&catalog_status=eq.ready&order=name.asc&limit=1000&offset="+offset);all.push(...page);if(page.length<1000)break}productChatCache.items=all}
-  const result=chatSearchProducts(productChatCache.items,q);
+  const catalog=await productChatLoadCatalog();
+  const result=chatSearchProducts(catalog,q);
   const hits=result.found;
   if(!hits.length){productChatSay("Most nem találtam egyértelmű egyezést a katalógusban. Próbálj meg egy konkrét terméknevet, márkát vagy összetevőt.");return}
   productChatSay(chatSearchIntro(result));
-  hits.forEach(p=>{const card=document.createElement("div");card.className="vom-chat-card";const unavail=isUnavailable(p);card.innerHTML=(p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy">':'')+'<div class="vom-chat-card-body"><a class="vom-chat-card-name" href="./product.html?id='+encodeURIComponent(p.id)+'">'+esc(p.name)+'</a>'+([p.brand,p.variant].filter(Boolean).length?'<div class="vom-chat-card-meta">'+esc([p.brand,p.variant].filter(Boolean).join(" · "))+'</div>':'')+(unavail?'<span class="vom-chat-card-unavail">Nem elérhető</span>':'')+'<div class="vom-chat-card-price">'+esc(money(p.customer_price,p.customer_currency||"HUF"))+'</div><div class="vom-chat-card-actions"><a class="vom-chat-card-view" href="./product.html?id='+encodeURIComponent(p.id)+'">Megnézem</a><button type="button" class="vom-chat-card-add" data-chat-add="'+esc(p.id)+'"'+(unavail?' disabled':'')+'>'+(unavail?'Nem elérhető':'Kosárba')+'</button></div></div>';productChatMessages.appendChild(card)});
-  productChatMessages.scrollTop=productChatMessages.scrollHeight;
+  productChatHistory.push({type:"products",ids:hits.map(p=>p.id),matched:result.matched||[]});saveProductChatMemory();
+  hits.forEach(productChatRenderCard);
  }catch(err){productChatSay("A termékkatalógus most nem érhető el. Kérlek, próbáld újra később.")}
 });
 document.querySelectorAll("[data-chat-quick]").forEach(b=>b.addEventListener("click",()=>{$("vomProductChatInput").value=b.dataset.chatQuick;$("vomProductChatForm").requestSubmit()}));
