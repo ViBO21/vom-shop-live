@@ -456,6 +456,17 @@ header.top{position:sticky!important;top:0!important;z-index:1000!important;box-
 #categoryChips.category-chips{position:static!important;top:auto!important;display:flex!important;visibility:visible!important;opacity:1!important}
 @media(min-width:851px){#categoryChips.category-chips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(max-width:850px){#categoryChips.category-chips{display:flex!important;flex-flow:row nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;margin:10px 0 18px!important;padding:2px 1px 9px!important}}
+
+/* Category tree: main groups + subcategories, short names, all visible (no horizontal scroll) */
+#categoryChips.category-chips{display:block!important;overflow:visible!important;padding:14px max(16px,calc((100vw - 1484px)/2)) 16px!important;margin:0!important;background:#fff;border-bottom:1px solid #edf1f4}
+.cat-main-row{display:flex;flex-wrap:wrap;gap:8px}
+.cat-main-chip{border:1px solid #d5e0d7;background:#f4f8f5;color:#203b2a;border-radius:999px;padding:10px 16px;font:700 13px inherit;cursor:pointer}
+.cat-main-chip:hover,.cat-main-chip.active{background:#176b3a;border-color:#176b3a;color:#fff}
+.cat-sub-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:12px;border-top:1px dashed #dfe8e1}
+.cat-sub-label{width:100%;font:700 11px inherit;letter-spacing:.06em;text-transform:uppercase;color:#6b7d70}
+.cat-sub-chip{border:1px solid #e0e8e2;background:#fff;color:#33513e;border-radius:999px;padding:7px 12px;font:600 12px inherit;cursor:pointer}
+.cat-sub-chip:hover,.cat-sub-chip.active{background:#eaf6ee;border-color:#76bd8e;color:#176b3a}
+@media(max-width:850px){.cat-main-chip{padding:9px 13px;font-size:12px}.cat-sub-chip{padding:7px 11px;font-size:12px}}
 </style>
 </head>
 <body><main class="wrap">
@@ -520,7 +531,41 @@ sb.auth.onAuthStateChange((_event,session)=>{const label=$("authButton")?.queryS
 updateHeaderCart();
 
 function message(t,ok=false){$("message").textContent=t;$("message").className="message "+(ok?"ok":"err")}
-function categoryNames(p){return (p.shop_categories||[]).map(x=>x.name)}
+
+let categoryTree=[];
+const catParts=name=>String(name||"").split(">").map(x=>x.trim()).filter(Boolean);
+const catMain=name=>catParts(name)[0]||"";
+const catShort=name=>{const p=catParts(name);return p[p.length-1]||name};
+function buildCategoryTree(cats){
+ const groups=new Map();
+ for(const c of (cats||[])){if(c.slug==="other")continue;const main=catMain(c.name);if(!groups.has(main))groups.set(main,[]);groups.get(main).push(c)}
+ categoryTree=[...groups.entries()].map(([main,items])=>({main,items:items.sort((a,b)=>catShort(a.name).localeCompare(catShort(b.name),"hu"))}))
+  .sort((a,b)=>b.items.length-a.items.length||a.main.localeCompare(b.main,"hu"));
+ return categoryTree;
+}
+function categorySelectOptions(){
+ return '<option value="">Minden kategória</option>'+categoryTree.map(g=>
+  '<optgroup label="'+esc(g.main)+'"><option value="main:'+esc(g.main)+'">'+esc(g.main)+' – összes</option>'+
+  g.items.map(x=>'<option value="'+esc(x.slug)+'">'+esc(catParts(x.name).slice(1).join(" › ")||catShort(x.name))+'</option>').join("")+'</optgroup>').join("");
+}
+function renderCategoryChips(selected){
+ const sel=selected??$("category").value;
+ const activeMain=sel.startsWith("main:")?sel.slice(5):(categoryTree.find(g=>g.items.some(x=>x.slug===sel))?.main||"");
+ let html='<div class="cat-main-row"><button type="button" class="cat-main-chip'+(!sel?' active':'')+'" data-category="">Minden kategória</button>'+
+  categoryTree.map(g=>'<button type="button" class="cat-main-chip'+(g.main===activeMain?' active':'')+'" data-category="main:'+esc(g.main)+'">'+esc(g.main)+'</button>').join("")+'</div>';
+ const group=categoryTree.find(g=>g.main===activeMain);
+ if(group&&group.items.length>1){
+  html+='<div class="cat-sub-row"><span class="cat-sub-label">'+esc(group.main)+' alkategóriák</span>'+
+   group.items.map(x=>'<button type="button" class="cat-sub-chip'+(x.slug===sel?' active':'')+'" data-category="'+esc(x.slug)+'" title="'+esc(x.name)+'">'+esc(catParts(x.name).slice(1).join(" › ")||catShort(x.name))+'</button>').join("")+'</div>';
+ }
+ $("categoryChips").innerHTML=html;
+}
+function productInCategory(p,k){
+ if(!k)return true;
+ if(k.startsWith("main:"))return (p.shop_categories||[]).some(x=>catMain(x.name)===k.slice(5));
+ return (p.shop_categories||[]).some(x=>x.slug===k);
+}
+function categoryNames(p){return (p.shop_categories||[]).map(x=>catShort(x.name))}
 const CHAT_MEMORY_KEY="vom_shop_chat_memory_v1";
 function saveChatMemory(){try{localStorage.setItem(CHAT_MEMORY_KEY,JSON.stringify({updatedAt:Date.now(),items:chatHistory.slice(-60)}))}catch{}}
 function chatSay(text,who="bot",restore=false){const box=$("vomChatMessages"),node=document.createElement("div");node.className="vom-chat-message "+who;node.textContent=text;box.appendChild(node);box.scrollTop=box.scrollHeight;if(!restore){chatHistory.push({type:"text",text,who});saveChatMemory()}}
@@ -650,7 +695,7 @@ function renderSearchSuggestions(query){
 function renderProducts(){
  const q=$("search").value.toLowerCase(),k=$("category").value,b=$("brand").value,brandParam=new URLSearchParams(location.search).get("brand");
  const searchTokens=q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
- let list=products.filter(p=>(!favoritesOnly||favorites.has(p.id))&&(!k||(p.shop_categories||[]).some(x=>x.slug===k))&&(!b||p.brand===b)&&(!brandParam||p.brand===brandParam)&&(!searchTokens.length||searchTokens.every(token=>{
+ let list=products.filter(p=>(!favoritesOnly||favorites.has(p.id))&&productInCategory(p,k)&&(!b||p.brand===b)&&(!brandParam||p.brand===brandParam)&&(!searchTokens.length||searchTokens.every(token=>{
   const hay=[p.name,p.brand,p.variant,chatPlainText(p.description||"")].filter(Boolean).join(" ").toLocaleLowerCase("hu").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   return hay.includes(token);
  })));
@@ -663,7 +708,7 @@ function renderProducts(){
 }
 function renderCart(){let count=0,total=0,html="",fxMissing=false,hasUnavailable=false;for(const [id,q] of cart){const p=products.find(x=>x.id===id);if(!p)continue;count+=q;const x=priceInfo(p);if(p.unavailable)hasUnavailable=true;if(x.huf===null)fxMissing=true;else total+=x.huf*q;html+='<div class="line"><div><strong>'+esc(p.name)+'</strong>'+(p.unavailable?'<div class="unavail-badge">Nem elérhető – vedd ki a kosárból</div>':'')+'<div class="qty"><button data-dec="'+id+'">−</button>'+q+' db<button data-inc="'+id+'"'+(p.unavailable?' disabled':'')+'>+</button></div></div><strong>'+money((x.huf??0)*q)+'</strong></div>'}$("cartLines").innerHTML=html||"A kosár üres.";$("count").textContent=count?"("+count+" db)":"";$("total").textContent=hasUnavailable?"Nem elérhető termék a kosárban":fxMissing?"Árfolyam hiányzik":money(total);$("submit").disabled=count===0||fxMissing||hasUnavailable}
 async function withLoadTimeout(promise,label){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" – a szerver nem válaszolt 20 másodpercen belül. Frissítsd az oldalt, vagy próbáld újra később.")),20000)})])}finally{clearTimeout(timer)}}
-async function load(){$("products").innerHTML='<div class="empty">Kategóriák és termékek betöltése…</div>';const cats=await withLoadTimeout(VOM_SHOP_ADAPTER.loadCategories(sb),"A kategórialista betöltése");$("category").innerHTML='<option value="">Minden kategória</option>'+(cats||[]).map(x=>'<option value="'+esc(x.slug)+'">'+esc(x.name)+'</option>').join("");$("categoryChips").innerHTML='<button type="button" class="category-chip active" data-category="">Minden kategória</button>'+(cats||[]).filter(x=>x.slug!=="other").map(x=>'<button type="button" class="category-chip" data-category="'+esc(x.slug)+'">'+esc(x.name)+'</button>').join("");const [normalized,rateRow]=await withLoadTimeout(Promise.all([VOM_SHOP_ADAPTER.loadProducts(sb),VOM_SHOP_ADAPTER.loadRate(sb)]),"A termékkatalógus betöltése");const r=rateRow?[rateRow]:[];
+async function load(){$("products").innerHTML='<div class="empty">Kategóriák és termékek betöltése…</div>';const cats=await withLoadTimeout(VOM_SHOP_ADAPTER.loadCategories(sb),"A kategórialista betöltése");buildCategoryTree(cats);$("category").innerHTML=categorySelectOptions();renderCategoryChips("");const [normalized,rateRow]=await withLoadTimeout(Promise.all([VOM_SHOP_ADAPTER.loadProducts(sb),VOM_SHOP_ADAPTER.loadRate(sb)]),"A termékkatalógus betöltése");const r=rateRow?[rateRow]:[];
  // Shopify sometimes exposes a second hidden dealer listing as a separate product handle ending in -1.
  // Collapse only exact same-name/brand/variant/image pairs and keep the canonical unsuffixed handle.
  const duplicateGroups=new Map();
@@ -684,7 +729,7 @@ document.addEventListener("click",e=>{if(!e.target.closest(".header-search")&&!e
 function submitCatalogSearch(source){const value=source.value.trim();$("headerSearch").value=value;$("search").value=value;$("searchSuggestions").hidden=true;renderProducts();document.querySelector("#catalog")?.scrollIntoView({behavior:"smooth",block:"start"});}
 $("headerSearch").addEventListener("keydown",e=>{if(e.key==="Escape"){$("searchSuggestions").hidden=true;return}if(e.key==="Enter"){e.preventDefault();e.stopPropagation();submitCatalogSearch(e.currentTarget)}});
 $("search").addEventListener("keydown",e=>{if(e.key==="Escape"){$("searchSuggestions").hidden=true;return}if(e.key==="Enter"){e.preventDefault();e.stopPropagation();submitCatalogSearch(e.currentTarget)}});
-$("categoryChips").addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;$("category").value=chip.dataset.category||"";document.querySelectorAll(".category-chip").forEach(x=>x.classList.toggle("active",x===chip));renderProducts()});$("category").addEventListener("change",()=>{document.querySelectorAll(".category-chip").forEach(x=>x.classList.toggle("active",x.dataset.category===$("category").value));renderProducts()});$("brand").addEventListener("change",renderProducts);$("sort").addEventListener("change",renderProducts);$("clearCompare").addEventListener("click",()=>{compareIds.clear();renderProducts()});
+$("categoryChips").addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;$("category").value=chip.dataset.category||"";renderCategoryChips();renderProducts()});$("category").addEventListener("change",()=>{renderCategoryChips();renderProducts()});$("brand").addEventListener("change",renderProducts);$("sort").addEventListener("change",renderProducts);$("clearCompare").addEventListener("click",()=>{compareIds.clear();renderProducts()});
 $("products").addEventListener("click",e=>{const fav=e.target.closest("[data-fav]"),cmp=e.target.closest("[data-compare]");if(fav){const id=fav.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);localStorage.setItem("vom_shop_favorites",JSON.stringify([...favorites]));renderProducts();return}if(cmp){const id=cmp.dataset.compare;if(compareIds.has(id))compareIds.delete(id);else if(compareIds.size<4)compareIds.add(id);else message("Egyszerre legfeljebb 4 terméket hasonlíthatsz össze.");renderProducts();return}const brandLink=e.target.closest(".brand-link");if(brandLink)return;const b=e.target.closest("[data-add]");if(!b||b.disabled)return;const id=b.dataset.add;if(!cart.has(id)&&cart.size>=50){message("A kosár legfeljebb 50 különböző terméket tartalmazhat.");return}cart.set(id,Math.min(100,(cart.get(id)||0)+1));persistCart();renderProducts();renderCart();updateHeaderCart()});
 $("cartLines").addEventListener("click",e=>{const inc=e.target.closest("[data-inc]"),dec=e.target.closest("[data-dec]");if(inc){const id=inc.dataset.inc;cart.set(id,Math.min(100,(cart.get(id)||0)+1))}if(dec){const id=dec.dataset.dec,n=(cart.get(id)||0)-1;if(n<=0)cart.delete(id);else cart.set(id,n)}persistCart();renderProducts();renderCart()});
 async function syncCheckoutIdentity(){
