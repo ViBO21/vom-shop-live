@@ -256,8 +256,8 @@ headerSearch.addEventListener("focus",()=>{if(headerSearch.value.trim().length>=
 headerSearch.addEventListener("keydown",e=>{if(e.key==="Escape"){suggestions.hidden=true;return}if(e.key==="Enter"){e.preventDefault();e.stopPropagation();location.href="./shop.html?search="+encodeURIComponent(headerSearch.value.trim())}});
 suggestions.addEventListener("click",e=>{const item=e.target.closest("[data-suggestion-product]");if(item)location.href="./product.html?id="+encodeURIComponent(item.dataset.suggestionProduct)});
 document.addEventListener("click",e=>{if(!e.target.closest(".header-search"))suggestions.hidden=true});
-let descHuMap=null;const descHuReady=fetch("./descriptions-hu.json?v=20261228").then(r=>r.ok?r.json():{}).then(m=>{descHuMap=m}).catch(()=>{descHuMap={}});
-function descFor(p){const lang=localStorage.getItem("vom_shop_language")==="en"?"en":"hu";if(lang==="hu"&&descHuMap&&descHuMap[p.id])return descHuMap[p.id];return p.description}
+let descHuMap=null,descEnMap=null;const descHuReady=Promise.all([fetch("./descriptions-hu.json?v=20261228").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("./descriptions-en.json?v=20261228").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([hu,en])=>{descHuMap=hu;descEnMap=en});
+function descFor(p){const lang=localStorage.getItem("vom_shop_language")==="en"?"en":"hu";if(lang==="hu"&&descHuMap&&descHuMap[p.id])return descHuMap[p.id];if(lang==="en"&&descEnMap&&descEnMap[p.id])return descEnMap[p.id];return p.description}
 function descriptionText(raw){
  const source=String(raw||"");
  if(!/<[a-z][\s\S]*>/i.test(source))return source;
