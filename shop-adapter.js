@@ -5,9 +5,10 @@
   const cfg = window.VOM_CONFIG;
   if (!cfg || !cfg.organizationId) throw new Error("VOM_CONFIG.organizationId hiányzik");
   const org = cfg.organizationId, T = cfg.tables;
-  const PRODUCT_COLS = "id,supplier,supplier_product_id,source_url,name,brand,description,image_url,image_urls,supplier_category,variant,supplier_price,supplier_currency,customer_price,customer_currency,eur_huf_rate,settlement_type";
+  const PRODUCT_COLS = "id,supplier,supplier_product_id,source_url,name,brand,description,image_url,image_urls,supplier_category,variant,supplier_price,supplier_currency,customer_price,customer_currency,eur_huf_rate,settlement_type,catalog_issue";
   // shop.html a category mezőt használja: supplier_category -> category normalizálás
-  const normalize = p => ({ ...p, category: p.supplier_category || p.category || null,
+  const isUnavailable = p => typeof p.catalog_issue === "string" && p.catalog_issue.startsWith("Beszállítónál nem elérhető");
+  const normalize = p => ({ ...p, unavailable: isUnavailable(p), category: p.supplier_category || p.category || null,
     shop_categories: (p.shop_categories || []).map(y => y.category || y).filter(Boolean) });
 
   async function loadCategories(sb) {
@@ -45,5 +46,5 @@
       p_fulfillment_method: method, p_delivery_address: method === "delivery" ? address : null });
     if (error) throw error; return data;
   }
-  window.VOM_SHOP_ADAPTER = { loadCategories, loadProducts, loadRate, loadProduct, submitReservation, normalize };
+  window.VOM_SHOP_ADAPTER = { loadCategories, loadProducts, loadRate, loadProduct, submitReservation, normalize, isUnavailable };
 })();
