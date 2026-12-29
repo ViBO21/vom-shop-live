@@ -399,7 +399,7 @@ function addProductToCart(id){
  let cart={};try{cart=JSON.parse(localStorage.getItem("vom_shop_cart")||"{}")}catch{}
  if(!Object.prototype.hasOwnProperty.call(cart,id)&&Object.keys(cart).length>=50){document.getElementById("cartFeedback").textContent="A kosár legfeljebb 50 különböző terméket tartalmazhat.";return}
  cart[id]=Math.min(100,(Number(cart[id])||0)+1);
- try{localStorage.setItem("vom_shop_cart",JSON.stringify(cart));updateHeaderCart();document.getElementById("cartFeedback").textContent="A termék bekerült a kosárba ("+cart[id]+" db).";document.getElementById("addCart").textContent="Kosárba téve ✓"}catch{document.getElementById("cartFeedback").textContent="A böngésző nem engedte a kosár mentését."}
+ try{localStorage.setItem("vom_shop_cart",JSON.stringify(cart));updateHeaderCart();document.getElementById("cartFeedback").textContent="A termék bekerült a kosárba ("+cart[id]+" db).";vomMarkAdded(document.getElementById("addCart"));vomCartToast(cart[id])}catch{document.getElementById("cartFeedback").textContent="A böngésző nem engedte a kosár mentését."}
 }
 function toggleFavorite(id){let f=[];try{f=JSON.parse(localStorage.getItem("vom_shop_favorites")||"[]")}catch{}const on=f.includes(id);f=on?f.filter(x=>x!==id):[...f,id];localStorage.setItem("vom_shop_favorites",JSON.stringify(f));const b=document.getElementById("favoriteAction");b.classList.toggle("active",!on);b.textContent=(!on?"♥ Kedvencekhez":"♡ Kedvencekből eltávolítva")}
 let searchTimer=null,searchRequest=0,searchRate=null;
@@ -699,7 +699,7 @@ $("vomProductChatForm").addEventListener("submit",async e=>{
  }catch(err){productChatSay("A termékkatalógus most nem érhető el. Kérlek, próbáld újra később.")}
 });
 document.querySelectorAll("[data-chat-quick]").forEach(b=>b.addEventListener("click",()=>{$("vomProductChatInput").value=b.dataset.chatQuick;$("vomProductChatForm").requestSubmit()}));
-$("vomProductChatMessages").addEventListener("click",e=>{const b=e.target.closest("[data-chat-add]");if(!b||b.disabled)return;const id=b.dataset.chatAdd;let cart={};try{cart=JSON.parse(localStorage.getItem("vom_shop_cart")||"{}")}catch{}if(!Object.prototype.hasOwnProperty.call(cart,id)&&Object.keys(cart).length>=50){productChatSay("A kosár legfeljebb 50 különböző terméket tartalmazhat.");return}cart[id]=Math.min(100,(Number(cart[id])||0)+1);try{localStorage.setItem("vom_shop_cart",JSON.stringify(cart));updateHeaderCart();b.textContent="Kosárba téve ✓";setTimeout(()=>{b.textContent="Kosárba"},1800)}catch{productChatSay("A böngésző nem engedte a kosár mentését.")}});
+$("vomProductChatMessages").addEventListener("click",e=>{const b=e.target.closest("[data-chat-add]");if(!b||b.disabled)return;const id=b.dataset.chatAdd;let cart={};try{cart=JSON.parse(localStorage.getItem("vom_shop_cart")||"{}")}catch{}if(!Object.prototype.hasOwnProperty.call(cart,id)&&Object.keys(cart).length>=50){productChatSay("A kosár legfeljebb 50 különböző terméket tartalmazhat.");return}cart[id]=Math.min(100,(Number(cart[id])||0)+1);try{localStorage.setItem("vom_shop_cart",JSON.stringify(cart));updateHeaderCart();vomMarkAdded(b);vomCartToast(cart[id])}catch{productChatSay("A böngésző nem engedte a kosár mentését.")}});
 window.addEventListener("vom-language",()=>{document.querySelectorAll("[data-cat-name]").forEach(a=>{a.textContent=catLabelI18n(a.dataset.catName)});const pc=document.getElementById("productCategories");if(pc&&window.__vomCats)pc.textContent=window.__vomCats.slice(0,3).map(catLabelI18n).join(" · ");const p=window.__vomProduct&&window.__vomProduct();if(!p)return;const sd=document.getElementById("shortDescText");if(sd)sd.textContent=shortDescription(descFor(p))||"A termék rövid leírása jelenleg nem érhető el.";const dd=document.getElementById("detailDescBody");if(dd)dd.innerHTML=descFor(p)?renderDescription(descFor(p)):"Ehhez a termékhez jelenleg nincs részletes leírás."});
 async function load(){
  const content=document.getElementById("content");content.textContent="Kapcsolódás a termékadatokhoz…";
@@ -753,4 +753,34 @@ async function load(){
  document.getElementById("addCart").addEventListener("click",()=>addProductToCart(selected.id));document.getElementById("favoriteAction").addEventListener("click",()=>toggleFavorite(p.id));let favs=[];try{favs=JSON.parse(localStorage.getItem("vom_shop_favorites")||"[]")}catch{}if(favs.includes(p.id))document.getElementById("favoriteAction").classList.add("active");
 }
 load().catch(e=>{const el=document.getElementById("content");el.className="empty";el.textContent="A termékadatok betöltése nem sikerült: "+(e?.message||"Ismeretlen hiba")+". Próbáld újratölteni az oldalt."});
-</script></body></html>
+</script>
+<style id="vom-cart-toast-style">
+#vomCartToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:100000;display:flex;align-items:center;gap:10px;max-width:min(92vw,460px);padding:13px 18px;border-radius:999px;background:#176b3a;color:#fff;font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+#vomCartToast.show{opacity:1;transform:translate(-50%,0)}
+#vomCartToast .vom-cart-toast-check{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#fff;color:#176b3a;font-weight:800}
+@keyframes vomCartPulse{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.vom-cart-pulse{animation:vomCartPulse .45s ease}
+button.vom-added{background:#0f4d29!important;color:#fff!important}
+@media(max-width:640px){#vomCartToast{bottom:calc(88px + env(safe-area-inset-bottom));font-size:14px}}
+</style>
+<script>
+(function(){
+ let timer;
+ window.vomCartToast=function(qty){
+  let el=document.getElementById('vomCartToast');
+  if(!el){el=document.createElement('div');el.id='vomCartToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
+  const en=(localStorage.getItem('vom_shop_language_v2')||'hu')==='en';
+  el.innerHTML='<span class="vom-cart-toast-check">✓</span><span>'+(en?'Added to cart':'Kosárba került')+(qty?' · '+qty+(en?' pcs in cart':' db a kosárban'):'')+'</span>';
+  requestAnimationFrame(()=>el.classList.add('show'));
+  clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2400);
+  const badge=document.getElementById('headerCartCount');
+  if(badge){badge.classList.remove('vom-cart-pulse');void badge.offsetWidth;badge.classList.add('vom-cart-pulse')}
+ };
+ window.vomMarkAdded=function(btn){
+  if(!btn)return;const old=btn.dataset.vomOldText||btn.textContent;btn.dataset.vomOldText=old;
+  btn.textContent='Kosárba téve ✓';btn.classList.add('vom-added');
+  clearTimeout(btn._vomTimer);btn._vomTimer=setTimeout(()=>{btn.textContent=old;btn.classList.remove('vom-added')},1800);
+ };
+})();
+</script>
+</body></html>
