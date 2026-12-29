@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5faf5"><link rel="icon" type="image/svg+xml" href="./icon.svg"><title>Termékadatlap – VOM</title>
+<meta name="description" content="Termék részletei, ára és leírása a VOM vitamin webshopban.">
+<link rel="canonical" href="https://vibo21.github.io/vom-shop-live/product.html">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="VOM – Vitamin rendelés">
+<meta property="og:title" content="Termékadatlap – VOM">
+<meta property="og:description" content="Termék részletei, ára és leírása a VOM vitamin webshopban.">
+<meta property="og:url" content="https://vibo21.github.io/vom-shop-live/product.html">
+<meta property="og:image" content="https://vibo21.github.io/vom-shop-live/logo.svg">
+<meta property="og:locale" content="hu_HU">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Termékadatlap – VOM">
+<meta name="twitter:description" content="Termék részletei, ára és leírása a VOM vitamin webshopban.">
+<meta name="twitter:image" content="https://vibo21.github.io/vom-shop-live/logo.svg">
 
 <style>
 :root{color-scheme:dark;--bg:#0d1410;--panel:#17211a;--panel2:#1d2b21;--line:#304235;--text:#f2f7f2;--muted:#a8b7aa;--green:#63d38b}
@@ -632,7 +645,22 @@ async function load(){
  const priceMarkup=v=>{const eur=v.customer_currency==="EUR",huf=eur&&rate?Number(v.customer_price)*Number(rate):null;return {main:eur?(huf!==null?money(huf):"Árfolyamra vár"):money(v.customer_price,v.customer_currency||"HUF"),sub:eur?money(v.customer_price,"EUR")+" · EUR"+(rate&&fx?.[0]?.rate_date?" · MNB árfolyam: "+new Date(fx[0].rate_date+"T12:00:00Z").toLocaleDateString("hu-HU"):""):(v.supplier==="termeszetes"?"10% kedvezmény érvényesítve":"")}};
  const initialPrice=priceMarkup(p);
  const variantLabel=v=>v.variant&&v.variant.trim()?v.variant.trim():(v.supplier_product_id||"Alapváltozat");
- document.title=esc(p.name)+" – VOM";
+ document.title=p.name+" – VOM";
+ try{
+  const seoDesc=(shortDescription(descFor(p))||([p.brand,p.name,p.variant].filter(Boolean).join(" · ")+" – rendelés a VOM vitamin webshopban.")).replace(/\s+/g," ").slice(0,300);
+  const setMeta=(sel,val)=>{const el=document.querySelector(sel);if(el&&val)el.setAttribute("content",val)};
+  setMeta('meta[name="description"]',seoDesc);
+  setMeta('meta[property="og:title"]',p.name+" – VOM");
+  setMeta('meta[property="og:description"]',seoDesc);
+  setMeta('meta[property="og:url"]',location.href);
+  if(p.image_url){setMeta('meta[property="og:image"]',p.image_url);setMeta('meta[name="twitter:image"]',p.image_url)}
+  setMeta('meta[name="twitter:title"]',p.name+" – VOM");
+  setMeta('meta[name="twitter:description"]',seoDesc);
+  const canon=document.querySelector('link[rel="canonical"]');if(canon)canon.href=location.origin+location.pathname+"?id="+encodeURIComponent(p.id);
+  const ld=document.createElement("script");ld.type="application/ld+json";
+  ld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":p.name,"brand":p.brand?{"@type":"Brand","name":p.brand}:undefined,"image":p.image_url||undefined,"description":seoDesc,"offers":{"@type":"Offer","url":location.href,"priceCurrency":p.customer_currency||"HUF","price":p.customer_price,"availability":isUnavailable(p)?"https://schema.org/OutOfStock":"https://schema.org/InStock"}});
+  document.head.appendChild(ld);
+ }catch(e){}
  document.getElementById("content").className="";
  document.getElementById("breadcrumbs").innerHTML='<a href="./shop.html">Főoldal</a><span>›</span>'+(cats||[]).map(x=>x.category?.name).filter(Boolean).slice(0,1).map(x=>'<a href="./shop.html">'+esc(x)+'</a><span>›</span>').join("")+'<span>'+esc(p.name)+'</span>';
  document.getElementById("content").innerHTML='<article class="detail"><header class="detail-heading">'+(p.brand?'<p class="brand-name"><a href="./shop.html?brand='+encodeURIComponent(p.brand)+'">'+esc(p.brand)+'</a></p>':'')+'<h1 class="name">'+esc(p.name)+'</h1>'+(p.variant?'<p class="sub">'+esc(p.variant)+'</p>':'')+'</header><div class="detail-grid"><div class="product-left"><div class="product-overview"><div class="product-gallery"><div class="photo" id="mainProductPhoto">'+(p.image_url?'<button type="button" class="gallery-main" data-gallery-index="0" aria-label="Termékkép nagyítása"><img id="mainProductImage" src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'"></button>':'Nincs termékkép')+'</div><div class="gallery-thumbs" id="galleryThumbs"></div></div><section class="short-description"><h2>Rövid leírás</h2><p id="shortDescText">'+esc(shortDescription(descFor(p))||"A termék rövid leírása jelenleg nem érhető el.")+'</p><div class="categories">'+(cats||[]).map(x=>x.category?.name).filter(Boolean).slice(0,3).map(esc).join(" · ")+'</div></section></div><section class="description"><h2>Részletes termékinformációk</h2><div id="detailDescBody">'+(descFor(p)?renderDescription(descFor(p)):"Ehhez a termékhez jelenleg nincs részletes leírás.")+'</div></section></div><aside class="purchase-panel"><div class="purchase-label">Ár és foglalás</div><div id="variantPicker" class="variant-picker" '+(variants.length>1?'':'hidden')+'><h3>Válaszd ki a kiszerelést</h3><div class="variant-options">'+variants.map(v=>'<button type="button" class="variant-option '+(v.id===p.id?'selected':'')+'" data-variant-id="'+esc(v.id)+'" aria-pressed="'+(v.id===p.id?'true':'false')+'"><span class="variant-option-label">'+esc(variantLabel(v))+(isUnavailable(v)?' – Nem elérhető':'')+'</span><strong>'+esc(priceMarkup(v).main)+'</strong><small>'+esc(priceMarkup(v).sub)+'</small></button>').join("")+'</div></div><div id="unavailBadge" class="unavail-badge" '+(isUnavailable(p)?'':'hidden')+'>Nem elérhető</div><div class="price" id="detailPrice">'+initialPrice.main+'</div><div class="sub" id="detailPriceSub">'+esc(initialPrice.sub)+'</div><div class="product-actions"><button id="addCart" class="add-cart" '+(isUnavailable(p)?'disabled title="A termék jelenleg nem elérhető a beszállítónál"':p.customer_currency==="EUR"&&!rate?'disabled title="Az árfolyam jelenleg nem érhető el"':'')+'>'+(isUnavailable(p)?'Nem elérhető':'Kosárba')+'</button><a class="back" href="./shop.html#cart">Kosár megtekintése</a></div><div id="cartFeedback" class="cart-feedback" aria-live="polite"></div><div class="product-meta-actions"><button id="favoriteAction" class="meta-action" type="button">♡ Kedvencekhez</button><button class="meta-action" type="button" onclick="window.print()">▣ Nyomtatás</button><a class="meta-action" href="mailto:?subject='+encodeURIComponent(p.name)+'&body='+encodeURIComponent(location.href)+'">✉ Megosztás e-mailben</a><a class="meta-action" href="mailto:?subject='+encodeURIComponent("Érdeklődés: "+p.name)+'">? Kérdés a termékről</a></div></aside></div></article>'

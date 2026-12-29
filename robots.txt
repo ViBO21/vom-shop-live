@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /vom-shop-live/shop.html
+Allow: /vom-shop-live/product.html
+Allow: /vom-shop-live/kapcsolat.html
+Allow: /vom-shop-live/aszf.html
+Allow: /vom-shop-live/adatvedelem.html
+Disallow: /vom-shop-live/index.html
+Disallow: /vom-shop-live/shop-admin.html
+Disallow: /vom-shop-live/preview/
+
+Sitemap: https://vibo21.github.io/vom-shop-live/sitemap.xml
