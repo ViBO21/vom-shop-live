@@ -1,7 +1,7 @@
 /* VOM OAuth belépés: Google / Facebook (Supabase Auth).
-   A Facebook gomb rejtve marad, amíg a szolgáltató nincs engedélyezve a
-   Supabase projektben; engedélyezés után kódmódosítás nélkül megjelenik.
-   A Google gomb mindig látszik. */
+   A Facebook gomb rejtve marad, amíg a Meta app nem kerül Live módba
+   (vállalkozás-ellenőrzés jóváhagyása után). Live után állítsd a
+   FACEBOOK_LIVE értékét true-ra. A Google gomb mindig látszik. */
 (function () {
   var PROVIDERS = [
     { id: "google", label: "Folytatás Google-lal", name: "Google",
@@ -9,6 +9,7 @@
     { id: "facebook", label: "Folytatás Facebookkal", name: "Facebook",
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>' }
   ];
+  var FACEBOOK_LIVE = false;
   var MARKER = "vom_oauth_return";
   var settingsPromise = null;
 
@@ -72,7 +73,7 @@
         var btn = wrap.querySelector('[data-provider="' + p.id + '"]');
         if (!btn) return;
         var enabled = !!settings.external[p.id];
-        if (p.id === "facebook") btn.style.display = enabled ? "" : "none";
+        if (p.id === "facebook") btn.style.display = (FACEBOOK_LIVE && enabled) ? "" : "none";
         btn.setAttribute("aria-disabled", enabled ? "false" : "true");
         var badge = btn.querySelector(".vom-oauth-soon");
         if (!enabled && !badge) {
@@ -102,6 +103,10 @@
     var sb = client();
     var meta = PROVIDERS.filter(function (p) { return p.id === provider; })[0];
     if (!sb || !meta) { setStatus("Nem sikerült a művelet."); return; }
+    if (provider === "facebook" && !FACEBOOK_LIVE) {
+      setStatus("A Facebook belépés hamarosan elérhető. Addig e-maillel tudsz belépni.");
+      return;
+    }
     setStatus("Feldolgozás…");
     fetchSettings().then(function (settings) {
       if (settings && settings.external && !settings.external[provider]) {
