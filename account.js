@@ -20,6 +20,8 @@ function ensurePanel(){
  .acct-sec h3{margin:0 0 10px;font-size:17px}
  .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
  @media(max-width:520px){.acct-grid{grid-template-columns:1fr}}
+ .acct-addr{grid-column:1/-1}.acct-addr h4{margin:8px 0 2px;font-size:15px}.acct-addr-grid{display:grid;grid-template-columns:130px 1fr;gap:10px}.acct-addr-grid .acct-field:last-child{grid-column:1/-1}@media(max-width:520px){.acct-addr-grid{grid-template-columns:110px 1fr}}
+ .acct-same{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:650;color:#405046;margin:10px 0 2px;cursor:pointer}.acct-same input{width:20px;height:20px;accent-color:#176b3a}
  .acct-field label{display:block;font-size:13px;font-weight:700;color:#536258;margin:0 0 5px}
  .acct-field input,.acct-field textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #dce5de;border-radius:8px;background:#fff;color:#1d2921;font:inherit;box-sizing:border-box}
  .acct-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
@@ -52,7 +54,18 @@ function ensurePanel(){
    <div class="acct-field"><label for="acctName" data-acct="name"></label><input id="acctName" autocomplete="name"></div>
    <div class="acct-field"><label for="acctPhone" data-acct="phone"></label><input id="acctPhone" autocomplete="tel" inputmode="tel"></div>
    <div class="acct-field"><label for="acctEmail" data-acct="email"></label><input id="acctEmail" type="email" autocomplete="email"></div>
-   <div class="acct-field"><label for="acctAddress" data-acct="address"></label><input id="acctAddress" autocomplete="street-address"></div>
+   <div class="acct-addr"><h4 data-acct="address"></h4><div class="acct-addr-grid">
+    <div class="acct-field"><label for="acctDeliveryPostcode" data-acct="postcode"></label><input id="acctDeliveryPostcode" autocomplete="postal-code" inputmode="numeric"></div>
+    <div class="acct-field"><label for="acctDeliveryCity" data-acct="city"></label><input id="acctDeliveryCity" autocomplete="address-level2"></div>
+    <div class="acct-field"><label for="acctDeliveryStreet" data-acct="street"></label><input id="acctDeliveryStreet" autocomplete="street-address"></div>
+   </div></div>
+   <div class="acct-addr"><h4 data-acct="billingAddress"></h4>
+    <label class="acct-same"><input type="checkbox" id="acctBillingSame"><span data-acct="billingSame"></span></label>
+    <div class="acct-addr-grid">
+    <div class="acct-field"><label for="acctBillingPostcode" data-acct="postcode"></label><input id="acctBillingPostcode" autocomplete="billing postal-code" inputmode="numeric"></div>
+    <div class="acct-field"><label for="acctBillingCity" data-acct="city"></label><input id="acctBillingCity" autocomplete="billing address-level2"></div>
+    <div class="acct-field"><label for="acctBillingStreet" data-acct="street"></label><input id="acctBillingStreet" autocomplete="billing street-address"></div>
+   </div></div>
   </div>
   <label class="acct-toggle"><span><strong data-acct="newProducts"></strong><small data-acct="newProductsHint"></small></span>
    <span class="acct-switch"><input type="checkbox" id="acctNewProducts"><span></span></span></label>
@@ -68,6 +81,8 @@ function ensurePanel(){
  const status=$("authStatus");
  dialog.insertBefore(panel,status);
  $("acctSave").addEventListener("click",saveProfile);
+ $("acctBillingSame").addEventListener("change",syncBillingSame);
+ ["acctDeliveryPostcode","acctDeliveryCity","acctDeliveryStreet"].forEach(id=>$(id).addEventListener("input",()=>{if($("acctBillingSame").checked)copyDeliveryToBilling()}));
  $("acctNewProducts").addEventListener("change",saveSubscription);
  $("acctPasswordSave").addEventListener("click",savePassword);
  panel.addEventListener("click",onPanelClick);
@@ -75,7 +90,9 @@ function ensurePanel(){
 }
 function labelPanel(){
  const labels={profile:t("Adataim","My details"),name:t("Teljes név","Full name"),phone:t("Telefonszám","Phone number"),
- email:t("E-mail-cím","Email address"),address:t("Szállítási cím","Delivery address"),
+ email:t("E-mail-cím","Email address"),address:t("Szállítási cím","Delivery address"),billingAddress:t("Számlázási cím","Billing address"),
+ postcode:t("Irányítószám","Postcode"),city:t("Település","Town / city"),street:t("Utca, házszám","Street, house number"),
+ billingSame:t("Számlázási cím azonos a szállítási címmel","Billing address is the same as delivery address"),
  newProducts:t("Értesíts új termékekről","Notify me about new products"),
  newProductsHint:t("E-mailt küldünk, ha új termék érkezik a shopba.","We will email you when new products arrive in the shop."),
  orders:t("Rendeléseim","My orders"),favorites:t("Kedvencek","Favorites"),
@@ -83,18 +100,46 @@ function labelPanel(){
  document.querySelectorAll("[data-acct]").forEach(el=>{el.textContent=labels[el.dataset.acct]||""});
  if($("acctSave"))$("acctSave").textContent=t("Adatok mentése","Save details");
  if($("acctPasswordSave"))$("acctPasswordSave").textContent=t("Jelszó módosítása","Change password");
- if($("acctAddress"))$("acctAddress").placeholder=t("Irányítószám, település, utca, házszám","Postcode, town, street, house number");
+
 }
 function setStatus(msg){const s=$("authStatus");if(s)s.textContent=msg}
 function client(){return window.__vomAuthClient}
+
+function parseAddress(meta,prefix){
+ const structured={postcode:meta[prefix+"_postcode"]||"",city:meta[prefix+"_city"]||"",street:meta[prefix+"_street"]||""};
+ if(structured.postcode||structured.city||structured.street)return structured;
+ const legacy=String(meta[prefix+"_address"]||"").trim();
+ const m=legacy.match(/^(\d{4})\s*,?\s+([^,]+),\s*(.+)$/)||legacy.match(/^(\d{4})\s*,\s*([^,]+),\s*(.+)$/);
+ return m?{postcode:m[1],city:m[2].trim(),street:m[3].trim()}:{postcode:"",city:"",street:legacy};
+}
+function readAddress(prefix){
+ return {postcode:$(prefix+"Postcode").value.trim(),city:$(prefix+"City").value.trim(),street:$(prefix+"Street").value.trim()};
+}
+function writeAddress(prefix,a){$(prefix+"Postcode").value=a.postcode||"";$(prefix+"City").value=a.city||"";$(prefix+"Street").value=a.street||""}
+function composeAddress(a){return [a.postcode&&a.city?a.postcode+" "+a.city:(a.postcode||a.city),a.street].filter(Boolean).join(", ")}
+function partialAddress(a){const n=[a.postcode,a.city,a.street].filter(Boolean).length;return n>0&&n<3}
+function copyDeliveryToBilling(){writeAddress("acctBilling",readAddress("acctDelivery"))}
+function syncBillingSame(){
+ const same=$("acctBillingSame").checked;
+ if(same)copyDeliveryToBilling();
+ ["acctBillingPostcode","acctBillingCity","acctBillingStreet"].forEach(id=>{$(id).disabled=same;$(id).style.opacity=same?".65":""});
+}
 async function saveProfile(){
  if(!user)return;
  const name=$("acctName").value.trim(),phone=$("acctPhone").value.trim(),
- email=$("acctEmail").value.trim(),address=$("acctAddress").value.trim();
+ email=$("acctEmail").value.trim();
+ const delivery=readAddress("acctDelivery");
+ if($("acctBillingSame").checked)copyDeliveryToBilling();
+ const billing=readAddress("acctBilling");
  if(name.length<2)return setStatus(t("Add meg a teljes nevedet.","Please enter your full name."));
  if(!/^\S+@\S+\.\S+$/.test(email))return setStatus(t("Adj meg érvényes e-mail-címet.","Please enter a valid email address."));
+ if(partialAddress(delivery)||partialAddress(billing))return setStatus(t("A címet teljesen add meg: irányítószám, település, utca, házszám.","Please complete the address: postcode, town, street and house number."));
  setStatus(t("Mentés…","Saving…"));
- const payload={data:{full_name:name,phone,delivery_address:address,new_product_email:$("acctNewProducts").checked}};
+ const payload={data:{full_name:name,phone,
+  delivery_postcode:delivery.postcode,delivery_city:delivery.city,delivery_street:delivery.street,delivery_address:composeAddress(delivery),
+  billing_postcode:billing.postcode,billing_city:billing.city,billing_street:billing.street,billing_address:composeAddress(billing),
+  billing_same_as_delivery:$("acctBillingSame").checked,
+  new_product_email:$("acctNewProducts").checked}};
  if(email.toLowerCase()!==(user.email||"").toLowerCase())payload.email=email;
  const {data,error}=await client().auth.updateUser(payload);
  if(error)return setStatus(t("Hiba: ","Error: ")+error.message);
@@ -193,7 +238,10 @@ window.__vomLoadAccount=function(session){
  $("acctName").value=meta.full_name||meta.name||"";
  $("acctPhone").value=meta.phone||"";
  $("acctEmail").value=user.email||"";
- $("acctAddress").value=meta.delivery_address||"";
+ const delivery=parseAddress(meta,"delivery"),billing=parseAddress(meta,"billing");
+ writeAddress("acctDelivery",delivery);writeAddress("acctBilling",billing);
+ $("acctBillingSame").checked=meta.billing_same_as_delivery===true||(!composeAddress(billing)&&!!composeAddress(delivery));
+ syncBillingSame();
  $("acctNewProducts").checked=meta.new_product_email===true;
  loadOrders();loadFavorites();
 };
