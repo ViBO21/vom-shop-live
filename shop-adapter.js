@@ -12,38 +12,66 @@
     shop_categories: (p.shop_categories || []).map(y => y.category || y).filter(Boolean) });
 
   async function loadCategories(sb) {
-    const { data, error } = await sb.from(T.categories)
-      .select("slug,name,sort_order").eq("organization_id", org).eq("active", true).order("sort_order");
-    if (error) throw error; return data || [];
-  }
-  async function loadProducts(sb, lite) {
-    const all = [], page = 500;
-    for (let from = 0; ; from += page) {
-      const { data, error } = await sb.from(T.products)
-        .select((lite?PRODUCT_COLS.replace("description,",""):PRODUCT_COLS) + ",shop_categories:" + T.productCategories + "(category:" + T.categories + "(slug,name))")
-        .eq("organization_id", org).eq("active", true).eq("catalog_status", "ready")
-        .order("name").range(from, from + page - 1);
-      if (error) throw error; all.push(...(data || []));
-      if (!data || data.length < page) break;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const { data, error } = await sb.from(T.categories)
+          .select("slug,name,sort_order").eq("organization_id", org).eq("active", true).order("sort_order");
+        if (error) throw error; return data || [];
+      } catch (e) {
+        if (attempt >= 1) throw e;
+        await new Promise(r => setTimeout(r, 600));
+      }
     }
-    return all.map(normalize);
   }
-  async function loadDescriptions(sb) {
-    const all = [], page = 500;
-    for (let from = 0; ; from += page) {
-      const { data, error } = await sb.from(T.products).select("id,description")
-        .eq("organization_id", org).eq("active", true).eq("catalog_status", "ready")
-        .order("name").range(from, from + page - 1);
-      if (error) throw error; all.push(...(data || []));
-      if (!data || data.length < page) break;
+  // Oldalak párhuzamosan (4-esével), hibánál egyszer újrapróbálva:
+  // soros lekérésnél minden oldal ~1,5 mp, így a katalógus 5+ mp-ig nem jelent meg.
+  async function loadPaged(makeQuery) {
+    const page = 500, batch = 4, all = [];
+    async function fetchPage(from) {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const { data, error } = await makeQuery().range(from, from + page - 1);
+          if (error) throw error;
+          return data || [];
+        } catch (e) {
+          if (attempt >= 1) throw e;
+          await new Promise(r => setTimeout(r, 600));
+        }
+      }
+    }
+    for (let base = 0; ; base += page * batch) {
+      const pages = await Promise.all(
+        Array.from({ length: batch }, (_, i) => fetchPage(base + i * page)));
+      let done = false;
+      for (const rows of pages) {
+        all.push(...rows);
+        if (rows.length < page) { done = true; break; }
+      }
+      if (done) break;
     }
     return all;
   }
+  async function loadProducts(sb, lite) {
+    const cols = (lite ? PRODUCT_COLS.replace("description,", "") : PRODUCT_COLS)
+      + ",shop_categories:" + T.productCategories + "(category:" + T.categories + "(slug,name))";
+    const all = await loadPaged(() => sb.from(T.products).select(cols)
+      .eq("organization_id", org).eq("active", true).eq("catalog_status", "ready")
+      .order("name"));
+    return all.map(normalize);
+  }
+  async function loadDescriptions(sb) {
+    return loadPaged(() => sb.from(T.products).select("id,description")
+      .eq("organization_id", org).eq("active", true).eq("catalog_status", "ready")
+      .order("name"));
+  }
   async function loadRate(sb) {
-    const { data, error } = await sb.from(T.exchangeRates)
-      .select("mid_rate,rate_date").eq("base_currency", "EUR").eq("quote_currency", "HUF")
-      .order("rate_date", { ascending: false }).limit(1);
-    if (error) throw error; return (data && data[0]) || null;
+    // Árfolyamhiba ne blokkolja a terméklista megjelenését.
+    try {
+      const { data, error } = await sb.from(T.exchangeRates)
+        .select("mid_rate,rate_date").eq("base_currency", "EUR").eq("quote_currency", "HUF")
+        .order("rate_date", { ascending: false }).limit(1);
+      if (error) throw error; return (data && data[0]) || null;
+    } catch { return null; }
   }
   async function loadProduct(sb, id) {
     const { data, error } = await sb.from(T.products).select(PRODUCT_COLS)
