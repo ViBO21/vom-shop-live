@@ -895,7 +895,7 @@ const SUPABASE_URL=window.VOM_CONFIG.supabaseUrl;
 const IS_ISOLATED_TEST_PREVIEW=window.VOM_CONFIG.isTest;
 const PREVIEW_MODE=false;
 const SUPABASE_ANON_KEY=window.VOM_CONFIG.supabaseAnonKey;
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);window.__vomAuthClient=sb;window.__vomRefreshCart=()=>{try{cart=new Map(Object.entries(JSON.parse(localStorage.getItem("vom_shop_cart")||"{}")).map(([id,q])=>[id,Math.max(1,Math.min(100,Number(q)||1))]))}catch{};renderCart();updateHeaderCart()};
 const $=id=>document.getElementById(id);let products=[],rate=null,lastChatProducts=[],chatHistory=[],chatRestored=false,cart=new Map(),favorites=new Set(JSON.parse(localStorage.getItem("vom_shop_favorites")||"[]")),favoritesOnly=false,compareIds=new Set();
 try{cart=new Map(Object.entries(JSON.parse(localStorage.getItem("vom_shop_cart")||"{}")).map(([id,q])=>[id,Math.max(1,Math.min(100,Number(q)||1))]));}catch{cart=new Map()}
 function persistCart(){try{localStorage.setItem("vom_shop_cart",JSON.stringify(Object.fromEntries(cart)))}catch{}}
@@ -916,7 +916,7 @@ function updateAuthDialog(session){
  $("authEmail").disabled=!!user;$("authName").disabled=!!user;
  $("authSubmit").classList.toggle("hide",!!user);$("authLogout").classList.toggle("hide",!user);
  $("authSwitch").classList.toggle("hide",!!user);
- if(user){$("authEmail").value=user.email||"";$("authStatus").textContent="A kosarad vendégként is használható; a fiók a későbbi kényelmesebb használatot segíti."}
+ if(user){$("authEmail").value=user.email||"";$("authStatus").textContent=""} if(window.__vomLoadAccount)window.__vomLoadAccount(session);
 }
 async function refreshAuth(){const {data}=await sb.auth.getSession();updateAuthDialog(data?.session)}
 function updateHeaderCart(){let n=0;try{const c=JSON.parse(localStorage.getItem("vom_shop_cart")||"{}");n=Object.values(c).reduce((a,v)=>a+(Number(v)||0),0)}catch{}const el=$("headerCartCount");if(el)el.textContent=n>99?"99+":String(n)}
@@ -1419,7 +1419,7 @@ async function syncCheckoutIdentity(){
  const name=(user?.user_metadata?.full_name||user?.user_metadata?.name||"").trim();
  const parts=name.split(/\s+/).filter(Boolean);
  $("customerLastName").value=parts[0]||"";$("customerFirstName").value=parts.slice(1).join(" ");
- $("customerEmail").value=user?.email||"";
+ $("customerEmail").value=user?.email||"";if(user?.user_metadata?.phone&&!$("customerPhone").value)$("customerPhone").value=user.user_metadata.phone;if(user?.user_metadata?.delivery_address&&!$("deliveryAddress").value)$("deliveryAddress").value=user.user_metadata.delivery_address;
  $("customerLastName").readOnly=!!user;$("customerFirstName").readOnly=!!user;$("customerEmail").readOnly=!!user;
 }
 $("fulfillmentMethod").addEventListener("change",()=>{$("deliveryAddressField").hidden=$("fulfillmentMethod").value!=="delivery";});
@@ -1672,4 +1672,4 @@ button.vom-added{background:#0f4d29!important;color:#fff!important}
  show(1);
 })();
 </script>
-</body></html>
+<script src="./account.js?v=fiok-20261229"></script></body></html>

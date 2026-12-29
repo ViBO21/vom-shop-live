@@ -1,0 +1,201 @@
+/* VOM vásárlói fiók – 2026-12-29 */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const en=()=>document.documentElement.lang==="en";
+const t=(hu,enText)=>en()?enText:hu;
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>new Intl.NumberFormat(en()?"en-GB":"hu-HU",{style:"currency",currency:"HUF",maximumFractionDigits:0}).format(Number(n)||0);
+let user=null,orders=[];
+const statusMap={new:["Új","New"],review:["Ellenőrzés alatt","Under review"],procurement:["Beszerzés alatt","Being sourced"],ordered:["Megrendelve","Ordered"],completed:["Teljesítve","Completed"],rejected:["Elutasítva","Rejected"]};
+
+function ensurePanel(){
+ if($("accountPanel"))return;
+ const dialog=document.querySelector(".auth-dialog");
+ if(!dialog)return;
+ const style=document.createElement("style");
+ style.textContent=`
+ .auth-dialog{width:min(100%,560px);max-height:92vh;overflow:auto}
+ .acct-sec{border-top:1px solid #e3ece5;margin-top:18px;padding-top:16px}
+ .acct-sec h3{margin:0 0 10px;font-size:17px}
+ .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ @media(max-width:520px){.acct-grid{grid-template-columns:1fr}}
+ .acct-field label{display:block;font-size:13px;font-weight:700;color:#536258;margin:0 0 5px}
+ .acct-field input,.acct-field textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #dce5de;border-radius:8px;background:#fff;color:#1d2921;font:inherit;box-sizing:border-box}
+ .acct-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+ .acct-row button{flex:1;min-width:140px;min-height:46px;border-radius:9px;border:1px solid #176b3a;background:#176b3a;color:#fff;font-weight:800;cursor:pointer;padding:10px}
+ .acct-row button.secondary{background:#eef6f0;color:#176b3a}
+ .acct-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#f2f8f3;border:1px solid #d8e9dc;border-radius:12px;padding:14px;margin-top:14px;cursor:pointer}
+ .acct-toggle strong{display:block}.acct-toggle small{color:#637267;line-height:1.4}
+ .acct-switch{position:relative;flex:0 0 auto;width:54px;height:30px}
+ .acct-switch input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2}
+ .acct-switch span{position:absolute;inset:0;background:#cbd8ce;border-radius:999px;transition:.2s}
+ .acct-switch span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px #0003}
+ .acct-switch input:checked+span{background:#176b3a}
+ .acct-switch input:checked+span:before{transform:translateX(24px)}
+ .acct-card{border:1px solid #e0e9e2;border-radius:12px;padding:13px;margin:10px 0;background:#fbfdfb}
+ .acct-card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ .acct-badge{background:#e7f4ea;color:#176b3a;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
+ .acct-muted{color:#6b7a6e;font-size:13px;line-height:1.5}
+ .acct-items{margin:8px 0;padding-left:18px;color:#405046;font-size:14px;line-height:1.55}
+ .acct-fav{display:flex;gap:11px;align-items:center}
+ .acct-fav img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#fff}
+ .acct-fav a{color:#176b3a;font-weight:700;text-decoration:none}
+ .acct-small-btn{border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer}
+ `;
+ document.head.appendChild(style);
+ const panel=document.createElement("div");
+ panel.id="accountPanel";panel.className="hide";
+ panel.innerHTML=`
+ <div class="acct-sec"><h3 data-acct="profile"></h3>
+  <div class="acct-grid">
+   <div class="acct-field"><label for="acctName" data-acct="name"></label><input id="acctName" autocomplete="name"></div>
+   <div class="acct-field"><label for="acctPhone" data-acct="phone"></label><input id="acctPhone" autocomplete="tel" inputmode="tel"></div>
+   <div class="acct-field"><label for="acctEmail" data-acct="email"></label><input id="acctEmail" type="email" autocomplete="email"></div>
+   <div class="acct-field"><label for="acctAddress" data-acct="address"></label><input id="acctAddress" autocomplete="street-address"></div>
+  </div>
+  <label class="acct-toggle"><span><strong data-acct="newProducts"></strong><small data-acct="newProductsHint"></small></span>
+   <span class="acct-switch"><input type="checkbox" id="acctNewProducts"><span></span></span></label>
+  <div class="acct-row"><button type="button" id="acctSave"></button></div>
+ </div>
+ <div class="acct-sec"><h3 data-acct="orders"></h3><div id="acctOrders" class="acct-muted"></div></div>
+ <div class="acct-sec"><h3 data-acct="favorites"></h3><div id="acctFavorites" class="acct-muted"></div></div>
+ <div class="acct-sec"><h3 data-acct="password"></h3>
+  <div class="acct-field"><label for="acctNewPassword" data-acct="newPassword"></label>
+  <input id="acctNewPassword" type="password" autocomplete="new-password" minlength="8"></div>
+  <div class="acct-row"><button type="button" class="secondary" id="acctPasswordSave"></button></div>
+ </div>`;
+ const status=$("authStatus");
+ dialog.insertBefore(panel,status);
+ $("acctSave").addEventListener("click",saveProfile);
+ $("acctNewProducts").addEventListener("change",saveSubscription);
+ $("acctPasswordSave").addEventListener("click",savePassword);
+ panel.addEventListener("click",onPanelClick);
+ labelPanel();
+}
+function labelPanel(){
+ const labels={profile:t("Adataim","My details"),name:t("Teljes név","Full name"),phone:t("Telefonszám","Phone number"),
+ email:t("E-mail-cím","Email address"),address:t("Szállítási cím","Delivery address"),
+ newProducts:t("Értesíts új termékekről","Notify me about new products"),
+ newProductsHint:t("E-mailt küldünk, ha új termék érkezik a shopba.","We will email you when new products arrive in the shop."),
+ orders:t("Rendeléseim","My orders"),favorites:t("Kedvencek","Favorites"),
+ password:t("Jelszócsere","Change password"),newPassword:t("Új jelszó (legalább 8 karakter)","New password (at least 8 characters)")};
+ document.querySelectorAll("[data-acct]").forEach(el=>{el.textContent=labels[el.dataset.acct]||""});
+ if($("acctSave"))$("acctSave").textContent=t("Adatok mentése","Save details");
+ if($("acctPasswordSave"))$("acctPasswordSave").textContent=t("Jelszó módosítása","Change password");
+ if($("acctAddress"))$("acctAddress").placeholder=t("Irányítószám, település, utca, házszám","Postcode, town, street, house number");
+}
+function setStatus(msg){const s=$("authStatus");if(s)s.textContent=msg}
+function client(){return window.__vomAuthClient}
+async function saveProfile(){
+ if(!user)return;
+ const name=$("acctName").value.trim(),phone=$("acctPhone").value.trim(),
+ email=$("acctEmail").value.trim(),address=$("acctAddress").value.trim();
+ if(name.length<2)return setStatus(t("Add meg a teljes nevedet.","Please enter your full name."));
+ if(!/^\S+@\S+\.\S+$/.test(email))return setStatus(t("Adj meg érvényes e-mail-címet.","Please enter a valid email address."));
+ setStatus(t("Mentés…","Saving…"));
+ const payload={data:{full_name:name,phone,delivery_address:address,new_product_email:$("acctNewProducts").checked}};
+ if(email.toLowerCase()!==(user.email||"").toLowerCase())payload.email=email;
+ const {data,error}=await client().auth.updateUser(payload);
+ if(error)return setStatus(t("Hiba: ","Error: ")+error.message);
+ user=data.user||user;
+ setStatus(payload.email
+  ?t("Adatok mentve. Az új e-mail-címet a kiküldött levélben erősítsd meg.","Details saved. Confirm your new email address in the email we sent.")
+  :t("Adatok mentve.","Details saved."));
+}
+async function saveSubscription(){
+ if(!user)return;
+ const on=$("acctNewProducts").checked;
+ setStatus(on?t("Feliratkozás mentése…","Saving subscription…"):t("Leiratkozás mentése…","Saving unsubscription…"));
+ const {data,error}=await client().auth.updateUser({data:{new_product_email:on}});
+ if(error){$("acctNewProducts").checked=!on;return setStatus(t("Hiba: ","Error: ")+error.message)}
+ user=data.user||user;
+ setStatus(on?t("Feliratkoztál az új termék értesítésekre.","You are subscribed to new product notifications.")
+            :t("Leiratkoztál az új termék értesítésekről.","You are unsubscribed from new product notifications."));
+}
+async function savePassword(){
+ const password=$("acctNewPassword").value;
+ if(password.length<8)return setStatus(t("A jelszó legalább 8 karakter legyen.","Password must be at least 8 characters."));
+ setStatus(t("Jelszó módosítása…","Changing password…"));
+ const {error}=await client().auth.updateUser({password});
+ if(error)return setStatus(t("Hiba: ","Error: ")+error.message);
+ $("acctNewPassword").value="";
+ setStatus(t("Jelszó módosítva.","Password changed."));
+}
+async function loadOrders(){
+ const box=$("acctOrders");box.textContent=t("Rendelések betöltése…","Loading orders…");
+ try{
+  const {data:sessionData}=await client().auth.getSession();
+  const token=sessionData?.session?.access_token;
+  const res=await fetch(window.VOM_CONFIG.supabaseUrl+"/functions/v1/customer-account",{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":window.VOM_CONFIG.supabaseAnonKey,"Authorization":"Bearer "+token},
+   body:JSON.stringify({action:"orders"})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||res.status);
+  orders=data.orders||[];
+  if(!orders.length){box.textContent=t("Még nincs rendelésed.","You have no orders yet.");return}
+  box.innerHTML=orders.map((o,i)=>{
+   const st=statusMap[o.status]||[o.status,o.status];
+   const date=o.submitted_at?new Date(o.submitted_at).toLocaleDateString(en()?"en-GB":"hu-HU"):"";
+   return `<div class="acct-card"><div class="acct-card-head"><strong>${esc(o.reservation_code)}</strong>
+    <span class="acct-badge">${esc(en()?st[1]:st[0])}</span></div>
+    <div class="acct-muted">${esc(date)} · ${money(o.total_amount)} · ${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}</div>
+    <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}</li>`).join("")}</ul>
+    <button type="button" class="acct-small-btn" data-reorder="${i}">${t("Újrarendelés","Reorder")}</button></div>`;
+  }).join("");
+ }catch(e){box.textContent=t("A rendelések most nem tölthetők be.","Orders cannot be loaded right now.")}
+}
+async function loadFavorites(){
+ const box=$("acctFavorites");
+ let ids=[];try{ids=JSON.parse(localStorage.getItem("vom_shop_favorites")||"[]")}catch{}
+ if(!ids.length){box.textContent=t("Még nincs kedvenc terméked.","No favorite products yet.");return}
+ box.textContent=t("Kedvencek betöltése…","Loading favorites…");
+ try{
+  const url=window.VOM_CONFIG.supabaseUrl+"/rest/v1/shop_products?select=id,name,variant,image_url,customer_price,customer_currency,catalog_issue&id=in.("+ids.map(encodeURIComponent).join(",")+")";
+  const res=await fetch(url,{headers:{"apikey":window.VOM_CONFIG.supabaseAnonKey,"Authorization":"Bearer "+window.VOM_CONFIG.supabaseAnonKey}});
+  const rows=await res.json();
+  if(!res.ok||!Array.isArray(rows)||!rows.length)throw new Error("empty");
+  box.innerHTML=rows.map(p=>`<div class="acct-card acct-fav">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:""}
+   <div style="flex:1"><a href="./product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}${p.variant?" · "+esc(p.variant):""}</a>
+   <div class="acct-muted">${p.catalog_issue?t("Nem elérhető","Unavailable"):esc(p.customer_price)+" "+esc(p.customer_currency||"HUF")}</div></div>
+   ${p.catalog_issue?"":`<button type="button" class="acct-small-btn" data-fav-add="${esc(p.id)}">${t("Kosárba","Add to cart")}</button>`}</div>`).join("");
+ }catch(e){box.textContent=t("A kedvencek most nem tölthetők be.","Favorites cannot be loaded right now.")}
+}
+function addToCart(items){
+ let cart={};try{cart=JSON.parse(localStorage.getItem("vom_shop_cart")||"{}")}catch{}
+ let added=0;
+ for(const it of items){
+  if(!it.id)continue;
+  if(!(it.id in cart)&&Object.keys(cart).length>=50)continue;
+  cart[it.id]=Math.min(100,(Number(cart[it.id])||0)+(Number(it.quantity)||1));added++;
+ }
+ localStorage.setItem("vom_shop_cart",JSON.stringify(cart));
+ if(window.__vomRefreshCart)window.__vomRefreshCart();
+ else if(window.updateHeaderCart)window.updateHeaderCart();
+ setStatus(added?t("Kosárba téve ✓","Added to cart ✓"):t("Nem sikerült kosárba tenni.","Could not add to cart."));
+}
+function onPanelClick(e){
+ const reorder=e.target.closest("[data-reorder]");
+ if(reorder){const o=orders[Number(reorder.dataset.reorder)];
+  addToCart((o?.items||[]).map(it=>({id:it.shop_product_id,quantity:it.quantity})));return}
+ const fav=e.target.closest("[data-fav-add]");
+ if(fav)addToCart([{id:fav.dataset.favAdd,quantity:1}]);
+}
+window.__vomLoadAccount=function(session){
+ ensurePanel();labelPanel();
+ user=session?.user||null;
+ const panel=$("accountPanel");
+ panel.classList.toggle("hide",!user);
+ // Bejelentkezve a régi e-mail/jelszó mezők helyett a fiókpanel látszik.
+ ["authEmail","authPassword"].forEach(id=>{const el=$(id);if(el?.closest(".field"))el.closest(".field").classList.toggle("hide",!!user)});
+ if(!user)return;
+ const meta=user.user_metadata||{};
+ $("acctName").value=meta.full_name||meta.name||"";
+ $("acctPhone").value=meta.phone||"";
+ $("acctEmail").value=user.email||"";
+ $("acctAddress").value=meta.delivery_address||"";
+ $("acctNewProducts").checked=meta.new_product_email===true;
+ loadOrders();loadFavorites();
+};
+document.addEventListener("DOMContentLoaded",ensurePanel);
+})();
