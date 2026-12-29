@@ -228,6 +228,8 @@ function onPanelClick(e){
 }
 window.__vomLoadAccount=function(session){
  ensurePanel();labelPanel();
+ const mode=window.__vomAuthMode?window.__vomAuthMode():"login";
+ if(mode==="reset"||mode==="forgot"){$("accountPanel").classList.add("hide");return}
  user=session?.user||null;
  const panel=$("accountPanel");
  panel.classList.toggle("hide",!user);
