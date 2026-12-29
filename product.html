@@ -375,6 +375,21 @@ footer.vom-footer{margin:44px 0 8px;padding:0;border-radius:22px;overflow:hidden
 @media(max-width:380px){.purchase-panel .meta-action{font-size:11px;min-height:60px;padding:8px 2px}.purchase-panel .meta-icon{width:20px;height:20px;flex-basis:20px}}
 @media print{.purchase-panel .product-meta-actions{display:none!important}}
 </style>
+<style>
+/* Nutrition tables in descriptions 2026-12-29 */
+.nutrition-wrap{overflow-x:auto;margin:14px 0 20px;border:1px solid #dfe8e1;border-radius:14px;background:#fff;-webkit-overflow-scrolling:touch}
+.description .nutrition{display:table;width:100%;min-width:280px;border-collapse:collapse;margin:0;font-size:14.5px}
+.description .nutrition th{background:#eef6f0;color:#24402f;font-weight:800;text-align:left;padding:11px 14px;border-bottom:1px solid #dfe8e1;white-space:nowrap}
+.description .nutrition td{overflow-wrap:normal;word-break:normal;padding:10px 14px;border-bottom:1px solid #edf2ee;color:#34443a;vertical-align:top}
+.description .nutrition tbody tr:last-child td{border-bottom:0}
+.description .nutrition tbody tr:nth-child(even) td{background:#fbfcfb}
+.description .nutrition th:not(:first-child),.description .nutrition td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.description .nutrition td:first-child{font-weight:600;color:#26342b;min-width:104px}
+.description .nutrition tr.nutrition-sub td:first-child{padding-left:28px;font-weight:500;color:#66756a}
+.nutrition-caption{margin:0 0 8px;color:#66756a;font-size:13.5px;font-weight:650}
+.desc-footnote{margin:0 0 10px;color:#7d8f83;font-size:12.5px;line-height:1.6}
+@media(max-width:540px){.description .nutrition{font-size:13.5px;min-width:0}.description .nutrition th,.description .nutrition td{padding:9px 10px}.description .nutrition td:not(:first-child){white-space:normal}.description .nutrition td:first-child{min-width:92px;width:36%}.description .nutrition tr.nutrition-sub td:first-child{padding-left:20px}}
+</style>
 <script>window.decodeEntities=function(v){let s=String(v??"");for(let i=0;i<3;i++){if(!/&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]+);/i.test(s))break;const t=document.createElement("textarea");t.innerHTML=s;const d=t.value;if(d===s)break;s=d}return s.replace(/\u00a0/g," ")};</script><style>/* Slim mobile header + catalog filters 2026-12-29 */
 @media(max-width:850px){
  header.top .utility-bar{display:none!important}
@@ -550,6 +565,7 @@ function safeDescriptionHtml(raw){
    if(href.startsWith("https://"))return '<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+children+'</a>';
    return children;
   }
+  if(tag==="TABLE")return '<div class="nutrition-wrap"><table class="nutrition">'+children+"</table></div>";
   return "<"+tag.toLowerCase()+">"+children+"</"+tag.toLowerCase()+">";
  };
  return [...doc.body.childNodes].map(clean).join("");
@@ -557,20 +573,200 @@ function safeDescriptionHtml(raw){
 function shortDescription(raw){const text=descriptionText(raw).replace(/\r/g," ").replace(/\s+/g," ").trim();if(!text)return "";const cut=text.search(/(?:Termékleírás:|Összetevők és allergének:|Használati útmutató:|Tápanyag[- ]összetétel|Product Details|Ingredients\\s*(?:&|and)\\s*Allergens|How to use)/i);const summary=(cut>30?text.slice(0,cut):text).trim();return summary.length>420?summary.slice(0,417).replace(/\s+\S*$/,"")+"…":summary}
 function renderDescription(raw){raw=decodeEntities(raw||"");
  if(/<[a-z][\s\S]*>/i.test(String(raw||"")))return safeDescriptionHtml(raw);
- const lines=String(raw||"").replace(/\r/g,"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
- const idx=lines.findIndex(x=>/tápanyag[- ]összetétel|nutritional composition|nutrition facts/i.test(x));
- const renderText=arr=>arr.map(x=>/^[-•]/.test(x)?'<li>'+esc(x.replace(/^[-•]\s*/,""))+'</li>':'<p class="desc-paragraph">'+esc(x)+'</p>').join("");
- if(idx<0)return renderText(lines);
- const before=renderText(lines.slice(0,idx));
- const data=lines.slice(idx+1);
- let start=0,rows=[];
- if(data.length>=3&&/tápanyag|nutrient/i.test(data[0]))start=3;
- while(start+2<data.length&&/\d/.test(data[start+1])&&(/mg|µg|g|mcg|%|–|-|IU/i.test(data[start+1]+data[start+2]))){
-  rows.push(data.slice(start,start+3));start+=3;
+ const norm=s=>String(s||"").replace(/[\u00a0\u200b\u00ad]/g," ").replace(/\s+/g," ").trim();
+ let lines=String(raw||"").replace(/\r/g,"").split(/\n+/).map(norm).filter(Boolean);
+ // Split a heading glued to the end of a sentence ("... feltüntetve! Tápanyagtáblázat:")
+ lines=lines.flatMap(l=>{
+  const m=l.match(/^(.{20,}?[.!])\s+((?:tápanyagtáblázat|táplálkozási információk?|nutrition table|nutrient table|hatóanyagok|active ingredients)\s*:?)$/i);
+  return m?[m[1],m[2]]:[l];
+ });
+ const headingRe=/^(?:fogyasztási javaslat és\s+|suggested consumption and\s+|consumption suggestion and\s+)?(tápanyagtáblázat|tápanyag[- ]összetétel|táplálkozási információk?|nutrition(?:al)?\s+(?:table|facts|information|composition)|nutrient table|hatóanyagok|active ingredients|aminosav(?:ak)?\b[^:]{0,70}?(?:megoszlás\w*|eloszlás\w*|profil\w*|összetétel\w*)|amino acid\s+(?:distribution|profile|breakdown))\b/i;
+ const isHeading=l=>l.length<=95&&headingRe.test(l)&&!/^(?:fő|key|enriched|három|three)\b/i.test(l);
+ const unitOnly=/^(?:kcal|kj|g|mg|µg|mcg|ml|iu|ne|%)$/i;
+ const bareNum=/^[<>≤≥~]?\s*\d[\d.,]*$/;
+ const isValue=l=>{
+  if(/^(?:\*\*%?|–|—|-)$/.test(l))return true;
+  if(l.length>48)return false;
+  return /^[<>≤≥~]?\s*\d[\d\s.,]*\s*(?:kcal|kj|g|mg|µg|μg|ug|mcg|ml|iu|ne|du|bau|cfu|tn\.?\s*cfu|cu|hut|dp°|agu|su|fccfip|xu|alu|ftu|galu|bgu|%|db)?\s*\*{0,2}(?:\s*\/\s*[<>≤≥~]?\s*\d[\d\s.,]*\s*(?:kcal|kj|g|mg|µg|μg|ug|mcg|ml|iu|ne|%)?\s*\*{0,2}|\s*\([^)]{1,40}\)|\s*&\s*\d[\d.,]*\s*(?:du|bau|mg|g|iu|ne)?|\s*[-–]\s*\d[\d.,]*\s*%\s*\*{0,2})?$/i.test(l);
+ };
+ const isLabel=l=>!isValue(l)&&!unitOnly.test(l)&&l.length<=78&&!(l.length>42&&/[.!]$/.test(l));
+ const renderText=arr=>{
+  let out="",i=0;
+  while(i<arr.length){
+   if(/^[-•]/.test(arr[i])){
+    let items="";
+    while(i<arr.length&&/^[-•]/.test(arr[i])){items+="<li>"+esc(arr[i].replace(/^[-•]\s*/,""))+"</li>";i++}
+    out+='<ul class="desc-list">'+items+"</ul>";
+   }else{
+    const foot=/^(?:\*|nrv%?\s*:|\*\*%\s*:)/i.test(arr[i]);
+    out+='<p class="'+(foot?"desc-footnote":"desc-paragraph")+'">'+esc(arr[i])+"</p>";i++;
+   }
+  }
+  return out;
+ };
+ const cleanHeading=h=>{
+  let t=h.replace(/:\s*$/,"").trim();
+  const letters=t.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,"");
+  if(letters.length>3&&letters===letters.toUpperCase())t=t.charAt(0).toUpperCase()+t.slice(1).toLowerCase();
+  return t;
+ };
+ // Parse one flattened table starting after lines[start] (the heading).
+ // Returns {html,end} where end is the first unconsumed line index, or null.
+ const parseTable=start=>{
+  const heading=lines[start];
+  const en=/nutrition|nutrient|active ingredients|amino acid/i.test(heading);
+  const amino=/aminosav|amino acid/i.test(heading);
+  const active=/hatóanyag|active ingredients/i.test(heading);
+  let i=start+1;
+  // Heading remainder after the keyword becomes a subtitle ("Tápanyagtáblázat: Az egyes anyagok...")
+  const pre=[];
+  const rem=heading.replace(headingRe,"").replace(/^[\s:–-]+/,"").trim();
+  const headerLines=[];
+  if(rem&&!/^\(/.test(rem))headerLines.push(rem.replace(/:\s*$/,""));
+  // Skip a few prose lines between heading and table, keep them as paragraphs.
+  // Find where header/rows plausibly begin within the next 8 lines.
+  const headerish=l=>/^(?:tápanyag|nutrient|hatóanyag|active ingredient|megnevezés|name|tápérték|nutritional value|mennyiség|amount|nrv%?\*?|recommended daily dose%|ajánlott napi[^:]{0,30}%|egy (?:napi )?adag\b.*|one scoop\b.*|táplálkozási információk?:?|nutritional information:?|tápanyagérték\b.*|nutritional value\b.*|átlagos tápérték\b.*|average nutritional value\b.*|\d+(?:[.,]\d+)?\s*(?:g|ml)(?:-ben|-ban|-ra| termékben)?\s*(?:\/\s*\d+(?:[.,]\d+)?\s*(?:g|ml)(?:-ben|-ban)?)?\s*:?|\d+\s*(?:kapszula|kapszulában|tabletta|tablettában|gélkapszula|gélkapszulában|rágótabletta|rágótablettában|capsule|tablet|evőkanálban|adagban)\b.*|összetevők mennyisége\b.*|aminosav|amino acid|\d+(?:[.,]\d+)?\s*(?:g|ml)\s*\([^)]{1,30}\)|daily dose\b.*|per (?:daily dose|\d+\s*(?:g|ml|grams?))\b.*|%\s*(?:rm|nrv)\*?|nutrients and other ingredients|\d+\s*(?:capsules?|tablets?|sprays?)\s*(?:\(daily dose\))?|the daily dose contains.*|amounts of\b.*|in 100 grams of product:?|100 gramm termékben:?|a napi adag\b.*|napi adag\b.*|.*\btartalmaz:?|.*\btartalma:?|[\d\/ ]+teaspoons?)$/i.test(l);
+  const labelValue=l=>l.match(/^[-–—]?\s*([^:]{2,55}):\s*([<>≤≥~]?\d.+)$/);
+  const rowStartAt=j=>{
+   if(labelValue(lines[j]||""))return true;
+   // label (1-3 lines) followed by a value or unit+number
+   let k=j,labels=0;
+   while(k<lines.length&&labels<3&&isLabel(lines[k])&&!isHeading(lines[k])){k++;labels++}
+   if(!labels||k>=lines.length)return false;
+   return isValue(lines[k])||(unitOnly.test(lines[k])&&bareNum.test(lines[k+1]||""));
+  };
+  // Inline one-line tables (Vitaking spaced columns, Nordvital, Monini label: value)
+  const inlineRows=l=>{
+   let t=l.replace(/^(?:név|name)\s+(?:mennyiség|amount)\s+nrv%\s*/i,"");
+   t=t.replace(/^[^:]{0,70}?(?:hatóanyag|active ingredient|kapszula|capsule|adag)[^:]{0,30}:\s*/i,"");
+   const rows=[];let m;
+   const re=/(.+?)\s+([<>≤≥~]?\d[\d.,]*\s*(?:mg|µg|mcg|g|ml|iu|ne))\s+(-?\*\*%?|\d[\d.,]*\s*%)/gi;
+   while((m=re.exec(t))!==null){
+    const label=m[1].replace(/^[\s,;]+/,"").trim();
+    if(label.length>=2&&label.length<=70)rows.push([label,m[2].replace(/\s+/g," "),m[3].replace(/\s+/g,"")]);
+   }
+   if(rows.length>=3)return{rows,cols:2,nrv:true,caption:"",rest:t.slice(re.lastIndex).trim()};
+   // Label: value pairs with known nutrient names
+   const names="energia|energy|zsírok|zsír|fats|fat|szénhidrát\\w*|carbohydrates|carbohydrate\\w*|fehérjék|fehérje|proteins|protein|só|salt|élelmi rost\\w*|dietary fibre|dietary fiber|rost|fibre|fiber|ebből telített\\w*(?: zsírsav\\w*)?|ebből cukrok|amelyből telített\\w*|amelyből cukrok|of which saturated\\w*|of which saturates|of which sugars";
+   const re2=new RegExp("(?:^|\\s)("+names+")\\s*:\\s*([<>≤≥~]?\\d[^:]*?)(?=\\s+(?:"+names+")\\s*:|$)","gi");
+   const rows2=[];let caption="";
+   const cap=t.match(/^([^:]{4,60}):\s*(?=(?:energia|energy)\b)/i);
+   if(cap)caption=cap[1].trim();
+   while((m=re2.exec(t))!==null)rows2.push([m[1].charAt(0).toUpperCase()+m[1].slice(1),m[2].trim()]);
+   if(rows2.length>=3)return{rows:rows2,cols:1,nrv:false,caption,rest:t.slice(re2.lastIndex).trim()};
+   // Known nutrient names followed directly by values (ghee style, no colons)
+   const re3=new RegExp("(?:^|\\s)("+names+")(?:\\s*\\((?:kj|kcal)\\))?\\s+([<>≤≥~]?\\d[\\d.,]*\\s*(?:kj|kcal|g|mg|ml))","gi");
+   const rows3=[];
+   while((m=re3.exec(t))!==null)rows3.push([m[1].charAt(0).toUpperCase()+m[1].slice(1),m[2].replace(/\s+/g," ")]);
+   if(rows3.length>=4)return{rows:rows3,cols:1,nrv:false,caption:cap?cap[1].trim():"",rest:t.slice(re3.lastIndex).trim()};
+   return null;
+  };
+  let scan=i,found=-1;
+  while(scan<Math.min(lines.length,i+9)){
+   if(headerish(lines[scan])||rowStartAt(scan)||(lines[scan].length>110&&inlineRows(lines[scan]))){found=scan;break}
+   scan++;
+  }
+  if(found<0)return null;
+  while(i<found){if(isHeading(lines[i]))headerLines.push(lines[i]);else pre.push(lines[i]);i++}
+  let rows=[],cols=0,nrv=false,caption="",rest="";
+  if(i<lines.length&&lines[i].length>110){
+   const inl=inlineRows(lines[i]);
+   if(!inl)return null;
+   rows=inl.rows;cols=inl.cols;nrv=inl.nrv;caption=inl.caption;rest=inl.rest||"";i++;
+  }else{
+   while(i<lines.length&&headerLines.length<7&&headerish(lines[i])){headerLines.push(lines[i]);i++}
+   // A serving line like "100 g" directly before the first label is a column header,
+   // but rowStartAt sees it as a value; consume 1-2 such lines as headers.
+   while(i<lines.length&&headerLines.length<7&&/^\d+(?:[.,]\d+)?\s*(?:g|ml)$/i.test(lines[i])&&rowStartAt(i+1)){headerLines.push(lines[i]);i++}
+   while(i<lines.length&&rows.length<70){
+    if(isHeading(lines[i]))break;
+    if(/^(?:\*|nrv%?\s*:|\*\*%\s*:)/i.test(lines[i]))break;
+    const lv=labelValue(lines[i])||(()=>{const m=lines[i].match(/^(.{2,50}?)\s+[-–]\s+([<>≤≥~]?\d.+)$/);return m&&isValue(m[2].trim())?m:null})();
+
+    if(lv&&!/\./.test(lv[1])){
+     let val=lv[2].trim();
+     const sub=val.match(/^(.*?)\s+(ebből|amelyből|of which)\s+([^:]{2,40}):\s*(.+)$/i);
+     const pushRow=(label,v)=>{
+      const parts=(/per [^/]+\/ per|100\s*ml[^/]*330/i.test(headerLines.join(" "))&&v.includes(" / "))?v.split(" / ").map(x=>x.trim()):[v];
+      rows.push([label,...parts]);
+     };
+     if(sub){pushRow(lv[1].trim(),sub[1].trim());pushRow(sub[2]+" "+sub[3].trim(),sub[4].trim())}
+     else pushRow(lv[1].trim(),val);
+     i++;continue;
+    }
+    let j=i;const labels=[];
+    while(j<lines.length&&labels.length<3&&isLabel(lines[j])&&!isHeading(lines[j])&&!/^(?:\*|nrv%?\s*:)/i.test(lines[j])){labels.push(lines[j]);j++}
+    if(!labels.length)break;
+    const subVal=(lines[j]||"").match(/^([<>≤≥~]?\d.*?)\s+(ebből|amelyből|of which)\s+([^:]{2,40}):\s*(.+)$/i);
+    if(subVal&&labels.length===1){
+     rows.push([labels[0],subVal[1].trim()]);
+     rows.push([subVal[2]+" "+subVal[3].trim(),subVal[4].trim()]);
+     i=j+1;continue;
+    }
+    const values=[];
+    while(j<lines.length&&values.length<3){
+     if(unitOnly.test(lines[j])&&bareNum.test(lines[j+1]||"")){
+      const unit=lines[j].toLowerCase()==="kj"?"kJ":lines[j].toLowerCase();
+      values.push(lines[j+1]+" "+unit);j+=2;
+     }else if(isValue(lines[j])){values.push(lines[j]);j++}
+     else break;
+    }
+    if(!values.length)break;
+    rows.push([labels.join(" · "),...values]);
+    i=j;
+   }
+   if(rows.length<2&&!(rows.length===1&&/tápanyag|nutrition|nutrient/i.test(heading)))return null;
+   cols=Math.max(...rows.map(r=>r.length-1));
+   nrv=headerLines.some(h=>/nrv|%\s*rm|recommended daily dose%/i.test(h))||(cols>=2&&rows.filter(r=>/%|\*\*/.test(r[r.length-1])).length>=Math.ceil(rows.length/2));
+  }
+  // Column headers
+  const servings=[];
+  headerLines.forEach(h=>{
+   if(/scoop|adag|tartama|tartalma|érték|value|termékben|product|per\b|grams/i.test(h)||/^\d/.test(h)){
+    (h.match(/\d+(?:[.,]\d+)?\s*(?:g|ml)\b/gi)||[]).forEach(s=>{
+     const v=s.replace(/\s+/g," ");
+     if(servings[servings.length-1]!==v)servings.push(v);
+    });
+   }
+  });
+  const explicit=headerLines.filter(h=>/^(?:daily dose\b.*|per\b.*|\d+\s*(?:capsules?|tablets?|sprays?)(?:\s*\(daily dose\))?|[\d\/ ]+teaspoons?)$/i.test(h)&&!/contains/i.test(h));
+  const amountWord=headerLines.some(h=>/^(?:mennyiség|amount)$/i.test(h))?(en?"Amount":"Mennyiség"):"";
+  const valueHeaders=[];
+  for(let c=0;c<cols;c++){
+   if(nrv&&c===cols-1&&cols>=2)valueHeaders.push("NRV%");
+   else if(explicit[c])valueHeaders.push(explicit[c].replace(/:\s*$/,""));
+   else if(servings[c])valueHeaders.push(servings[c]);
+   else if(c===0)valueHeaders.push(amountWord||(en?"Amount":"Mennyiség"));
+   else valueHeaders.push(en?"Amount":"Mennyiség");
+  }
+  const firstCol=amino?(en?"Amino acid":"Aminosav"):active?(en?"Active ingredient":"Hatóanyag"):(en?"Nutrient":"Tápanyag");
+  if(!caption){
+   caption=headerLines.filter(h=>!explicit.includes(h)&&!/^(?:tápanyag|nutrient|hatóanyag|active ingredient|megnevezés|name|tápérték|nutritional value|mennyiség|amount|nrv%?\*?|%\s*(?:rm|nrv)\*?|recommended daily dose%|\d+(?:[.,]\d+)?\s*(?:g|ml)(?:-ben|-ban|-ra)?\s*(?:\/\s*\d+(?:[.,]\d+)?\s*(?:g|ml)(?:-ben|-ban)?)?\s*:?)$/i.test(h)).join(" · ").replace(/:\s*$/,"");
+  }
+  if(caption&&cleanHeading(heading).toLowerCase().includes(caption.toLowerCase()))caption="";
+  const subRow=l=>/^(?:[-–—]\s*)?(?:ebből|amelyből|of which)\b/i.test(l);
+  const table='<div class="nutrition-wrap"><table class="nutrition"><thead><tr><th>'+esc(firstCol)+"</th>"+valueHeaders.map(h=>"<th>"+esc(h)+"</th>").join("")+"</tr></thead><tbody>"+
+   rows.map(r=>{
+    const vals=r.slice(1);
+    while(vals.length<cols)vals.push("—");
+    return '<tr'+(subRow(r[0])?' class="nutrition-sub"':"")+"><td>"+esc(r[0].replace(/^[-–—]\s*/,""))+"</td>"+vals.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>";
+   }).join("")+"</tbody></table></div>";
+  const html="<h3>"+esc(cleanHeading(heading))+"</h3>"+renderText(pre)+(caption?'<p class="nutrition-caption">'+esc(caption)+"</p>":"")+table+(rest?renderText([rest]):"");
+  return{html,end:i};
+ };
+ let out="",i=0;
+ while(i<lines.length){
+  if(isHeading(lines[i])){
+   const t=parseTable(i);
+   if(t){out+=t.html;i=t.end;continue}
+  }
+  // Collect plain text until the next heading
+  let j=i+1;
+  while(j<lines.length&&!isHeading(lines[j]))j++;
+  out+=renderText(lines.slice(i,j));
+  i=j;
  }
- const enDesc=localStorage.getItem("vom_shop_language_v2")==="en";
- const table=rows.length?'<table class="nutrition"><thead><tr><th>'+(enDesc?"Nutrient":"Tápanyag")+'</th><th>'+(enDesc?"Amount":"Mennyiség")+'</th><th>NRV%</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join("")+'</tbody></table>':"";
- return before+'<h3>'+(enDesc?"Nutritional composition":"Tápanyag-összetétel")+'</h3>'+table+renderText(data.slice(start));
+ return out;
 }
 // Shared catalog search for the chat assistant (shop + product page).
 // Question words are filtered out, ingredient names are matched through
