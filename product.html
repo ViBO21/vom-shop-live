@@ -785,4 +785,43 @@ button.vom-added{background:#0f4d29!important;color:#fff!important}
  };
 })();
 </script>
+
+<style id="vom-sticky-cart-style">
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+#vomStickyCart{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1200;width:min(980px,calc(100vw - 24px));display:none;align-items:center;gap:16px;background:rgba(255,255,255,.97);border:1px solid #d9e5dc;border-radius:16px;box-shadow:0 12px 38px rgba(20,46,32,.22);padding:10px 12px 10px 18px;box-sizing:border-box;backdrop-filter:blur(8px)}
+#vomStickyCart.show{display:flex}
+#vomStickyCart .vsc-info{min-width:0;flex:1}
+#vomStickyCart .vsc-name{font-size:13px;font-weight:700;color:#46534a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vomStickyCart .vsc-price{font-size:22px;font-weight:850;color:#1b2820;line-height:1.15;white-space:nowrap}
+#vomStickyCart .vsc-sub{font-size:11px;color:#78857b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vomStickyCart button{flex:0 0 auto;border:0;border-radius:12px;background:#176b3a;color:#fff;font:inherit;font-size:16px;font-weight:800;padding:14px 34px;min-height:52px;cursor:pointer;box-shadow:0 6px 18px rgba(23,107,58,.3)}
+#vomStickyCart button:hover:not(:disabled){background:#12572f}
+#vomStickyCart button:disabled{background:#c9d4cc;color:#5f6e63;cursor:not-allowed;box-shadow:none}
+#vomStickyCart button.vom-added{background:#2e9e5b}
+#vomProductChatLauncher{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+#vomProductChatPanel{bottom:calc(162px + env(safe-area-inset-bottom,0px))!important}
+#vomCartToast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:600px){#vomStickyCart{gap:10px;padding:9px 9px 9px 14px;border-radius:14px;width:calc(100vw - 16px)}#vomStickyCart .vsc-name{display:none}#vomStickyCart .vsc-price{font-size:19px}#vomStickyCart button{flex:1;padding:13px 16px;font-size:15px}}
+@media print{#vomStickyCart{display:none!important}body{padding-bottom:0!important}}
+</style>
+<div id="vomStickyCart" role="region" aria-label="Kosárba">
+  <div class="vsc-info"><div class="vsc-name" id="vscName"></div><div class="vsc-price" id="vscPrice"></div><div class="vsc-sub" id="vscSub"></div></div>
+  <button type="button" id="vscAdd">Kosárba</button>
+</div>
+<script>
+(()=>{const bar=document.getElementById('vomStickyCart'),btn=document.getElementById('vscAdd');
+const setT=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v};function sync(){const main=document.getElementById('addCart');if(!main){bar.classList.remove('show');return}
+ const en=localStorage.getItem('vom_shop_language_v2')==='en';
+ setT('vscName',document.querySelector('.detail-heading .name')?.textContent||'');
+ setT('vscPrice',document.getElementById('detailPrice')?.textContent||'');
+ setT('vscSub',document.getElementById('detailPriceSub')?.textContent||'');
+ btn.disabled=main.disabled;
+ const added=main.classList.contains('vom-added');
+ btn.classList.toggle('vom-added',added);
+ const bt=added?(en?'Added to cart ✓':'Kosárba téve ✓'):main.disabled?(en?'Unavailable':'Nem elérhető'):(en?'Add to cart':'Kosárba');if(btn.textContent!==bt)btn.textContent=bt;
+ bar.classList.add('show')}
+btn.addEventListener('click',()=>{const main=document.getElementById('addCart');if(main&&!main.disabled)main.click();setTimeout(sync,50)});
+new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','class','hidden']});
+window.addEventListener('vom-language',()=>setTimeout(sync,60));sync();setInterval(sync,1000)})();
+</script>
 </body></html>
