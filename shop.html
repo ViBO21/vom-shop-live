@@ -1254,7 +1254,7 @@ function chatRestoreMemory(){
    else if(item.type==="contact")chatShowContactLink(true);
    else if(item.type==="products"){
     const restored=(item.ids||[]).map(id=>products.find(p=>p.id===id)).filter(Boolean);
-    if(restored.length)chatRenderProducts(restored,item.matched||[],true,true);
+    if(restored.length)chatRenderProducts(restored,item.matched||[],true,true,item.intro||"");
    }
   }
   const lastProductEvent=[...chatHistory].reverse().find(x=>x.type==="products");
@@ -1486,9 +1486,10 @@ function chatAnswer(question){
 }
 function chatRenderProducts(items,matched=[],preserveContext=false,restore=false,introText=""){
  if(!preserveContext)lastChatProducts=items.slice();
- if(!restore){chatHistory.push({type:"products",ids:items.map(p=>p.id),matched});saveChatMemory()}
- const box=$("vomChatMessages"),intro=document.createElement("div");intro.className="vom-chat-message bot";intro.textContent=introText||("Ezeket a termékeket találtam a katalógus nevében vagy leírásában"+(matched.length?" (egyező kifejezés: "+matched.join(", ")+")":"")+":");box.appendChild(intro);
- items.forEach(p=>{const card=document.createElement("div");card.className="vom-chat-card";const unavail=!!p.unavailable;card.innerHTML=(p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy" decoding="async">':'')+'<div class="vom-chat-card-body"><a class="vom-chat-card-name" href="product.html?id='+encodeURIComponent(p.id)+'&openChat=1">'+esc(p.name)+'</a>'+([p.brand,p.variant].filter(Boolean).length?'<div class="vom-chat-card-meta">'+esc([p.brand,p.variant].filter(Boolean).join(" · "))+'</div>':'')+(unavail?'<span class="vom-chat-card-unavail">Nem elérhető</span>':'')+'<div class="vom-chat-card-price">'+esc(priceInfo(p).main)+'</div><div class="vom-chat-card-actions"><a class="vom-chat-card-view" href="product.html?id='+encodeURIComponent(p.id)+'&openChat=1">Megnézem</a><button type="button" class="vom-chat-card-add" data-chat-add="'+esc(p.id)+'"'+(unavail?' disabled':'')+'>'+(unavail?'Nem elérhető':'Kosárba')+'</button></div></div>';box.appendChild(card)});
+ const introString=introText||("Ezeket a termékeket találtam a katalógus nevében vagy leírásában"+(matched.length?" (egyező kifejezés: "+matched.join(", ")+")":"")+":");
+ if(!restore){chatHistory.push({type:"products",ids:items.map(p=>p.id),matched,intro:introString});saveChatMemory()}
+ const box=$("vomChatMessages"),intro=document.createElement("div");intro.className="vom-chat-message bot";intro.textContent=introString;box.appendChild(intro);
+ items.forEach(p=>{const card=document.createElement("div");card.className="vom-chat-card";const unavail=!!p.unavailable;card.innerHTML=(p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy" decoding="async">':'')+'<div class="vom-chat-card-body"><a class="vom-chat-card-name" href="product.html?id='+encodeURIComponent(p.id)+'">'+esc(p.name)+'</a>'+([p.brand,p.variant].filter(Boolean).length?'<div class="vom-chat-card-meta">'+esc([p.brand,p.variant].filter(Boolean).join(" · "))+'</div>':'')+(unavail?'<span class="vom-chat-card-unavail">Nem elérhető</span>':'')+'<div class="vom-chat-card-price">'+esc(priceInfo(p).main)+'</div><div class="vom-chat-card-actions"><a class="vom-chat-card-view" href="product.html?id='+encodeURIComponent(p.id)+'">Megnézem</a><button type="button" class="vom-chat-card-add" data-chat-add="'+esc(p.id)+'"'+(unavail?' disabled':'')+'>'+(unavail?'Nem elérhető':'Kosárba')+'</button></div></div>';card.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{saveChatMemory();$("vomChatPanel")?.classList.remove("open");document.body.classList.remove("vom-chat-open");$("vomChatLauncher")?.setAttribute("aria-expanded","false")}));box.appendChild(card)});
  box.scrollTop=box.scrollHeight;
 }
 function updateChatViewport(){
