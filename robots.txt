@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /vom-shop-live/shop.html
 Allow: /vom-shop-live/product.html
+Allow: /vom-shop-live/blog.html
+Allow: /vom-shop-live/blog-
 Allow: /vom-shop-live/kapcsolat.html
 Allow: /vom-shop-live/aszf.html
 Allow: /vom-shop-live/adatvedelem.html
