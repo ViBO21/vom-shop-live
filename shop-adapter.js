@@ -16,17 +16,28 @@
       .select("slug,name,sort_order").eq("organization_id", org).eq("active", true).order("sort_order");
     if (error) throw error; return data || [];
   }
-  async function loadProducts(sb) {
+  async function loadProducts(sb, lite) {
     const all = [], page = 500;
     for (let from = 0; ; from += page) {
       const { data, error } = await sb.from(T.products)
-        .select(PRODUCT_COLS + ",shop_categories:" + T.productCategories + "(category:" + T.categories + "(slug,name))")
+        .select((lite?PRODUCT_COLS.replace("description,",""):PRODUCT_COLS) + ",shop_categories:" + T.productCategories + "(category:" + T.categories + "(slug,name))")
         .eq("organization_id", org).eq("active", true).eq("catalog_status", "ready")
         .order("name").range(from, from + page - 1);
       if (error) throw error; all.push(...(data || []));
       if (!data || data.length < page) break;
     }
     return all.map(normalize);
+  }
+  async function loadDescriptions(sb) {
+    const all = [], page = 500;
+    for (let from = 0; ; from += page) {
+      const { data, error } = await sb.from(T.products).select("id,description")
+        .eq("organization_id", org).eq("active", true).eq("catalog_status", "ready")
+        .order("name").range(from, from + page - 1);
+      if (error) throw error; all.push(...(data || []));
+      if (!data || data.length < page) break;
+    }
+    return all;
   }
   async function loadRate(sb) {
     const { data, error } = await sb.from(T.exchangeRates)
@@ -46,5 +57,5 @@
       p_fulfillment_method: method, p_delivery_address: method === "delivery" ? address : null });
     if (error) throw error; return data;
   }
-  window.VOM_SHOP_ADAPTER = { loadCategories, loadProducts, loadRate, loadProduct, submitReservation, normalize, isUnavailable };
+  window.VOM_SHOP_ADAPTER = { loadCategories, loadProducts, loadDescriptions, loadRate, loadProduct, submitReservation, normalize, isUnavailable };
 })();
