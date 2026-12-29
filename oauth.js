@@ -1,7 +1,7 @@
 /* VOM OAuth belépés: Google / Facebook (Supabase Auth).
-   A gombok csak akkor indítják a szolgáltatói folyamatot, ha a szolgáltató
-   engedélyezve van a Supabase projektben; addig „Hamarosan” jelzést kapnak,
-   így engedélyezés után kódmódosítás nélkül működnek. */
+   A Facebook gomb rejtve marad, amíg a szolgáltató nincs engedélyezve a
+   Supabase projektben; engedélyezés után kódmódosítás nélkül megjelenik.
+   A Google gomb mindig látszik. */
 (function () {
   var PROVIDERS = [
     { id: "google", label: "Folytatás Google-lal", name: "Google",
@@ -52,7 +52,8 @@
     var wrap = document.createElement("div");
     wrap.id = "vomOAuth";
     var buttons = PROVIDERS.map(function (p) {
-      return '<button type="button" class="vom-oauth-btn" data-provider="' + p.id + '">' +
+      var hidden = p.id === "facebook" ? ' style="display:none"' : "";
+      return '<button type="button" class="vom-oauth-btn" data-provider="' + p.id + '"' + hidden + ">" +
         p.icon + "<span>" + p.label + "</span></button>";
     }).join("");
     wrap.innerHTML = '<div class="vom-oauth">' + buttons + "</div>" +
@@ -71,6 +72,7 @@
         var btn = wrap.querySelector('[data-provider="' + p.id + '"]');
         if (!btn) return;
         var enabled = !!settings.external[p.id];
+        if (p.id === "facebook") btn.style.display = enabled ? "" : "none";
         btn.setAttribute("aria-disabled", enabled ? "false" : "true");
         var badge = btn.querySelector(".vom-oauth-soon");
         if (!enabled && !badge) {
