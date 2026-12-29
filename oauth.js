@@ -1,4 +1,4 @@
-/* VOM OAuth belépés: Google / Facebook / Apple (Supabase Auth).
+/* VOM OAuth belépés: Google / Facebook (Supabase Auth).
    A gombok csak akkor indítják a szolgáltatói folyamatot, ha a szolgáltató
    engedélyezve van a Supabase projektben; addig „Hamarosan” jelzést kapnak,
    így engedélyezés után kódmódosítás nélkül működnek. */
@@ -7,9 +7,7 @@
     { id: "google", label: "Folytatás Google-lal", name: "Google",
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>' },
     { id: "facebook", label: "Folytatás Facebookkal", name: "Facebook",
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>' },
-    { id: "apple", label: "Folytatás Apple-lel", name: "Apple",
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.38 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.74-.93s2.25.93 3.78.9c1.56-.02 2.55-1.41 3.5-2.8 1.1-1.62 1.56-3.19 1.58-3.27-.03-.01-3.04-1.17-3.08-4.58zM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64z"/></svg>' }
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>' }
   ];
   var MARKER = "vom_oauth_return";
   var settingsPromise = null;
@@ -105,7 +103,7 @@
     setStatus("Feldolgozás…");
     fetchSettings().then(function (settings) {
       if (settings && settings.external && !settings.external[provider]) {
-        setStatus((meta.id === "apple" ? "Az " : "A ") + meta.name + " belépés hamarosan elérhető. Addig e-maillel tudsz belépni.");
+        setStatus("A " + meta.name + " belépés hamarosan elérhető. Addig e-maillel tudsz belépni.");
         return;
       }
       try { sessionStorage.setItem(MARKER, provider); } catch (e) {}
@@ -116,7 +114,7 @@
         });
     }).catch(function () {
       try { sessionStorage.removeItem(MARKER); } catch (e) {}
-      setStatus("Nem sikerült elindítani " + (meta.id === "apple" ? "az " : "a ") + meta.name + " belépést. Próbáld újra, vagy lépj be e-maillel.");
+      setStatus("Nem sikerült elindítani a " + meta.name + " belépést. Próbáld újra, vagy lépj be e-maillel.");
     });
   }
 
