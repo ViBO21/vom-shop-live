@@ -93,7 +93,7 @@
     const idx = STEPS.findIndex(([s]) => s === order.status);
     let html = "";
     if (order.status === "rejected") {
-      html += `<div class="order-track-rejected">${esc(T("Rendelésed elutasítva. Kérdés esetén írj nekünk: adam.nemes21@gmail.com", "Your order was rejected. Questions? Email us: adam.nemes21@gmail.com"))}</div>`;
+      html += `<div class="order-track-rejected">${esc(T("Rendelésed elutasítva. Kérdés esetén írj nekünk: info@vomshop.hu", "Your order was rejected. Questions? Email us: info@vomshop.hu"))}</div>`;
     } else {
       html += `<div class="order-track-steps">` + STEPS.map(([, hu, eng], i) => {
         const cls = i < idx ? "done" : i === idx ? "current" : "";
