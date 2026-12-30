@@ -1,13 +1,13 @@
 User-agent: *
-Allow: /vom-shop-live/shop.html
-Allow: /vom-shop-live/product.html
-Allow: /vom-shop-live/blog.html
-Allow: /vom-shop-live/blog-
-Allow: /vom-shop-live/kapcsolat.html
-Allow: /vom-shop-live/aszf.html
-Allow: /vom-shop-live/adatvedelem.html
-Disallow: /vom-shop-live/index.html
-Disallow: /vom-shop-live/shop-admin.html
-Disallow: /vom-shop-live/preview/
+Allow: /shop.html
+Allow: /product.html
+Allow: /blog.html
+Allow: /blog-
+Allow: /kapcsolat.html
+Allow: /aszf.html
+Allow: /adatvedelem.html
+Disallow: /index.html
+Disallow: /shop-admin.html
+Disallow: /preview/
 
-Sitemap: https://vibo21.github.io/vom-shop-live/sitemap.xml
+Sitemap: https://vomshop.hu/sitemap.xml

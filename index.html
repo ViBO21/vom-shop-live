@@ -11,7 +11,11 @@
 <title>Vitamin Order Manager</title>
 <script>
 /* The dedicated Vercel shop-preview must open the public storefront, not the internal order manager. */
-if(location.hostname.includes("vitamin-order-manager-shop-preview") && location.hostname.endsWith(".vercel.app")){
+/* On the public domain the root opens the shop; /index.html stays the internal app,
+   and the github.io root keeps opening the internal app unchanged. */
+if((location.hostname==="vomshop.hu"||location.hostname==="www.vomshop.hu")&&location.pathname==="/"){
+  location.replace("/shop.html"+location.search+location.hash);
+}else if(location.hostname.includes("vitamin-order-manager-shop-preview") && location.hostname.endsWith(".vercel.app")){
   location.replace(new URL("./shop.html",location.href).href);
 }
 </script>
