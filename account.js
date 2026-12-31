@@ -18,17 +18,17 @@ function ensurePanel(){
  .auth-dialog{width:min(100%,560px);max-height:92vh;overflow:auto}
  .acct-sec{border-top:1px solid #e3ece5;margin-top:18px;padding-top:16px}
  .acct-sec h3{margin:0 0 10px;font-size:17px}
- .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.acct-field.wide{grid-column:1/-1}
  @media(max-width:520px){.acct-grid{grid-template-columns:1fr}}
- .acct-addr{grid-column:1/-1}.acct-addr h4{margin:8px 0 2px;font-size:15px}.acct-addr-grid{display:grid;grid-template-columns:130px 1fr;gap:10px}.acct-addr-grid .acct-field:last-child{grid-column:1/-1}@media(max-width:520px){.acct-addr-grid{grid-template-columns:110px 1fr}}
- .acct-same{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:650;color:#405046;margin:10px 0 2px;cursor:pointer}.acct-same input{width:20px;height:20px;accent-color:#176b3a}
- .acct-field label{display:block;font-size:13px;font-weight:700;color:#536258;margin:0 0 5px}
+ .acct-addr{grid-column:1/-1}.acct-addr h4{margin:8px 0 2px;font-size:15px}.acct-addr-grid{display:grid;grid-template-columns:150px 1fr 1.3fr;gap:14px 16px}@media(max-width:760px){.acct-addr-grid{grid-template-columns:120px 1fr}.acct-addr-grid .acct-field:last-child{grid-column:1/-1}}@media(max-width:520px){.acct-addr-grid{grid-template-columns:1fr}}
+ .acct-same{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:400;color:#405046;margin:10px 0 2px;cursor:pointer}.acct-same input{width:20px;height:20px;accent-color:#176b3a}
+ .acct-field label{display:block;font-size:13px;font-weight:400;color:#536258;margin:0 0 5px}
  .acct-field input,.acct-field textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #dce5de;border-radius:8px;background:#fff;color:#1d2921;font:inherit;box-sizing:border-box}
  .acct-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
- .acct-row button{flex:1;min-width:140px;min-height:46px;border-radius:9px;border:1px solid #176b3a;background:#176b3a;color:#fff;font-weight:800;cursor:pointer;padding:10px}
+ .acct-row button{flex:1;min-width:140px;min-height:46px;border-radius:9px;border:1px solid #176b3a;background:#176b3a;color:#fff;font-weight:400;cursor:pointer;padding:10px}
  .acct-row button.secondary{background:#eef6f0;color:#176b3a}
  .acct-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#f2f8f3;border:1px solid #d8e9dc;border-radius:12px;padding:14px;margin-top:14px;cursor:pointer}
- .acct-toggle strong{display:block}.acct-toggle small{color:#637267;line-height:1.4}
+ .acct-toggle strong{display:block;font-weight:400}.acct-toggle small{color:#637267;line-height:1.4}
  .acct-switch{position:relative;flex:0 0 auto;width:54px;height:30px}
  .acct-switch input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2}
  .acct-switch span{position:absolute;inset:0;background:#cbd8ce;border-radius:999px;transition:.2s}
@@ -37,25 +37,36 @@ function ensurePanel(){
  .acct-switch input:checked+span:before{transform:translateX(24px)}
  .acct-card{border:1px solid #e0e9e2;border-radius:12px;padding:13px;margin:10px 0;background:#fbfdfb}
  .acct-card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
- .acct-badge{background:#e7f4ea;color:#176b3a;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
+ .acct-badge{background:#e7f4ea;color:#176b3a;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:400}
  .acct-muted{color:#6b7a6e;font-size:13px;line-height:1.5}
  .acct-items{margin:8px 0;padding-left:18px;color:#405046;font-size:14px;line-height:1.55}
  .acct-fav{display:flex;gap:11px;align-items:center}
  .acct-fav img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#fff}
- .acct-fav a{color:#176b3a;font-weight:700;text-decoration:none}
+ .acct-fav a{color:#176b3a;font-weight:400;text-decoration:none}
  .acct-small-btn{border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:8px 12px;font-weight:400;cursor:pointer}
  .acct-reminder{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px 18px;font-size:13px;color:#405046;font-weight:400}
  .acct-reminder select,.acct-reminder input[type="date"]{min-height:38px;border:1px solid #dce5de;border-radius:8px;padding:6px 8px;font:inherit;background:#fff;color:#1d2921;font-weight:400}
+ .acct-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+ .acct-tab{border:1px solid #dce5de;background:#fff;color:#405046;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:400;cursor:pointer}
+ .acct-tab:hover{background:#eef6f0;color:#176b3a}
+ .acct-tab.active{background:#176b3a;border-color:#176b3a;color:#fff}
+ .acct-panel-sec{display:none}.acct-panel-sec.active{display:block}
  `;
  document.head.appendChild(style);
  const panel=document.createElement("div");
  panel.id="accountPanel";panel.className="hide";
  panel.innerHTML=`
- <div class="acct-sec"><h3 data-acct="profile"></h3>
+ <nav class="acct-tabs" aria-label="Fiók menü">
+  <button type="button" class="acct-tab active" data-acct-tab="profile"><span data-acct="profile"></span></button>
+  <button type="button" class="acct-tab" data-acct-tab="orders"><span data-acct="orders"></span></button>
+  <button type="button" class="acct-tab" data-acct-tab="favorites"><span data-acct="favorites"></span></button>
+  <button type="button" class="acct-tab" data-acct-tab="settings"><span data-acct="settings"></span></button>
+ </nav>
+ <div class="acct-sec acct-panel-sec active" data-acct-section="profile"><h3 data-acct="profile"></h3>
   <div class="acct-grid">
    <div class="acct-field"><label for="acctName" data-acct="name"></label><input id="acctName" autocomplete="name"></div>
    <div class="acct-field"><label for="acctPhone" data-acct="phone"></label><input id="acctPhone" autocomplete="tel" inputmode="tel"></div>
-   <div class="acct-field"><label for="acctEmail" data-acct="email"></label><input id="acctEmail" type="email" autocomplete="email"></div>
+   <div class="acct-field wide"><label for="acctEmail" data-acct="email"></label><input id="acctEmail" type="email" autocomplete="email"></div>
    <div class="acct-addr"><h4 data-acct="address"></h4><div class="acct-addr-grid">
     <div class="acct-field"><label for="acctDeliveryPostcode" data-acct="postcode"></label><input id="acctDeliveryPostcode" autocomplete="postal-code" inputmode="numeric"></div>
     <div class="acct-field"><label for="acctDeliveryCity" data-acct="city"></label><input id="acctDeliveryCity" autocomplete="address-level2"></div>
@@ -69,13 +80,14 @@ function ensurePanel(){
     <div class="acct-field"><label for="acctBillingStreet" data-acct="street"></label><input id="acctBillingStreet" autocomplete="billing street-address"></div>
    </div></div>
   </div>
-  <label class="acct-toggle"><span><strong data-acct="newProducts"></strong><small data-acct="newProductsHint"></small></span>
-   <span class="acct-switch"><input type="checkbox" id="acctNewProducts"><span></span></span></label>
   <div class="acct-row"><button type="button" id="acctSave"></button></div>
  </div>
- <div class="acct-sec"><h3 data-acct="orders"></h3><div id="acctOrders" class="acct-muted"></div></div>
- <div class="acct-sec"><h3 data-acct="favorites"></h3><div id="acctFavorites" class="acct-muted"></div></div>
- <div class="acct-sec"><h3 data-acct="password"></h3>
+ <div class="acct-sec acct-panel-sec" data-acct-section="orders"><h3 data-acct="orders"></h3><div id="acctOrders" class="acct-muted"></div></div>
+ <div class="acct-sec acct-panel-sec" data-acct-section="favorites"><h3 data-acct="favorites"></h3><div id="acctFavorites" class="acct-muted"></div></div>
+ <div class="acct-sec acct-panel-sec" data-acct-section="settings"><h3 data-acct="settings"></h3>
+  <label class="acct-toggle" style="margin-top:0"><span><strong data-acct="newProducts"></strong><small data-acct="newProductsHint"></small></span>
+   <span class="acct-switch"><input type="checkbox" id="acctNewProducts"><span></span></span></label>
+  <h4 data-acct="password" style="margin:22px 0 10px;font-size:15px;font-weight:400"></h4>
   <div class="acct-field"><label for="acctNewPassword" data-acct="newPassword"></label>
   <input id="acctNewPassword" type="password" autocomplete="new-password" minlength="8"></div>
   <div class="acct-row"><button type="button" class="secondary" id="acctPasswordSave"></button></div>
@@ -107,7 +119,17 @@ function ensurePanel(){
    setStatus(t("Emlékeztető módosítva ✓","Reminder updated ✓"));loadOrders();}
   catch(err){setStatus(t("Nem sikerült módosítani az emlékeztetőt.","Could not update the reminder."))}
  });
+ panel.querySelectorAll("[data-acct-tab]").forEach(btn=>btn.addEventListener("click",()=>showAcctTab(btn.dataset.acctTab,true)));
+ const tabFromHash={"#adataim":"profile","#rendeleseim":"orders","#kedvencek":"favorites","#beallitasok":"settings","#orders":"orders","#favorites":"favorites","#settings":"settings"};
+ if(tabFromHash[location.hash])showAcctTab(tabFromHash[location.hash],false);
  labelPanel();
+}
+function showAcctTab(name,pushHash){
+ const panel=$("accountPanel");if(!panel)return;
+ panel.querySelectorAll("[data-acct-tab]").forEach(b=>b.classList.toggle("active",b.dataset.acctTab===name));
+ panel.querySelectorAll("[data-acct-section]").forEach(sec=>sec.classList.toggle("active",sec.dataset.acctSection===name));
+ if(pushHash){const hashes={profile:"#adataim",orders:"#rendeleseim",favorites:"#kedvencek",settings:"#beallitasok"};
+  try{history.replaceState(null,"",location.pathname+location.search+(hashes[name]||""))}catch(e){}}
 }
 function labelPanel(){
  const labels={profile:t("Adataim","My details"),name:t("Teljes név","Full name"),phone:t("Telefonszám","Phone number"),
@@ -116,7 +138,7 @@ function labelPanel(){
  billingSame:t("Számlázási cím azonos a szállítási címmel","Billing address is the same as delivery address"),
  newProducts:t("Értesíts új termékekről","Notify me about new products"),
  newProductsHint:t("E-mailt küldünk, ha új termék érkezik a shopba.","We will email you when new products arrive in the shop."),
- orders:t("Rendeléseim","My orders"),favorites:t("Kedvencek","Favorites"),
+ orders:t("Rendeléseim","My orders"),favorites:t("Kedvencek","Favorites"),settings:t("Beállítások","Settings"),
  password:t("Jelszócsere","Change password"),newPassword:t("Új jelszó (legalább 8 karakter)","New password (at least 8 characters)")};
  document.querySelectorAll("[data-acct]").forEach(el=>{el.textContent=labels[el.dataset.acct]||""});
  if($("acctSave"))$("acctSave").textContent=t("Adatok mentése","Save details");
