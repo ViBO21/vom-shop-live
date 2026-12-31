@@ -39,7 +39,7 @@
     ".gift-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 26px}" +
     "@media(max-width:900px){.gift-cards{grid-template-columns:1fr 1fr}}" +
     "@media(max-width:460px){.gift-cards{grid-template-columns:1fr}}" +
-    ".gift-card{position:relative;aspect-ratio:1.586;border-radius:18px;border:2px solid transparent;padding:18px;text-align:left;cursor:pointer;overflow:hidden;font:inherit;color:#fff;box-shadow:0 10px 24px rgba(20,53,35,.16);transition:transform .15s,box-shadow .15s}" +
+    ".gift-card{position:relative;display:flex;flex-direction:column;aspect-ratio:1.586;border-radius:18px;border:2px solid transparent;padding:16px 18px;text-align:left;cursor:pointer;overflow:hidden;font:inherit;color:#fff;box-shadow:0 10px 24px rgba(20,53,35,.16);transition:transform .15s,box-shadow .15s}" +
     ".gift-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(20,53,35,.22)}" +
     ".gift-card:focus-visible{outline:3px solid #43a96b;outline-offset:3px}" +
     ".gift-card.active{border-color:#176b3a;box-shadow:0 0 0 3px #bfe3cc,0 16px 30px rgba(20,53,35,.24)}" +
@@ -51,12 +51,12 @@
     ".gift-card-20000{background:linear-gradient(135deg,#14532d,#1d7a43)}" +
     ".gift-card-50000{background:linear-gradient(135deg,#0d3520,#14532d 58%,#8a6d2f)}" +
     ".gift-card-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}" +
-    ".gift-card-brand{font-weight:700;letter-spacing:.14em;font-size:15px}" +
-    ".gift-card-brand small{display:block;letter-spacing:.04em;font-weight:400;font-size:11px;opacity:.88;margin-top:2px}" +
+    ".gift-card-brand{font-weight:600;letter-spacing:.14em;font-size:15px;line-height:1.25}" +
+    ".gift-card-brand small{display:block;letter-spacing:.04em;font-weight:400;font-size:11px;line-height:1.25;opacity:.88;margin-top:2px}" +
     ".gift-card-check{display:none;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#176b3a;font-weight:700;flex:0 0 26px}" +
     ".gift-card.active .gift-card-check{display:grid}" +
-    ".gift-card-amount{position:relative;z-index:1;display:block;margin-top:13%;font-size:clamp(26px,3.2vw,34px);font-weight:700;letter-spacing:.01em}" +
-    ".gift-card-label{position:relative;z-index:1;display:block;margin-top:4px;font-size:14px;opacity:.94}" +
+    ".gift-card-amount{position:relative;z-index:1;display:block;margin-top:auto;padding-top:10px;font-size:clamp(22px,3vw,32px);line-height:1.15;font-weight:600;letter-spacing:.01em;white-space:nowrap}" +
+    ".gift-card-label{position:relative;z-index:1;display:block;margin-top:3px;font-size:14px;line-height:1.3;font-weight:400;opacity:.94}" +
     ".gift-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 26px}" +
     "@media(max-width:760px){.gift-steps{grid-template-columns:1fr}}" +
     ".gift-step{background:#fff;border:1px solid #e1e8e2;border-radius:14px;padding:16px 18px}" +
