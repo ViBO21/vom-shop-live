@@ -34,10 +34,59 @@ p,li,a{overflow-wrap:anywhere}
 table{display:block;max-width:100%;overflow-x:auto}
 footer a{display:inline-block;padding:10px 6px}
 @media(max-width:480px){.wrap{padding:20px 14px 50px}.card{padding:14px}h1{font-size:26px}}
+
+/* Unified subpage header matching shop.html homepage (2026-12-31) */
+header.top.vom-sub-header{position:sticky;top:0;z-index:1000;background:#fff;box-shadow:0 5px 18px rgba(20,35,28,.08);border-bottom:1px solid #e2eae3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.vom-sub-header .masthead{display:grid;grid-template-columns:220px minmax(240px,1fr) auto;align-items:center;gap:20px;padding:14px max(28px,calc((100vw - 1484px)/2));background:#fff}
+.vom-sub-header .vom-brand{display:flex;align-items:center;max-width:220px;min-width:0;text-decoration:none;line-height:0}
+.vom-sub-header .vom-brand img{display:block;width:auto;max-width:100%;height:auto;max-height:56px;object-fit:contain;object-position:left center}
+.vom-sub-header .header-search{display:flex;align-items:center;position:relative;width:100%}
+.vom-sub-header .header-search input{width:100%;height:52px;border:1px solid #d8e0e8;border-radius:10px;padding:0 54px 0 16px;background:#fff;color:#243347;font:inherit;font-size:16px}
+.vom-sub-header .header-search input:focus{outline:2px solid #b7c9e6;border-color:#7896c3}
+.vom-sub-header .search-mark{position:absolute;right:15px;top:50%;transform:translateY(-50%);display:grid;place-items:center;color:#102e68;pointer-events:none}
+.vom-sub-header .account-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:clamp(7px,1.15vw,18px);white-space:nowrap;min-width:0}
+.vom-sub-header .header-action{position:relative;width:66px;min-width:66px;max-width:66px;min-height:58px;height:58px;padding:4px 2px;display:flex;flex:0 0 66px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:#102e68;text-decoration:none;font-size:12px;font-weight:400;cursor:pointer;white-space:nowrap}
+.vom-sub-header .header-action:hover{color:#287e4a}
+.vom-sub-header .header-icon,.vom-sub-header .header-user-icon,.vom-sub-header .header-cart-icon{width:23px;height:23px;flex:0 0 23px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vom-sub-header .action-label{display:block;font-size:11px;line-height:14px;font-weight:400}
+.vom-sub-header .header-cart-count{position:absolute;top:1px;right:8px;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border:2px solid #fff;border-radius:20px;background:#43a96b;color:#fff;font-size:10px;font-weight:400}
+.vom-sub-header .vom-language-switcher{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;margin-left:8px;border:1px solid #d8e0e8;border-radius:999px;padding:3px;background:#fff}
+.vom-sub-header .vom-language-switcher button{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;background:transparent;color:#24382b;font:inherit;font-size:13px;font-weight:400;padding:6px 10px;cursor:pointer}
+.vom-sub-header .vom-language-switcher button.active{background:#176b3a;color:#fff}
+.vom-sub-header .vom-flag{width:18px;height:13px;display:block}
+.vom-sub-header .shop-menu-row{display:flex;align-items:center;gap:6px;padding:8px max(28px,calc((100vw - 1484px)/2));background:#fff;border-top:1px solid #edf1f4;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.vom-sub-header .shop-menu-row::-webkit-scrollbar{display:none}
+.vom-sub-header .shop-menu-item{flex:0 0 auto;border:0;background:transparent;color:#24382b;text-decoration:none;font:inherit;font-weight:400;font-size:15px;padding:10px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.vom-sub-header .shop-menu-item:hover{background:#eaf6ee;color:#176b3a}
+.vom-sub-header .mega-btn{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;background:#176b3a;color:#fff;font:400 15px inherit;padding:10px 20px;cursor:pointer;white-space:nowrap;text-decoration:none;flex:0 0 auto}
+.vom-sub-header .mega-btn:hover{background:#10552d}
+.vom-sub-header .mega-btn svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vom-sub-header .mega-btn .mega-chev{width:15px;height:15px;flex-basis:15px}
+@media(max-width:900px){
+.vom-sub-header .masthead{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:10px 12px;padding:12px 14px}
+.vom-sub-header .vom-brand{grid-column:1;grid-row:1;max-width:160px}
+.vom-sub-header .vom-brand img{max-height:44px}
+.vom-sub-header .account-actions{grid-column:2;grid-row:1;gap:2px}
+.vom-sub-header .header-search{grid-column:1/-1;grid-row:2}
+.vom-sub-header .header-search input{height:46px}
+.vom-sub-header .header-action{width:44px;min-width:44px;max-width:44px;flex-basis:44px;height:48px;min-height:48px}
+.vom-sub-header .action-label{font-size:9px}
+.vom-sub-header .header-cart-count{right:2px}
+.vom-sub-header .vom-language-switcher{margin-left:4px}
+.vom-sub-header .vom-language-switcher button{padding:5px 7px;font-size:12px}
+.vom-sub-header .shop-menu-row{padding:6px 12px;gap:2px}
+.vom-sub-header .shop-menu-item{font-size:14px;padding:9px 11px}
+.vom-sub-header .mega-btn{font-size:14px;padding:9px 16px}
+}
+@media(max-width:480px){
+.vom-sub-header .vom-brand{max-width:128px}
+.vom-sub-header .header-action{width:38px;min-width:38px;max-width:38px;flex-basis:38px}
+.vom-sub-header .action-label{display:none}
+.vom-sub-header .vom-flag{display:none}
+}
 </style>
 </head>
-<body><div class="wrap">
-<a class="brand" href="./shop.html" style="color:var(--text);text-decoration:none">VOM <span>Vitamin rendelés</span></a>
+<body><header class="top vom-sub-header"><div class="masthead"><a class="brand vom-brand" href="./shop.html" aria-label="VOM – Elérhető egészség"><img src="./logo.svg" alt="VOM – Elérhető egészség"></a><form class="header-search" action="./shop.html" method="get" role="search"><input name="search" type="search" autocomplete="off" placeholder="Keresés terméknév vagy márka alapján…" aria-label="Keresés terméknév vagy márka alapján"><span class="search-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span></form><div class="account-actions"><a class="header-action" href="./shop.html#favorites" aria-label="Kedvencek"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5-8.2 10-8.2 10s-8.2-5-8.2-10A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.2 2.4Z"/></svg><span class="action-label" data-hu="Kedvencek" data-en="Favorites">Kedvencek</span></a><a class="header-action" href="./shop.html?login=1"><svg class="header-user-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.2-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg><span class="action-label" data-hu="Bejelentkezés" data-en="Sign in">Bejelentkezés</span></a><a class="header-action cart-header-action" href="./shop.html#cart" aria-label="Kosár"><svg class="header-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/></svg><span class="action-label" data-hu="Kosár" data-en="Cart">Kosár</span><span id="headerCartCount" class="header-cart-count">0</span></a><div class="vom-language-switcher" id="vomLanguageSwitcher"><button type="button" data-lang="hu" aria-label="Magyar nyelv" title="Magyar"><svg class="vom-flag" viewBox="0 0 18 13" aria-hidden="true"><clipPath id="huClip"><rect width="18" height="13" rx="2.5"/></clipPath><g clip-path="url(#huClip)"><rect width="18" height="4.4" fill="#cd2a3e"/><rect y="4.4" width="18" height="4.3" fill="#fff"/><rect y="8.7" width="18" height="4.3" fill="#436f4d"/></g><rect width="17" height="12" x=".5" y=".5" rx="2.5" fill="none" stroke="rgba(0,0,0,.18)"/></svg><span>HU</span></button><button type="button" data-lang="en" aria-label="English language" title="English"><svg class="vom-flag" viewBox="0 0 18 13" aria-hidden="true"><clipPath id="gbClip"><rect width="18" height="13" rx="2.5"/></clipPath><g clip-path="url(#gbClip)"><rect width="18" height="13" fill="#012169"/><path d="M0 0l18 13M18 0L0 13" stroke="#fff" stroke-width="2.6"/><path d="M0 0l18 13M18 0L0 13" stroke="#C8102E" stroke-width=".9"/><path d="M9 0v13M0 6.5h18" stroke="#fff" stroke-width="4.2"/><path d="M9 0v13M0 6.5h18" stroke="#C8102E" stroke-width="2.5"/></g><rect width="17" height="12" x=".5" y=".5" rx="2.5" fill="none" stroke="rgba(0,0,0,.18)"/></svg><span>EN</span></button></div></div></div><nav class="shop-menu-row" aria-label="Főmenü"><a class="mega-btn" href="./shop.html#termekek"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span data-hu="Termékek" data-en="Products">Termékek</span><svg class="mega-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a><a class="shop-menu-item" href="./shop.html#brandStrip" data-hu="Márkák" data-en="Brands">Márkák</a><a class="shop-menu-item" href="./shop.html#ujdonsagok" data-hu="Újdonságok" data-en="New arrivals">Újdonságok</a><a class="shop-menu-item" href="./blog.html">Blog</a><a class="shop-menu-item" href="./shop.html#ajandekkartya" data-hu="Ajándékkártya" data-en="Gift card">Ajándékkártya</a><a class="shop-menu-item" href="./shop.html#rendeleskovetes" data-hu="Rendeléskövetés" data-en="Track your order">Rendeléskövetés</a><a class="shop-menu-item" href="./kapcsolat.html" data-hu="Kapcsolat" data-en="Contact">Kapcsolat</a></nav></header><div class="wrap">
 <h1>Kapcsolat</h1>
 <p class="muted">Kérdése van termékről, foglalásról vagy szállításról? Keressen minket az alábbi elérhetőségeken.</p>
 
@@ -69,4 +118,33 @@ Nemes Ádám EV · 9022 Győr, Batthyány tér 25. FSZ 2. ajtó · Adószám: 91
 <a href="mailto:info@vomshop.hu">info@vomshop.hu</a> · <a href="tel:+36703845548">+36 70 384 5548</a><br>
 <a href="./aszf.html">ÁSZF</a> · <a href="./adatvedelem.html">Adatvédelmi tájékoztató</a> · <a href="./kapcsolat.html">Kapcsolat</a>
 </footer>
-</div><script src="./analytics.js?v=analytics-20261229"></script></body></html>
+</div><script src="./analytics.js?v=analytics-20261229"></script><script>
+(function(){
+  try{
+    var cart=JSON.parse(localStorage.getItem("vom_shop_cart")||"{}");
+    var n=Object.values(cart).reduce(function(a,b){return a+(Number(b)||0)},0);
+    var el=document.getElementById("headerCartCount"); if(el) el.textContent=n;
+  }catch(e){}
+  var lang="hu";
+  try{ lang=localStorage.getItem("vom_shop_language_v2")==="en"?"en":"hu"; }catch(e){}
+  function apply(){
+    document.querySelectorAll(".vom-sub-header [data-hu]").forEach(function(el){ el.textContent=lang==="en"?el.getAttribute("data-en"):el.getAttribute("data-hu"); });
+    var input=document.querySelector(".vom-sub-header .header-search input");
+    if(input) input.placeholder=lang==="en"?"Search by product name or brand…":"Keresés terméknév vagy márka alapján…";
+    var logo=document.querySelector(".vom-sub-header .vom-brand img");
+    if(logo) logo.src=lang==="en"?"./logo-en.svg":"./logo.svg";
+    document.querySelectorAll("#vomLanguageSwitcher button").forEach(function(b){
+      b.classList.toggle("active",b.getAttribute("data-lang")===lang);
+      b.setAttribute("aria-pressed",String(b.getAttribute("data-lang")===lang));
+    });
+  }
+  document.querySelectorAll("#vomLanguageSwitcher button").forEach(function(b){
+    b.addEventListener("click",function(){
+      lang=b.getAttribute("data-lang");
+      try{ localStorage.setItem("vom_shop_language_v2",lang); }catch(e){}
+      apply();
+    });
+  });
+  apply();
+})();
+</script></body></html>
