@@ -1,5 +1,6 @@
 /* Utánrendelés-emlékeztető (2026-12-31, Ádám döntése).
-   Kosárba tételkor popup ajánlja fel az emlékeztetőt (30/60/90 nap),
+   Kosárba tételkor popup ajánlja fel az emlékeztetőt (30/60/90 nap,
+   vagy egyedi dátum egyszeri emlékeztetőként),
    termékenként egyszer: elutasítás vagy feliratkozás után nem zaklat újra.
    Bejelentkezve nem kér elérhetőséget, vendégnél e-mailt (és nevet) kér.
    A fiók Rendeléseim részében termékenként módosítható (account.js).
@@ -98,8 +99,17 @@
   document.head.appendChild(style);
 
   var current = null; // {id, name}
-  var interval = 30;
+  var interval = 30; // 30/60/90, vagy "custom" egyedi dátumnál
+  var customDate = "";
   var overlay = null;
+  function isoDate(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+      "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function todayIso() { return isoDate(new Date()); }
+  function defaultCustomDate() {
+    var d = new Date(); d.setDate(d.getDate() + 30); return isoDate(d);
+  }
 
   function closePopup(state) {
     if (current && state) markSeen(current.id, state);
@@ -111,6 +121,9 @@
     var user = authUser();
     var keepName = (document.getElementById("vomReName") || {}).value || "";
     var keepEmail = (document.getElementById("vomReEmail") || {}).value || "";
+    var dateEl = document.getElementById("vomReDate");
+    if (dateEl && dateEl.value) customDate = dateEl.value;
+    if (!customDate) customDate = defaultCustomDate();
     overlay.innerHTML =
       '<div id="vomReorderPopup" role="dialog" aria-modal="true" aria-label="' +
         T("Utánrendelés-emlékeztető", "Reorder reminder") + '">' +
@@ -122,7 +135,14 @@
       [30, 60, 90].map(function (d) {
         return '<button type="button" data-re-interval="' + d + '" class="' + (interval === d ? "active" : "") +
           '" aria-pressed="' + (interval === d) + '">' + d + " " + T("naponta", "days") + "</button>";
-      }).join("") + "</div>" +
+      }).join("") +
+      '<button type="button" data-re-interval="custom" class="' + (interval === "custom" ? "active" : "") +
+        '" aria-pressed="' + (interval === "custom") + '">' + T("Egyedi dátum", "Custom date") + "</button></div>" +
+      (interval === "custom"
+        ? '<div class="vom-re-field"><label for="vomReDate">' +
+          T("Mikor emlékeztessünk? (egyszeri emlékeztető)", "When should we remind you? (one-time reminder)") +
+          '</label><input id="vomReDate" type="date" min="' + todayIso() + '" value="' + esc(customDate) + '"></div>'
+        : "") +
       (user ? "" :
         '<div class="vom-re-field"><label for="vomReName">' + T("Neved *", "Your name *") + '</label>' +
         '<input id="vomReName" autocomplete="name" maxlength="80" value="' + esc(keepName) + '"></div>' +
@@ -138,8 +158,13 @@
         "You can change this anytime per product under My orders in your account.") + "</div>" +
       "</div>";
     overlay.querySelectorAll("[data-re-interval]").forEach(function (b) {
-      b.addEventListener("click", function () { interval = Number(b.dataset.reInterval); renderPopup(); });
+      b.addEventListener("click", function () {
+        interval = b.dataset.reInterval === "custom" ? "custom" : Number(b.dataset.reInterval);
+        renderPopup();
+      });
     });
+    var dateInput = document.getElementById("vomReDate");
+    if (dateInput) dateInput.addEventListener("change", function () { customDate = dateInput.value; });
     document.getElementById("vomReNo").addEventListener("click", function () { closePopup("declined"); });
     document.getElementById("vomReYes").addEventListener("click", submitPopup);
   }
@@ -158,6 +183,16 @@
         "Please enter your name and a valid email address."));
       return;
     }
+    var isCustom = interval === "custom";
+    if (isCustom) {
+      var dateInput2 = document.getElementById("vomReDate");
+      if (dateInput2 && dateInput2.value) customDate = dateInput2.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(customDate || "") || customDate < todayIso()) {
+        popupStatus(T("Kérjük, válassz egy mai vagy későbbi dátumot.",
+          "Please choose a date today or later."));
+        return;
+      }
+    }
     var btn = document.getElementById("vomReYes");
     btn.disabled = true;
     popupStatus(T("Feldolgozás…", "Processing…"));
@@ -166,15 +201,20 @@
       action: "create",
       product_id: id,
       name: name, email: email, qty: 1,
-      interval_days: interval,
+      interval_days: isCustom ? 30 : interval,
+      mode: isCustom ? "once" : "interval",
+      custom_date: isCustom ? customDate : "",
       lang: en() ? "en" : "hu",
       website: document.getElementById("vomReWebsite").value
     }, user && user.token).then(function (d) {
       markSeen(id, "subscribed");
-      popupStatus(T("Köszönjük! " + interval + " naponta emlékeztetünk. Az első emlékeztető: " +
-          String(d.next_at).slice(0, 10) + ".",
-        "Thank you! We will remind you every " + interval + " days. First reminder: " +
-          String(d.next_at).slice(0, 10) + "."));
+      popupStatus(isCustom
+        ? T("Köszönjük! Egyszeri emlékeztetőt küldünk ekkor: " + String(d.next_at).slice(0, 10) + ".",
+            "Thank you! We will send a one-time reminder on " + String(d.next_at).slice(0, 10) + ".")
+        : T("Köszönjük! " + interval + " naponta emlékeztetünk. Az első emlékeztető: " +
+            String(d.next_at).slice(0, 10) + ".",
+          "Thank you! We will remind you every " + interval + " days. First reminder: " +
+            String(d.next_at).slice(0, 10) + "."));
       btn.textContent = T("Beállítva ✓", "Set ✓");
       setTimeout(function () { closePopup(null); }, 1600);
     }).catch(function (e) {
@@ -190,6 +230,7 @@
     if (seen()[id]) return; // termékenként egyszer ajánljuk fel
     current = { id: id, name: name || "" };
     interval = 30;
+    customDate = defaultCustomDate();
     overlay = document.createElement("div");
     overlay.id = "vomReorderOverlay";
     overlay.addEventListener("click", function (e) {
