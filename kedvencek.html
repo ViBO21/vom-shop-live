@@ -262,7 +262,9 @@ header.top.vom-sub-header{border-bottom:0}
   try { favorites = new Set(JSON.parse(localStorage.getItem("vom_shop_favorites") || "[]")); } catch(e) {}
   function lang(){ try { return localStorage.getItem("vom_shop_language_v2") === "en" ? "en" : "hu"; } catch(e){ return "hu"; } }
   function t(hu, en){ return lang() === "en" ? en : hu; }
-  function esc(s){ return String(s ?? "").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  var _decodeTa = document.createElement("textarea");
+  function decodeEntities(s){ if (s == null) return s; _decodeTa.innerHTML = String(s); return _decodeTa.value; }
+  function esc(s){ return String(decodeEntities(s) ?? "").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function money(n, c){ return new Intl.NumberFormat(lang()==="en" ? "en-GB" : "hu-HU", {style:"currency", currency:c || "HUF", maximumFractionDigits:(c||"HUF")==="HUF"?0:2}).format(Number(n)||0); }
   function priceInfo(p){
     if (p.customer_currency === "EUR") {
