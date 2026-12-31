@@ -1789,7 +1789,7 @@ function pruneCartToCatalog(idRemap){
  if(changed){persistCart();updateHeaderCart()}
  return removed;
 }
-function renderCart(){const en=document.documentElement.lang==="en";let count=0,total=0,html="",fxMissing=false,hasUnavailable=false;const cartLoading=cart.size>0&&products.length===0;for(const [id,q] of cart){const p=products.find(x=>x.id===id);if(!p)continue;count+=q;const x=priceInfo(p);if(p.unavailable)hasUnavailable=true;if(x.huf===null)fxMissing=true;else total+=x.huf*q;const img=p.image_url?(window.vomImg?window.vomImg(p.image_url,200):p.image_url):"";const meta=[p.brand,p.variant].filter(Boolean).join(" · ");html+='<div class="line co-line"><span class="co-line-img">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span><div class="co-line-main"><strong class="co-line-name">'+esc(p.name)+'</strong>'+(meta?'<span class="co-line-meta">'+esc(meta)+'</span>':'')+(p.unavailable?'<span class="unavail-badge">'+(en?'Unavailable – remove it from the cart':'Nem elérhető – vedd ki a kosárból')+'</span>':'')+'<div class="qty"><button type="button" data-dec="'+id+'" aria-label="-">−</button><span class="co-qty-num">'+q+(en?' pcs':' db')+'</span><button type="button" data-inc="'+id+'" aria-label="+"'+(p.unavailable?' disabled':'')+'>+</button></div></div><span class="co-line-price"><strong>'+money((x.huf??0)*q)+'</strong>'+(q>1&&x.huf!==null?'<span class="co-line-unit">'+money(x.huf)+(en?' / pc':' / db')+'</span>':'')+'</span></div>'}$("cartLines").innerHTML=html||(cartLoading?(en?"Loading your cart…":"Kosár betöltése…"):(en?"Your cart is empty.":"A kosár üres."));$("count").textContent=count?"("+count+(en?" pcs":" db")+")":"";$("total").textContent=cartLoading?"…":hasUnavailable?(en?"Unavailable product in the cart":"Nem elérhető termék a kosárban"):fxMissing?(en?"Exchange rate missing":"Árfolyam hiányzik"):money(total);$("submit").disabled=count===0||fxMissing||hasUnavailable;const _next=$("coNext");if(_next)_next.disabled=count===0||hasUnavailable;updateHeaderCart()}
+function renderCart(){const en=document.documentElement.lang==="en";let count=0,total=0,html="",fxMissing=false,hasUnavailable=false;const cartLoading=cart.size>0&&products.length===0;for(const [id,q] of cart){const p=products.find(x=>x.id===id);if(!p)continue;count+=q;const x=priceInfo(p);if(p.unavailable)hasUnavailable=true;if(x.huf===null)fxMissing=true;else total+=x.huf*q;const img=p.image_url?(window.vomImg?window.vomImg(p.image_url,200):p.image_url):"";const meta=[p.brand,p.variant].filter(Boolean).join(" · ");html+='<div class="line co-line" data-pid="'+esc(id)+'"><a class="co-line-img" href="./product.html?id='+encodeURIComponent(id)+'">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.remove()">':'')+'</a><div class="co-line-main"><a class="co-line-name" href="./product.html?id='+encodeURIComponent(id)+'">'+esc(p.name)+'</a>'+(meta?'<span class="co-line-meta">'+esc(meta)+'</span>':'')+(p.unavailable?'<span class="unavail-badge">'+(en?'Unavailable – remove it from the cart':'Nem elérhető – vedd ki a kosárból')+'</span>':'')+'<div class="qty"><button type="button" data-dec="'+id+'" aria-label="-">−</button><span class="co-qty-num">'+q+(en?' pcs':' db')+'</span><button type="button" data-inc="'+id+'" aria-label="+"'+(p.unavailable?' disabled':'')+'>+</button></div></div><span class="co-line-price"><strong>'+money((x.huf??0)*q)+'</strong>'+(q>1&&x.huf!==null?'<span class="co-line-unit">'+money(x.huf)+(en?' / pc':' / db')+'</span>':'')+'</span></div>'}$("cartLines").innerHTML=html||(cartLoading?(en?"Loading your cart…":"Kosár betöltése…"):(en?"Your cart is empty.":"A kosár üres."));$("count").textContent=count?"("+count+(en?" pcs":" db")+")":"";$("total").textContent=cartLoading?"…":hasUnavailable?(en?"Unavailable product in the cart":"Nem elérhető termék a kosárban"):fxMissing?(en?"Exchange rate missing":"Árfolyam hiányzik"):money(total);$("submit").disabled=count===0||fxMissing||hasUnavailable;const _next=$("coNext");if(_next)_next.disabled=count===0||hasUnavailable;updateHeaderCart()}
 async function withLoadTimeout(promise,label){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" – a szerver nem válaszolt 20 másodpercen belül. Frissítsd az oldalt, vagy próbáld újra később.")),20000)})])}finally{clearTimeout(timer)}}
 async function load(){$("products").innerHTML='<div class="empty">Kategóriák és termékek betöltése…</div>';const [cats,normalized,rateRow]=await withLoadTimeout(Promise.all([VOM_SHOP_ADAPTER.loadCategories(sb),VOM_SHOP_ADAPTER.loadProducts(sb,true),VOM_SHOP_ADAPTER.loadRate(sb)]),"A termékkatalógus betöltése");buildCategoryTree(cats);$("category").innerHTML=categorySelectOptions();renderCategoryChips("");const r=rateRow?[rateRow]:[];
  // Shopify sometimes exposes a second hidden dealer listing as a separate product handle ending in -1.
@@ -2166,6 +2166,14 @@ body.cart-open header.top{display:none!important}
 .co-sum-main{flex:1;min-width:0;display:flex;flex-direction:column}
 @media(max-width:900px){#cart{padding-top:22px!important}}
 @media(max-width:560px){#cart .co-nav .btn{flex:1;min-width:0;padding:0 12px}.co-line{gap:12px}.co-line-img{flex-basis:60px;width:60px;height:60px}.co-line-name{font-size:14px}}
+/* Pénztár terméklinkek + képek + gombsor 2026-12-31 (Ádám) */
+#cart .co-nav{background:transparent!important;box-shadow:none!important;position:static;padding:14px 0 0}
+#cart[data-co-current="1"] .co-nav{grid-column:1/-1}
+.co-line-img,.co-side-img{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.co-line-img img,.co-side-img img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.co-line-name{font-weight:700;color:inherit;text-decoration:none}
+.co-line-name:hover,.co-side-name:hover{color:#176b3a;text-decoration:underline}
+.co-side-name{color:inherit;text-decoration:none}
 </style>
 <script>
 /* Checkout flow: Kosár -> Adatok -> Szállítás -> Fizetés -> Összegzés */
@@ -2180,11 +2188,12 @@ body.cart-open header.top{display:none!important}
  const side=document.createElement("aside");side.id="coSideSummary";cart.appendChild(side);
  function renderSide(){
   const lines=[...$("cartLines").querySelectorAll(".line")].map(l=>{
-   const name=l.querySelector("strong")?.textContent||"";
+   const name=l.querySelector(".co-line-name")?.textContent||"";
    const qty=(l.querySelector(".qty")?.textContent||"").replace(/[\u2212+]/g,"").trim();
-   const price=l.querySelectorAll("strong")[1]?.textContent||"";
+   const price=l.querySelector(".co-line-price strong")?.textContent||"";
    const img=l.querySelector(".co-line-img img")?.getAttribute("src")||"";
-   return '<div class="co-side-line"><span class="co-side-img">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span><span class="co-side-main"><span class="co-side-name">'+esc(name)+'</span><span class="co-side-qty">'+esc(qty)+'</span></span><span class="co-side-price">'+esc(price)+'</span></div>';
+   const href="./product.html?id="+encodeURIComponent(l.dataset.pid||"");
+   return '<div class="co-side-line"><a class="co-side-img" href="'+href+'">'+(img?'<img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" onerror="this.remove()">':'')+'</a><span class="co-side-main"><a class="co-side-name" href="'+href+'">'+esc(name)+'</a><span class="co-side-qty">'+esc(qty)+'</span></span><span class="co-side-price">'+esc(price)+'</span></div>';
   }).join("");
   side.innerHTML='<h3>'+T("Kosár tartalma","Cart contents")+'</h3>'+(lines||'<p class="co-side-note">'+T("A kosár üres.","Your cart is empty.")+'</p>')+'<div class="co-side-total"><span>'+T("Tájékoztató végösszeg","Estimated total")+'</span><span>'+esc($("total").textContent)+'</span></div><p class="co-side-note">'+T("A szállítási díjat nem tartalmazzák.","Delivery fee not included.")+'</p>';
  }
@@ -2240,11 +2249,12 @@ body.cart-open header.top{display:none!important}
   const payLabel=en()?({"Banki átutalás":"Bank transfer","Készpénz":"Cash","Revolut":"Revolut"}[pay]||pay):pay;
   const method=$("fulfillmentMethod").value==="delivery"?T("Házhoz szállítás","Home delivery"):T("Személyes átvétel","Personal pickup");
   const itemsHtml=[...$("cartLines").querySelectorAll(".line")].map(l=>{
-   const name=l.querySelector("strong")?.textContent||"";
+   const name=l.querySelector(".co-line-name")?.textContent||"";
    const qty=(l.querySelector(".qty")?.textContent||"").replace(/[−+]/g,"").trim();
-   const price=l.querySelectorAll("strong")[1]?.textContent||"";
+   const price=l.querySelector(".co-line-price strong")?.textContent||"";
    const img=l.querySelector(".co-line-img img")?.getAttribute("src")||"";
-   return '<span class="co-sum-line"><span class="co-side-img">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span><span class="co-sum-main"><span class="co-side-name">'+esc(name)+'</span><span class="co-side-qty">'+esc(qty)+'</span></span><span class="co-side-price">'+esc(price)+'</span></span>';
+   const href="./product.html?id="+encodeURIComponent(l.dataset.pid||"");
+   return '<span class="co-sum-line"><a class="co-side-img" href="'+href+'">'+(img?'<img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" onerror="this.remove()">':'')+'</a><span class="co-sum-main"><a class="co-side-name" href="'+href+'">'+esc(name)+'</a><span class="co-side-qty">'+esc(qty)+'</span></span><span class="co-side-price">'+esc(price)+'</span></span>';
   }).join("");
   const rows=[[T("Termékek","Products"),itemsHtml||"—"],
    [T("Név","Name"),esc([$("customerLastName").value.trim(),$("customerFirstName").value.trim()].filter(Boolean).join(" "))],
