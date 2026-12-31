@@ -6,7 +6,7 @@ const en=()=>document.documentElement.lang==="en";
 const t=(hu,enText)=>en()?enText:hu;
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>new Intl.NumberFormat(en()?"en-GB":"hu-HU",{style:"currency",currency:"HUF",maximumFractionDigits:0}).format(Number(n)||0);
-let user=null,orders=[];
+let user=null,orders=[];const openOrderCodes=new Set();
 const statusMap={new:["Új","New"],review:["Ellenőrzés alatt","Under review"],procurement:["Beszerzés alatt","Being sourced"],ordered:["Megrendelve","Ordered"],completed:["Teljesítve","Completed"],rejected:["Elutasítva","Rejected"]};
 
 function ensurePanel(){
@@ -286,7 +286,7 @@ async function updateReminder(productId,status,interval,customDate){
  return data;
 }
 async function loadOrders(){
- const box=$("acctOrders");box.textContent=t("Rendelések betöltése…","Loading orders…");
+ const box=$("acctOrders");if(!box.querySelector(".acct-orders"))box.textContent=t("Rendelések betöltése…","Loading orders…");
  try{
   const {data:sessionData}=await client().auth.getSession();
   const token=sessionData?.session?.access_token;
@@ -312,6 +312,7 @@ async function loadOrders(){
    <th>${t("Állapot","Status")}</th><th></th></tr></thead><tbody>`+
   orders.map((o,i)=>{
    const st=statusMap[o.status]||[o.status,o.status];
+   const isOpen=openOrderCodes.has(o.reservation_code||String(i));
    const d=o.submitted_at?new Date(o.submitted_at):null;
    const date=d?d.toLocaleDateString(en()?"en-GB":"hu-HU")+" "+d.toLocaleTimeString(en()?"en-GB":"hu-HU",{hour:"2-digit",minute:"2-digit"}):"";
    return `<tr class="acct-order-row">
@@ -319,14 +320,14 @@ async function loadOrders(){
     <td class="acct-num" data-label="${t("Dátum","Date")}">${esc(date)}</td>
     <td class="acct-amount" data-label="${t("Fizetendő összeg","Amount payable")}">${money(o.total_amount)}</td>
     <td data-label="${t("Állapot","Status")}"><span class="acct-order-status">${esc(en()?st[1]:st[0])}</span></td>
-    <td data-label=""><button type="button" class="acct-details-btn" data-order-details="${i}" aria-expanded="false">${t("Részletek","Details")}${chev}</button></td></tr>
-   <tr class="acct-order-details hide" data-order-details-row="${i}"><td colspan="5">
+    <td data-label=""><button type="button" class="acct-details-btn" data-order-details="${i}" aria-expanded="${isOpen}">${t("Részletek","Details")}${chev}</button></td></tr>
+   <tr class="acct-order-details${isOpen?"":" hide"}" data-order-details-row="${i}"><td colspan="5">
     <div class="acct-order-meta">${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}</div>
     <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}</li>${it.shop_product_id?reminderControl(it.shop_product_id,reminders[it.shop_product_id]):""}`).join("")}</ul>
     <button type="button" class="acct-small-btn" data-reorder="${i}">${t("Újrarendelés","Reorder")}</button>
    </td></tr>`;
   }).join("")+"</tbody></table></div>";
- }catch(e){box.textContent=t("A rendelések most nem tölthetők be.","Orders cannot be loaded right now.")}
+ }catch(e){if(!box.querySelector(".acct-orders"))box.textContent=t("A rendelések most nem tölthetők be.","Orders cannot be loaded right now.")}
 }
 async function loadFavorites(){
  const box=$("acctFavorites");
@@ -360,7 +361,9 @@ function addToCart(items){
 function onPanelClick(e){
  const details=e.target.closest("[data-order-details]");
  if(details){const row=document.querySelector(`[data-order-details-row="${details.dataset.orderDetails}"]`);
-  if(row){const open=row.classList.toggle("hide")===false;details.setAttribute("aria-expanded",String(open))}return}
+  if(row){const open=row.classList.toggle("hide")===false;details.setAttribute("aria-expanded",String(open));
+   const o=orders[Number(details.dataset.orderDetails)];const code=o?.reservation_code||details.dataset.orderDetails;
+   if(open)openOrderCodes.add(code);else openOrderCodes.delete(code)}return}
  const reorder=e.target.closest("[data-reorder]");
  if(reorder){const o=orders[Number(reorder.dataset.reorder)];
   addToCart((o?.items||[]).map(it=>({id:it.shop_product_id,quantity:it.quantity})));return}
