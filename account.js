@@ -45,7 +45,7 @@ function ensurePanel(){
  .acct-fav a{color:#176b3a;font-weight:700;text-decoration:none}
  .acct-small-btn{border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:8px 12px;font-weight:400;cursor:pointer}
  .acct-reminder{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px 18px;font-size:13px;color:#405046;font-weight:400}
- .acct-reminder select{min-height:38px;border:1px solid #dce5de;border-radius:8px;padding:6px 8px;font:inherit;background:#fff;color:#1d2921}
+ .acct-reminder select,.acct-reminder input[type="date"]{min-height:38px;border:1px solid #dce5de;border-radius:8px;padding:6px 8px;font:inherit;background:#fff;color:#1d2921;font-weight:400}
  `;
  document.head.appendChild(style);
  const panel=document.createElement("div");
@@ -89,10 +89,21 @@ function ensurePanel(){
  $("acctPasswordSave").addEventListener("click",savePassword);
  panel.addEventListener("click",onPanelClick);
  panel.addEventListener("change",async e=>{
-  const sel=e.target.closest("[data-reminder-interval]");if(!sel)return;
-  const btn=panel.querySelector(`[data-reminder-toggle="${CSS.escape(sel.dataset.reminderInterval)}"]`);
+  const sel=e.target.closest("[data-reminder-interval]");
+  const dateInput=e.target.closest("[data-reminder-date]");
+  if(!sel&&!dateInput)return;
+  const wrap=(sel||dateInput).closest(".acct-reminder");
+  if(!wrap)return;
+  const productId=wrap.dataset.reminderProduct;
+  const select=wrap.querySelector("[data-reminder-interval]");
+  const dateEl=wrap.querySelector("[data-reminder-date]");
+  if(sel&&dateEl)dateEl.classList.toggle("hide",sel.value!=="custom");
+  const btn=wrap.querySelector("[data-reminder-toggle]");
   if(!btn||btn.dataset.reminderActive!=="1")return;
-  try{await updateReminder(sel.dataset.reminderInterval,"active",sel.value);
+  if(dateInput&&select.value!=="custom")return;
+  if(select.value==="custom"&&(!dateEl.value||dateEl.value<todayIso())){
+   setStatus(t("Válassz mai vagy későbbi dátumot.","Choose a date today or later."));return}
+  try{await updateReminder(productId,"active",select.value,dateEl?dateEl.value:"");
    setStatus(t("Emlékeztető módosítva ✓","Reminder updated ✓"));loadOrders();}
   catch(err){setStatus(t("Nem sikerült módosítani az emlékeztetőt.","Could not update the reminder."))}
  });
@@ -178,23 +189,32 @@ async function savePassword(){
  setStatus(t("Jelszó módosítva.","Password changed."));
 }
 
+function isoDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayIso(){return isoDate(new Date())}
 function reminderControl(productId,sub){
  const active=sub&&sub.status==="active";
+ const isCustom=!!(sub&&sub.mode==="once");
  const interval=sub?sub.interval_days:30;
- return `<div class="acct-reminder"><span>${t("Utánrendelés-emlékeztető:","Reorder reminder:")}</span>
+ const def=new Date();def.setDate(def.getDate()+30);
+ const customDate=(sub&&(sub.custom_date||String(sub.next_at||"").slice(0,10)))||isoDate(def);
+ return `<div class="acct-reminder" data-reminder-product="${esc(productId)}"><span>${t("Utánrendelés-emlékeztető:","Reorder reminder:")}</span>
   <select data-reminder-interval="${esc(productId)}" aria-label="${t("Emlékeztető gyakorisága","Reminder frequency")}">
-   ${[30,60,90].map(d=>`<option value="${d}"${interval===d?" selected":""}>${d} ${t("naponta","days")}</option>`).join("")}
+   ${[30,60,90].map(d=>`<option value="${d}"${!isCustom&&interval===d?" selected":""}>${d} ${t("naponta","days")}</option>`).join("")}
+   <option value="custom"${isCustom?" selected":""}>${t("Egyedi dátum","Custom date")}</option>
   </select>
+  <input type="date" data-reminder-date="${esc(productId)}" class="${isCustom?"":"hide"}" min="${todayIso()}" value="${esc(customDate)}" aria-label="${t("Emlékeztető dátuma","Reminder date")}">
   <button type="button" class="acct-small-btn" data-reminder-toggle="${esc(productId)}" data-reminder-active="${active?"1":"0"}">${active?t("Kikapcsolás","Turn off"):t("Bekapcsolás","Turn on")}</button>
-  ${active?`<span class="acct-muted">${t("Következő:","Next:")} ${esc(String(sub.next_at||"").slice(0,10))}</span>`:""}
+  ${active?`<span class="acct-muted">${t("Következő:","Next:")} ${esc(String(sub.next_at||"").slice(0,10))}${isCustom?t(" (egyszeri)"," (one-time)"):""}</span>`:""}
  </div>`;
 }
-async function updateReminder(productId,status,interval){
+async function updateReminder(productId,status,interval,customDate){
  const {data:sessionData}=await client().auth.getSession();
  const token=sessionData?.session?.access_token;
+ const isCustom=interval==="custom";
  const res=await fetch(window.VOM_CONFIG.supabaseUrl+"/functions/v1/reorder-subscriptions",{
   method:"POST",headers:{"Content-Type":"application/json","apikey":window.VOM_CONFIG.supabaseAnonKey,"Authorization":"Bearer "+token},
-  body:JSON.stringify({action:"update",product_id:productId,status,interval_days:Number(interval),lang:en()?"en":"hu"})});
+  body:JSON.stringify({action:"update",product_id:productId,status,interval_days:isCustom?30:Number(interval),
+   mode:isCustom?"once":"interval",custom_date:isCustom?(customDate||""):"",lang:en()?"en":"hu"})});
  const data=await res.json().catch(()=>({}));
  if(!res.ok)throw new Error(data.error||res.status);
  return data;
@@ -266,10 +286,14 @@ function onPanelClick(e){
  const rem=e.target.closest("[data-reminder-toggle]");
  if(rem){
   const productId=rem.dataset.reminderToggle;
-  const sel=document.querySelector(`[data-reminder-interval="${CSS.escape(productId)}"]`);
+  const wrap=rem.closest(".acct-reminder");
+  const sel=wrap?wrap.querySelector("[data-reminder-interval]"):null;
+  const dateEl=wrap?wrap.querySelector("[data-reminder-date]"):null;
   const turningOn=rem.dataset.reminderActive!=="1";
+  if(turningOn&&sel&&sel.value==="custom"&&(!dateEl||!dateEl.value||dateEl.value<todayIso())){
+   setStatus(t("Válassz mai vagy későbbi dátumot.","Choose a date today or later."));return}
   rem.disabled=true;
-  updateReminder(productId,turningOn?"active":"cancelled",sel?sel.value:30)
+  updateReminder(productId,turningOn?"active":"cancelled",sel?sel.value:30,dateEl?dateEl.value:"")
    .then(()=>{setStatus(turningOn?t("Emlékeztető bekapcsolva ✓","Reminder turned on ✓"):t("Emlékeztető kikapcsolva ✓","Reminder turned off ✓"));loadOrders();})
    .catch(()=>{rem.disabled=false;setStatus(t("Nem sikerült módosítani az emlékeztetőt.","Could not update the reminder."))});
   return}
