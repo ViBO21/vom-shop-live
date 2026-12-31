@@ -2136,10 +2136,10 @@ button.vom-added{background:#0f4d29!important;color:#fff!important}
 @media(max-width:900px){#cart{display:flex!important;flex-direction:column;padding:22px 16px calc(22px + env(safe-area-inset-bottom))!important}#cart>h2{order:1}#cart .co-progress{order:2}#cart .co-bar{order:3}#cart .co-step{order:4;padding:20px}#coSideSummary{order:5;position:static;margin-top:16px}#cart #message{order:6}#cart .co-nav{order:7;width:100%}#cartClose{right:16px;top:16px}.co-pay-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.co-options{grid-template-columns:1fr}#cart>h2{font-size:26px}#cart .co-label{font-size:11px}}
 
-/* Pénztár fejléc + gombok + terméksorok 2026-12-31 (Ádám) */
-body.cart-open header.top{z-index:1400!important}
-#cart{top:var(--vom-sticky-header-h,160px)!important;height:calc(100dvh - var(--vom-sticky-header-h,160px))!important}
-#cartBackdrop{top:var(--vom-sticky-header-h,160px)}
+/* Pénztár fejléc nélkül + gombok + terméksorok 2026-12-31 (Ádám) */
+body.cart-open header.top{display:none!important}
+#cart{top:0!important;height:100dvh!important}
+#cartBackdrop{top:0}
 #cart .co-nav{justify-content:space-between;align-items:center}
 #cart .co-nav .btn{flex:0 0 auto;min-width:180px;padding:0 30px}
 #cart .co-nav #coNext,#cart .co-nav #submit{margin-left:auto}
