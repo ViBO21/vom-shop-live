@@ -119,9 +119,9 @@ function ensurePanel(){
   <label class="acct-toggle" style="margin-top:0"><span><strong data-acct="newProducts"></strong><small data-acct="newProductsHint"></small></span>
    <span class="acct-switch"><input type="checkbox" id="acctNewProducts"><span></span></span></label>
   <h4 data-acct="password" style="margin:22px 0 10px;font-size:15px;font-weight:400"></h4>
-  <div class="acct-field"><label for="acctNewPassword" data-acct="newPassword"></label>
-  <input id="acctNewPassword" type="password" autocomplete="new-password" minlength="8"></div>
-  <div class="acct-row"><button type="button" class="secondary" id="acctPasswordSave"></button></div>
+  <form id="acctPasswordForm" method="post" action="#" autocomplete="on" onsubmit="return false"><div class="acct-field"><label for="acctNewPassword" data-acct="newPassword"></label>
+  <input id="acctNewPassword" name="new-password" type="password" autocomplete="new-password" minlength="8"></div>
+  <div class="acct-row"><button type="button" class="secondary" id="acctPasswordSave"></button></div></form>
  </div>`;
  const status=$("authStatus");
  dialog.insertBefore(panel,status);
