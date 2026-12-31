@@ -15,7 +15,6 @@ function ensurePanel(){
  if(!dialog)return;
  const style=document.createElement("style");
  style.textContent=`
- .auth-dialog{width:min(100%,560px);max-height:92vh;overflow:auto}
  .acct-sec{border-top:1px solid #e3ece5;margin-top:18px;padding-top:16px}
  .acct-sec h3{margin:0 0 10px;font-size:17px}
  .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.acct-field.wide{grid-column:1/-1}
@@ -45,7 +44,37 @@ function ensurePanel(){
  .acct-fav a{color:#176b3a;font-weight:400;text-decoration:none}
  .acct-small-btn{border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:8px 12px;font-weight:400;cursor:pointer}
  .acct-reminder{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px 18px;font-size:13px;color:#405046;font-weight:400}
- .acct-reminder select,.acct-reminder input[type="date"]{min-height:38px;border:1px solid #dce5de;border-radius:8px;padding:6px 8px;font:inherit;background:#fff;color:#1d2921;font-weight:400}
+ .acct-reminder select{appearance:none;-webkit-appearance:none;min-height:40px;border:1px solid #cfddd2;border-radius:9px;padding:7px 34px 7px 12px;font:inherit;font-size:14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23176b3a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;color:#1d2921;font-weight:400;cursor:pointer}
+ .acct-reminder select:hover{border-color:#43a96b}
+ .acct-reminder select:focus{outline:2px solid #bfe3cc;border-color:#43a96b}
+ .acct-reminder input[type="date"]{min-height:40px;border:1px solid #cfddd2;border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;background:#fff;color:#1d2921;font-weight:400}
+ .acct-orders-wrap{border:1px solid #e1e8e2;border-radius:12px;overflow:hidden}
+ table.acct-orders{display:table;width:100%;border-collapse:collapse;font-size:14px}
+ table.acct-orders th{text-align:left;font-weight:400;color:#536258;background:#f2f6f2;padding:12px 14px;border-bottom:1px solid #e1e8e2;white-space:nowrap}
+ table.acct-orders td{padding:13px 14px;border-bottom:1px solid #edf2ed;color:#24382b;vertical-align:middle}
+ table.acct-orders tbody tr.acct-order-row:nth-child(4n+1){background:#fbfdfb}
+ table.acct-orders td.acct-num{white-space:nowrap}
+ table.acct-orders td.acct-amount{white-space:nowrap;text-align:right}
+ table.acct-orders th.acct-amount{text-align:right}
+ .acct-order-status{color:#287e4a;white-space:nowrap}
+ .acct-details-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;font-weight:400;cursor:pointer;white-space:nowrap}
+ .acct-details-btn:hover{background:#eef6f0}
+ .acct-details-btn svg{width:13px;height:13px;transition:transform .18s}
+ .acct-details-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+ table.acct-orders tr.acct-order-details>td{background:#fbfdfb;padding:6px 14px 16px}
+ .acct-order-meta{color:#6b7a6e;font-size:13px;margin:8px 0 4px}
+ @media(max-width:760px){
+  .acct-orders-wrap{border:0;overflow:visible}
+  table.acct-orders,table.acct-orders tbody,table.acct-orders tr,table.acct-orders td{display:block;width:100%}
+  table.acct-orders thead{display:none}
+  table.acct-orders tr.acct-order-row{border:1px solid #e1e8e2;border-radius:12px;padding:12px 14px;margin:0 0 10px;background:#fff}
+  table.acct-orders tr.acct-order-row td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:14px}
+  table.acct-orders tr.acct-order-row td:before{content:attr(data-label);color:#6b7a6e;font-size:13px}
+  table.acct-orders tr.acct-order-row td.acct-amount{text-align:right}
+  table.acct-orders tr.acct-order-details{border:1px solid #e1e8e2;border-top:0;border-radius:0 0 12px 12px;margin:-11px 0 10px}
+  table.acct-orders tr.acct-order-details>td{padding:6px 14px 14px}
+  .acct-reminder{margin-left:0}
+ }
  .acct-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
  .acct-tab{border:1px solid #dce5de;background:#fff;color:#405046;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:400;cursor:pointer}
  .acct-tab:hover{background:#eef6f0;color:#176b3a}
@@ -261,15 +290,27 @@ async function loadOrders(){
    (rdata.subscriptions||[]).forEach(x=>{reminders[x.product_id]=x});
   }catch(e){/* emlékeztetők nélkül is megjelennek a rendelések */}
   if(!orders.length){box.textContent=t("Még nincs rendelésed.","You have no orders yet.");return}
-  box.innerHTML=orders.map((o,i)=>{
+  const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  box.innerHTML=`<div class="acct-orders-wrap"><table class="acct-orders"><thead><tr>
+   <th>${t("Azonosító","Order ID")}</th><th>${t("Dátum","Date")}</th>
+   <th class="acct-amount">${t("Fizetendő összeg","Amount payable")}</th>
+   <th>${t("Állapot","Status")}</th><th></th></tr></thead><tbody>`+
+  orders.map((o,i)=>{
    const st=statusMap[o.status]||[o.status,o.status];
-   const date=o.submitted_at?new Date(o.submitted_at).toLocaleDateString(en()?"en-GB":"hu-HU"):"";
-   return `<div class="acct-card"><div class="acct-card-head"><strong>${esc(o.reservation_code)}</strong>
-    <span class="acct-badge">${esc(en()?st[1]:st[0])}</span></div>
-    <div class="acct-muted">${esc(date)} · ${money(o.total_amount)} · ${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}</div>
+   const d=o.submitted_at?new Date(o.submitted_at):null;
+   const date=d?d.toLocaleDateString(en()?"en-GB":"hu-HU")+" "+d.toLocaleTimeString(en()?"en-GB":"hu-HU",{hour:"2-digit",minute:"2-digit"}):"";
+   return `<tr class="acct-order-row">
+    <td data-label="${t("Azonosító","Order ID")}">${esc(o.reservation_code)}</td>
+    <td class="acct-num" data-label="${t("Dátum","Date")}">${esc(date)}</td>
+    <td class="acct-amount" data-label="${t("Fizetendő összeg","Amount payable")}">${money(o.total_amount)}</td>
+    <td data-label="${t("Állapot","Status")}"><span class="acct-order-status">${esc(en()?st[1]:st[0])}</span></td>
+    <td data-label=""><button type="button" class="acct-details-btn" data-order-details="${i}" aria-expanded="false">${t("Részletek","Details")}${chev}</button></td></tr>
+   <tr class="acct-order-details hide" data-order-details-row="${i}"><td colspan="5">
+    <div class="acct-order-meta">${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}</div>
     <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}</li>${it.shop_product_id?reminderControl(it.shop_product_id,reminders[it.shop_product_id]):""}`).join("")}</ul>
-    <button type="button" class="acct-small-btn" data-reorder="${i}">${t("Újrarendelés","Reorder")}</button></div>`;
-  }).join("");
+    <button type="button" class="acct-small-btn" data-reorder="${i}">${t("Újrarendelés","Reorder")}</button>
+   </td></tr>`;
+  }).join("")+"</tbody></table></div>";
  }catch(e){box.textContent=t("A rendelések most nem tölthetők be.","Orders cannot be loaded right now.")}
 }
 async function loadFavorites(){
@@ -302,6 +343,9 @@ function addToCart(items){
  setStatus(added?t("Kosárba téve ✓","Added to cart ✓"):t("Nem sikerült kosárba tenni.","Could not add to cart."));
 }
 function onPanelClick(e){
+ const details=e.target.closest("[data-order-details]");
+ if(details){const row=document.querySelector(`[data-order-details-row="${details.dataset.orderDetails}"]`);
+  if(row){const open=row.classList.toggle("hide")===false;details.setAttribute("aria-expanded",String(open))}return}
  const reorder=e.target.closest("[data-reorder]");
  if(reorder){const o=orders[Number(reorder.dataset.reorder)];
   addToCart((o?.items||[]).map(it=>({id:it.shop_product_id,quantity:it.quantity})));return}
