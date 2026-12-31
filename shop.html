@@ -907,6 +907,14 @@ html{scroll-padding-top:calc(var(--vom-sticky-header-h) + 12px)!important}
 <body><main class="wrap">
 <header class="top"><div class="utility-bar"><a href="#termekek">Termékeink</a><a href="#termekek">Akciós ajánlatok</a><a href="#rateInfo">Árinformáció</a><a href="./kapcsolat.html">Kapcsolat</a></div><div class="masthead"><a class="brand vom-brand" href="./shop.html" aria-label="VOM – Elérhető egészség"><img src="./logo.svg" alt="VOM – Elérhető egészség"></a><div class="header-search"><input id="headerSearch" type="search" autocomplete="off" placeholder="Keresés: termék, márka…"><span class="search-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span><div id="searchSuggestions" class="search-suggestions" hidden role="listbox" aria-label="Keresési javaslatok"></div></div><div class="account-actions"><button class="header-action" id="favoritesButton" type="button" aria-label="Kedvencek" aria-pressed="false"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5-8.2 10-8.2 10s-8.2-5-8.2-10A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.2 2.4Z"/></svg><span class="action-label">Kedvencek</span></button><button class="header-action" id="authButton" type="button"><svg class="header-user-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.2-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg><span class="action-label">Bejelentkezés</span></button><a class="header-action cart-header-action" href="#cart" aria-label="Kosár"><svg class="header-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/></svg><span class="action-label">Kosár</span><span id="headerCartCount" class="header-cart-count">0</span></a></div></div><nav class="shop-menu-row" aria-label="Főmenü"><div class="mega-wrap" id="megaWrap"><button type="button" class="mega-btn" id="megaBtn" aria-haspopup="true" aria-expanded="false" aria-controls="megaMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span>Termékek</span><svg class="mega-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="mega-menu" id="megaMenu" hidden role="menu" aria-label="Termékkategóriák"></div></div><button type="button" class="shop-menu-item" data-menu-scroll="brandStrip">Márkák</button><button type="button" class="shop-menu-item" data-menu-newest="1">Újdonságok</button><a class="shop-menu-item" href="./blog.html">Blog</a><a class="shop-menu-item" href="./ajandekkartya.html">Ajándékkártya</a><a class="shop-menu-item" href="./kapcsolat.html">Kapcsolat</a></nav></header>
 <h1 class="vom-visually-hidden" id="catalogTitle">Vitaminok, egyszerűen.</h1><div id="categoryChips" class="category-chips" aria-label="Termékkategóriák"></div>
+<section class="home-section">
+<div class="home-section-head"><h2>Így működik a rendelés</h2><p>Egyszerű, átlátható, személyes.</p></div>
+<div class="how-it-works">
+<div class="how-step"><div class="step-num">1</div><b>Válogass és tedd kosárba</b><p>Kategória, márka vagy összetevő szerint.</p></div>
+<div class="how-step"><div class="step-num">2</div><b>Küldd el a foglalásod</b><p>Fizetési kötelezettség nélkül.</p></div>
+<div class="how-step"><div class="step-num">3</div><b>Egyeztetünk és visszaigazolunk</b><p>Átvételt és fizetést egyeztetünk, e-mailben visszaigazolunk.</p></div>
+</div>
+</section>
 <section class="home-section" id="brandStrip">
 <div class="home-section-head"><h2>Legnépszerűbb márkáink</h2><p>Kattints egy márkára, és megmutatjuk a termékeit.</p></div>
 <style>
@@ -922,18 +930,6 @@ html{scroll-padding-top:calc(var(--vom-sticky-header-h) + 12px)!important}
 <section class="home-section" id="featuredProductsSection" hidden>
 <div class="home-section-head"><h2>Népszerű választások</h2><p>Gyakran keresett vitaminok – egy koppintással kosárba tehetők.</p></div>
 <div class="featured-products" id="featuredProducts"></div>
-</section>
-<section class="home-section" id="featuredCatsSection">
-<div class="home-section-head"><h2>Kategóriák – gyors belépők</h2><p>Ugorj egyből a keresett kategóriára.</p></div>
-<div class="featured-cats" id="featuredCats"></div>
-</section>
-<section class="home-section">
-<div class="home-section-head"><h2>Így működik a rendelés</h2><p>Egyszerű, átlátható, személyes.</p></div>
-<div class="how-it-works">
-<div class="how-step"><div class="step-num">1</div><b>Válogass és tedd kosárba</b><p>Kategória, márka vagy összetevő szerint.</p></div>
-<div class="how-step"><div class="step-num">2</div><b>Küldd el a foglalásod</b><p>Fizetési kötelezettség nélkül.</p></div>
-<div class="how-step"><div class="step-num">3</div><b>Egyeztetünk és visszaigazolunk</b><p>Átvételt és fizetést egyeztetünk, e-mailben visszaigazolunk.</p></div>
-</div>
 </section>
 <section class="home-section" id="blogSection">
 <div class="home-section-head"><h2>Blog – vitaminokról érthetően</h2><p>Rövid útmutatók a választáshoz, termékajánlókkal.</p></div>
