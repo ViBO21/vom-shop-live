@@ -2174,6 +2174,13 @@ body.cart-open header.top{display:none!important}
 .co-line-name{font-weight:700;color:inherit;text-decoration:none}
 .co-line-name:hover,.co-side-name:hover{color:#176b3a;text-decoration:underline}
 .co-side-name{color:inherit;text-decoration:none}
+/* Összegzés oldalsó összesítő nélkül + tartalom alatti gombsor 2026-12-31 (Ádám) */
+#cart{grid-auto-rows:max-content}
+#cart .co-nav{position:static!important;bottom:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important}
+#cart[data-co-current="5"] #coSideSummary{display:none!important}
+#cart[data-co-current="5"] .co-step{grid-column:1/-1;width:min(880px,100%);justify-self:center}
+#cart[data-co-current="5"] #message,#cart[data-co-current="5"] .co-nav{grid-column:1/-1;width:min(880px,100%);justify-self:center}
+@media(max-width:900px){#cart>*{flex:0 0 auto}#cart[data-co-current="5"] #coSideSummary{display:none!important}}
 </style>
 <script>
 /* Checkout flow: Kosár -> Adatok -> Szállítás -> Fizetés -> Összegzés */
