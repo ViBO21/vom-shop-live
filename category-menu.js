@@ -217,9 +217,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     }
 
     function closeBrand() {
-      var brandPanel = document.getElementById("brandMegaMenu");
-      var brandBtn = document.querySelector(".brand-mega-btn");
-      if (brandPanel && !brandPanel.hidden && brandBtn) brandBtn.click();
+      document.dispatchEvent(new CustomEvent("vom-close-brand-menu"));
     }
 
     function setOpen(next) {
@@ -252,6 +250,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     }
 
     btn.addEventListener("click", function () { setOpen(!open); });
+    document.addEventListener("vom-close-category-menu", function () { if (open) setOpen(false); });
     /* Mega menü csak kattintásra nyílik (Ádám, 2026-12-31) */
     panel.addEventListener("mouseover", function (e) {
       var m = e.target.closest("[data-cat-mega-main]");
