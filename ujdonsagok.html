@@ -141,14 +141,17 @@ header.top.vom-sub-header{border-bottom:0}
 .vom-list-head h1{margin:0 0 8px}
 .vom-list-head p{margin:0;color:var(--muted);max-width:none}
 .vom-list-count{margin:14px 0 4px;color:var(--muted);font-size:14px}
-.vom-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:14px 0 8px}
-.vom-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden}
-.vom-card .photo{height:210px;display:grid;place-items:center;background:#fbfdfb;color:var(--muted);font-size:14px}
-.vom-card .photo img{width:100%;height:100%;object-fit:contain;padding:14px}
-.vom-card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-.vom-card .name{font-weight:700;color:var(--text);line-height:1.35}
+.vom-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:14px 0 8px;align-items:stretch}
+.vom-card{position:relative;display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.vom-card .photo{height:225px;min-height:225px;max-height:225px;flex:0 0 225px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:18px;background:#fff;border-bottom:1px solid #f0f3f0;color:var(--muted);font-size:14px}
+.vom-card .photo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;object-fit:contain;flex:0 0 auto}
+.vom-card .body{padding:14px 15px 10px;display:flex;flex-direction:column;gap:6px}
+.vom-card a.product-link{display:flex;flex-direction:column;flex:1 0 auto}
+.vom-card a.product-link>.body{flex:1 0 auto}
+.vom-card>.body:last-child{flex:0 0 auto;padding:0 15px 15px}
+.vom-card .name{font-size:15px;font-weight:750;color:#202b23;line-height:1.38;min-height:62px}
 .vom-card a.product-link{text-decoration:none;color:inherit}
-.vom-card .brand{color:var(--muted);font-size:14px;min-height:20px}
+.vom-card .brand{color:#7a887e;font-size:12px;min-height:18px}
 .vom-card .price{font-size:19px;font-weight:800;color:var(--green);margin-top:auto}
 .vom-card .price-note{color:var(--muted);font-size:13px;min-height:18px}
 .vom-card .unavail{display:inline-block;align-self:flex-start;background:#f3e2e2;color:#8a2f2f;border-radius:999px;padding:3px 10px;font-size:13px}
@@ -161,8 +164,9 @@ header.top.vom-sub-header{border-bottom:0}
 .vom-more{display:block;margin:20px auto 4px;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:999px;font:inherit;font-weight:700;padding:12px 26px;cursor:pointer}
 .vom-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:#173d27;color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:2000;max-width:calc(100vw - 32px);text-align:center}
 .vom-toast.show{opacity:1;transform:translateX(-50%)}
-@media(max-width:980px){.vom-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.vom-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vom-card .photo{height:150px}}
+@media(max-width:980px){.vom-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.vom-card .photo{height:205px;min-height:205px;max-height:205px;flex-basis:205px}}
+@media(max-width:720px){.vom-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vom-card .photo{height:190px;min-height:190px;max-height:190px;flex-basis:190px}}
+@media(max-width:480px){.vom-card .photo{height:150px;min-height:150px;max-height:150px;flex-basis:150px;padding:10px}.vom-card .name{font-size:13px;min-height:72px}}
 </style>
 
 <div class="vom-list-head"><h1 id="vomTitle">Újdonságok</h1><p id="vomLead">A legfrissebb termékek a kínálatban, legújabb elöl.</p></div>
