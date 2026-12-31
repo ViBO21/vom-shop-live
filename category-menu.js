@@ -1,0 +1,295 @@
+/* VOM Termékek (kategória) mega menü – nyilvános aloldalakon (2026-12-31)
+   A menüsor „Termékek” pontja aloldalon is mega menüt nyit a fő kategóriákkal
+   és alkategóriákkal; választáskor a szűrt shop-listára visz.
+   A shop.html saját mega menüje változatlan, ott ez a script nem fut. */
+(function () {
+  var SUPABASE_URL = (window.VOM_CONFIG && window.VOM_CONFIG.supabaseUrl) || "https://gkbmlxplufepjmbttuzj.supabase.co";
+  var SUPABASE_KEY = (window.VOM_CONFIG && window.VOM_CONFIG.supabaseAnonKey) || "sb_publishable_kMgB-4fxfnn18e3cswSxag_Z-upYIUZ";
+  var ORG_ID = (window.VOM_CONFIG && window.VOM_CONFIG.organizationId) || "c5540e5b-5012-4316-aee1-cf43b18841c1";
+  var CACHE_KEY = "vom_category_menu_v1";
+  var MAIN_ORDER = ["Étrendkiegészítők","Natúrkozmetikumok","Élelmiszerek","KETO","Készülékek","Tisztítószerek","Eszközök","Kortalanul"];
+
+  function isEn() { return document.documentElement.lang === "en"; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var CAT_EN={"Készülékek": "Devices", "VÍZTISZTÍTÁS": "Water purification", "Prémium kulacsok": "Premium bottles", "KETO": "Keto", "KETO ELEKTROLITOK": "Keto electrolytes", "GYÁRTÓK": "Brands", "Csaptelepek": "Taps", "Szűrőbetétek": "Filter cartridges", "Étrendkiegészítők": "Supplements", "VITAMINOK": "Vitamins", "B-vitaminok": "B vitamins", "KÖZÉRZET ÉS EMÉSZTÉST JAVÍTÓ KÉSZÍTMÉNYEK": "Well-being & digestion", "C-vitamin": "Vitamin C", "GYÓGYNÖVÉNY KIVONATOK": "Herbal extracts", "ÁSVÁNYI ANYAGOK": "Minerals", "Szerves magnézium": "Organic magnesium", "MULTIVITAMINOK": "Multivitamins", "Vitaminok Nőknek": "Vitamins for women", "Natúrkozmetikumok": "Natural cosmetics", "Sminkelés": "Makeup", "Ajak": "Lips", "Élelmiszerek": "Food", "KONZERVEK ÉS KÉSZÉTELEK": "Canned & ready meals", "Test": "Body", "Arc- és Testápolás": "Face & body care", "Szérum": "Serum", "Arcmaszk": "Face mask", "Vitamin csomagok": "Vitamin packs", "Kiegészítők": "Accessories", "Szappanok és kézmosók": "Soaps & hand wash", "Szem": "Eyes", "EGYÉB KIEGÉSZÍTŐK": "Other supplements", "Superfood": "Superfoods", "Tisztítószerek": "Cleaning products", "Öblítők (ruhákhoz)": "Fabric softeners", "Fürdősók és olajok": "Bath salts & oils", "Felnőtt fürdősók": "Bath salts for adults", "Mosószerek": "Laundry detergents", "Zuhanyszűrők": "Shower filters", "Arc": "Face", "Víztisztítók": "Water purifiers", "Víztakarékosság": "Water saving", "Hidratáló / Arckrém": "Moisturizer / face cream", "Fog- és szájápolás": "Dental & oral care", "Kollagén készítmények": "Collagen products", "KETO KOLLAGÉNEK": "Keto collagen", "KETO SZELETEK, SNACK-EK": "Keto bars & snacks", "Elektrolitok": "Electrolytes", "Általános tisztító-, ablak-, és felmosószerek": "General, window & floor cleaners", "KETO FEHÉRJÉK": "Keto proteins", "Vizes alapú arctisztító": "Water-based cleanser", "Multivitamin komplexek": "Multivitamin complexes", "D-vitamin": "Vitamin D", "Fürdőszobai tisztítószerek": "Bathroom cleaners", "Hajápolás": "Hair care", "CUKOR HELYETT": "Sugar alternatives", "OLAJOK, ZSÍROK, ECETEK": "Oils, fats & vinegars", "Vitaminok Gyermekeknek": "Vitamins for children", "Omega-3, Krill olaj": "Omega-3 & krill oil", "ITALOK": "Drinks", "Aminosavak": "Amino acids", "Mosogatószerek": "Dishwashing detergents", "Bélfóra": "Gut flora", "MCT OLAJOK": "MCT oils", "Irodai víztisztítók": "Office water purifiers", "Multivitaminok sportolók részére": "Multivitamins for athletes", "Körmök": "Nails", "EGÉSZSÉGES ÉDESSÉGEK": "Healthy sweets", "Szemránckrém": "Eye cream", "Sampon": "Shampoo", "Fürdés": "Bath & shower", "Diéta, Fitness": "Diet & fitness", "Testápoló / Testpermet": "Body lotion / body spray", "KETO KIEGÉSZÍTŐK": "Keto supplements", "Vörös és feketeáfonya": "Cranberry & bilberry", "Cink": "Zinc", "Kálcium-magnézium": "Calcium & magnesium", "Gyerek fürdősók": "Bath salts for children", "Balzsam / Hajmaszk": "Conditioner / hair mask", "Csepke Baby tisztítószerek": "Csepke Baby cleaning products", "EDZÉS ELŐTTI ÉS UTÁNI KÉSZÍTMÉNYEK": "Pre- & post-workout", "Eszközök": "Accessories", "TRUE DARK KÉKFÉNY BLOKKOLÓ SZEMÜVEGEK": "True Dark blue-light glasses", "K-vitamin": "Vitamin K", "Vízlágyítók": "Water softeners", "Gingko és Ginseng": "Ginkgo & ginseng", "Eszencia": "Essence", "Toner": "Toner", "Q-10 koenzim": "Coenzyme Q10", "Ashwagandha": "Ashwagandha", "Kurkuma és Gyömbér": "Turmeric & ginger", "Finish és Hajfixálás": "Finish & styling", "Kálium": "Potassium", "FOLYÉKONY VITAMINOK ÉS GYÓGYNÖVÉNYEK": "Liquid vitamins & herbs", "Vitaminok": "Vitamins", "FEHÉRJE": "Protein", "Tejsavó fehérje koncentrátumok": "Whey protein concentrates", "Anitoxidánsok": "Antioxidants", "Antioxidánsok": "Antioxidants", "Biohacker csomagok": "Biohacker packs", "Vitaminok Férfiaknak": "Vitamins for men", "Vitaminok Házi Kedvenceknek": "Vitamins for pets", "Probléma szerint": "By concern", "Akne, pattanás ellen": "Acne & blemishes", "Vaskészítmények": "Iron products", "Fényvédő krémek": "Sunscreens", "Szódakészítő gépek": "Soda makers", "E-vitamin": "Vitamin E", "Krómkészítmények": "Chromium products", "Hidrogénes víz készítők": "Hydrogen water makers", "GLUTÉNMENTES": "Gluten-free", "Lutein": "Lutein", "Gyógynövények": "Herbs", "Ásványianyag komplexek": "Mineral complexes", "Növényi fehérje készítmények": "Plant protein products", "A-vitamin": "Vitamin A", "Macskakarom": "Cat's claw", "Szemöldök": "Eyebrows", "Konyhai tisztítószerek és zsíroldók": "Kitchen cleaners & degreasers", "UV lámpák": "UV lamps", "KREATINOK": "Creatine", "Vitaminok Kismamáknak": "Vitamins for moms-to-be", "Béta-karotin": "Beta-carotene", "Napvédelem": "Sun protection", "Tappancsbarát termékek": "Paw-friendly products", "Citromfű és macskagyökér (Valeriana)": "Lemon balm & valerian", "Máriatövis": "Milk thistle", "Sminklemosás / Olajos lemosó": "Makeup removal / cleansing oil", "Szelén": "Selenium", "Kortalanul": "Timeless beauty", "Jód": "Iodine", "Hámlasztó": "Exfoliator", "Sensitive illat- és allergénmentes tisztítószerek": "Sensitive fragrance- & allergen-free cleaners", "Folyékony vitaminok": "Liquid vitamins", "Immunerősítők": "Immune boosters", "Alvást támogatók": "Sleep support", "Illóolajok": "Essential oils", "Shakerek és kiegészítők": "Shakers & accessories"};
+const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];if(typeof CAT_KEEP!=="undefined"&&CAT_KEEP.has(t))return t;const letters=t.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,"");if(letters.length>2&&letters===letters.toUpperCase())return catSentence(t);return t};
+  var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és ginseng","Ásványianyag komplexek":"Ásványianyag-komplexek","Hidrogénes víz készítők":"Hidrogénes vízkészítők","Vitaminok Nőknek":"Vitaminok nőknek","Vitaminok Gyermekeknek":"Vitaminok gyermekeknek","Vitaminok Férfiaknak":"Vitaminok férfiaknak","Vitaminok Kismamáknak":"Vitaminok kismamáknak","Vitaminok Házi Kedvenceknek":"Vitaminok házi kedvenceknek","Kurkuma és Gyömbér":"Kurkuma és gyömbér","KETO SZELETEK, SNACK-EK":"Keto szeletek és snackek","Általános tisztító-, ablak-, és felmosószerek":"Általános tisztító-, ablak- és felmosószerek","Arc- és Testápolás":"Arc- és testápolás","Hidratáló / Arckrém":"Hidratáló / arckrém","Testápoló / Testpermet":"Testápoló / testpermet","Balzsam / Hajmaszk":"Balzsam / hajmaszk","Sminklemosás / Olajos lemosó":"Sminklemosás / olajos lemosó","Omega-3, Krill olaj":"Omega-3 és krillolaj","Diéta, Fitness":"Diéta és fitness","MCT OLAJOK":"MCT olajok","KETO":"Keto","KREATINOK":"Kreatinok","Finish és Hajfixálás":"Finish és hajfixálás","Citromfű és macskagyökér (Valeriana)":"Citromfű és macskagyökér (valeriana)","TRUE DARK KÉKFÉNY BLOKKOLÓ SZEMÜVEGEK":"True Dark kékfény blokkoló szemüvegek"};
+  var CAT_KEEP=new Set(["Faith in Nature","Gal","Puhdistamo","Nature's Answer","Nature&#039;s Answer","Nordic Kings","Beauty of Joseon","Live Orals","It's Skin","It&#039;s Skin","COSRX","Kneipp","Benton","Jasön","Pyunkang Yul","Go-Keto","Purito","Perfect Keto","Coxir","SKIN1004","RC Mannesmann","Cellhappyco","Jarrow","Ashwagandha","Lutein","Superfood","Toner","Eszencia"]);
+  var catSentence=t=>{const keep={MCT:"MCT",UV:"UV"};const words=t.toLowerCase().split(/(\s+|\/)/).map(w=>keep[w.toUpperCase()]&&/^[a-z]+$/.test(w)?keep[w.toUpperCase()]:w).join("");return words.charAt(0).toUpperCase()+words.slice(1)};
+
+  var catParts = function (name) { return String(name || "").split(">").map(function (x) { return x.trim(); }).filter(Boolean); };
+  var catMain = function (name) { return catParts(name)[0] || ""; };
+  var catShort = function (name) { var p = catParts(name); return p[p.length - 1] || name; };
+  var catHu = function (seg) {
+    var t = String(seg || "").trim().replace(/\s+/g, " ");
+    if (!t) return t;
+    if (CAT_HU[t]) return CAT_HU[t];
+    if (CAT_KEEP.has(t)) return t;
+    var letters = t.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "");
+    if (letters.length > 2 && letters === letters.toUpperCase()) return catSentence(t);
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  var conv = function (seg) { return isEn() ? catEn(seg) : catHu(seg); };
+  var mainLabel = function (main) { return conv(main); };
+
+  var ICONS = [
+    [/étrend|vitamin/i, '<path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7Z"/><path d="m7 7 10 10"/>'],
+    [/natúrkozmet|kozmet/i, '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/>'],
+    [/készülék|eszköz/i, '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0Z"/><path d="M12 17v4"/>'],
+    [/keto|testsúly|diéta/i, '<path d="M12 21c-4.5-1.6-7-5.4-7-10V5.5C5 4 6.2 3 7.6 3.4 10 4 12 6 12 8c0-2 2-4 4.4-4.6C17.8 3 19 4 19 5.5V11c0 4.6-2.5 8.4-7 10Z"/>'],
+    [/tisztító/i, '<path d="M10 8h4v13h-4z"/><path d="M10 8V5h6l3-2M10 12H6.5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1H10"/>'],
+    [/élelmiszer|étel/i, '<path d="M12 8c.6-2.4 2.4-4 5-4-.3 2.7-1.9 4.5-4.4 4.7"/><path d="M12 8c-1.2-1-3-1.4-4.6-.7C4.9 8.4 4 11.5 5.2 15c1.1 3.2 3 6 4.8 6 1 0 1.3-.5 2-.5s1 .5 2 .5c1.8 0 3.7-2.8 4.8-6 1.2-3.5.3-6.6-2.2-7.7C15 6.6 13.2 7 12 8Z"/>'],
+    [/kortalan|szépség/i, '<path d="M12 20.5S4 15.5 4 9.6A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.6c0 5.9-8 10.9-8 10.9Z"/>']
+  ];
+  function icon(main) {
+    var hit = null;
+    ICONS.forEach(function (x) { if (!hit && x[0].test(main)) hit = x; });
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (hit ? hit[1] : '<path d="M4 8l8-4 8 4v8l-8 4-8-4Z"/><path d="M4 8l8 4 8-4M12 12v8"/>') + "</svg>";
+  }
+
+  var css = ""
+    + ".cat-mega-wrap{display:block;position:relative;flex:0 0 auto}"
+    + ".cat-mega-wrap .mega-btn{font-family:inherit}"
+    + ".cat-mega-wrap .mega-btn[aria-expanded=\"true\"]{background:#10552d}"
+    + ".cat-mega-wrap .mega-chev{transition:transform .18s}"
+    + ".cat-mega-wrap .mega-btn[aria-expanded=\"true\"] .mega-chev{transform:rotate(180deg)}"
+    + ".cat-mega-panel{position:fixed;top:var(--cat-mega-top,150px);left:50%;transform:translateX(-50%);width:min(1320px,calc(100vw - 32px));max-height:calc(100dvh - var(--cat-mega-top,150px) - 16px);display:grid;grid-template-columns:258px minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#fff;border:1px solid #e3eae4;border-radius:20px;box-shadow:0 28px 60px rgba(16,46,32,.22);z-index:1200;overflow:hidden;text-align:left;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}"
+    + ".cat-mega-panel[hidden]{display:none}"
+    + ".cat-mega-left{padding:14px 10px;border-right:1px solid #edf1ee;overflow-y:auto;min-height:0}"
+    + ".cat-mega-main{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:14px;padding:10px 12px;font:700 14.5px inherit;color:#24382b;cursor:pointer;text-align:left}"
+    + ".cat-mega-main svg{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:#5b7a66;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}"
+    + ".cat-mega-main:hover{background:#f2f7f3}"
+    + ".cat-mega-main.active{background:#eaf6ee;color:#176b3a}"
+    + ".cat-mega-main.active svg{stroke:#176b3a}"
+    + ".cat-mega-main .cat-mega-count{margin-left:auto;font-size:12px;font-weight:650;color:#8aa291}"
+    + ".cat-mega-right{padding:20px 26px 14px;overflow-y:auto;min-height:0;background:linear-gradient(180deg,#fbfdfb,#f5f9f6);display:flex;flex-direction:column}"
+    + ".cat-mega-right h3{margin:0 0 2px;font-size:14px;font-weight:800;color:#176b3a}"
+    + ".cat-mega-hint{margin:0 0 10px;font-size:13px;font-weight:550;color:#7d8f83}"
+    + ".cat-mega-subs{columns:3;column-gap:10px}"
+    + ".cat-mega-sub{display:flex;align-items:center;gap:8px;width:100%;break-inside:avoid;border:0;background:transparent;padding:4px 9px;margin-bottom:1px;font:600 13px inherit;line-height:1.25;color:#2c4636;cursor:pointer;text-align:left;border-radius:11px}"
+    + ".cat-mega-sub::before{content:\"\";width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#b9d3c0}"
+    + ".cat-mega-sub:hover{background:#e9f5ec;color:#12572f}"
+    + ".cat-mega-foot{display:flex;gap:28px;flex-wrap:wrap;margin-top:12px;padding:12px 0 2px;border-top:1px solid #e6eee8}"
+    + ".cat-mega-foot button{border:0;background:transparent;padding:4px 0;font:750 14px inherit;color:#176b3a;cursor:pointer}"
+    + ".cat-mega-foot button:hover{text-decoration:underline}"
+    + ".cat-mega-foot .cat-mega-all{color:#33513e}"
+    + ".cat-mega-empty{grid-column:1/-1;padding:26px 30px;font:600 14px inherit;color:#6b7d70}"
+    + "@media(min-width:1180px){.cat-mega-subs{columns:4}}"
+    + "@media(max-width:850px){.cat-mega-panel{left:12px;right:12px;transform:none;width:auto;grid-template-columns:150px minmax(0,1fr)}.cat-mega-left{padding:10px 6px}.cat-mega-main{padding:9px 8px;font-size:13px;gap:7px}.cat-mega-main svg{display:none}.cat-mega-right{padding:14px 14px 10px}.cat-mega-subs{columns:1}.cat-mega-sub{font-size:13.5px;padding:7px 8px}}";
+
+  function buildTree(cats) {
+    var groups = {};
+    (cats || []).forEach(function (c) {
+      if (!c || c.slug === "other") return;
+      var main = catMain(c.name);
+      if (!main || main === "GYÁRTÓK") return;
+      if (!groups[main]) groups[main] = [];
+      groups[main].push(c);
+    });
+    return Object.keys(groups).map(function (main) {
+      return { main: main, items: groups[main].sort(function (a, b) { return catShort(a.name).localeCompare(catShort(b.name), "hu"); }) };
+    }).sort(function (a, b) {
+      var ra = MAIN_ORDER.indexOf(a.main), rb = MAIN_ORDER.indexOf(b.main);
+      if (ra < 0) ra = 99;
+      if (rb < 0) rb = 99;
+      return ra - rb || b.items.length - a.items.length || a.main.localeCompare(b.main, "hu");
+    });
+  }
+
+  function loadCategories() {
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+      if (cached && Date.now() - cached.at < 10 * 60 * 1000 && cached.cats && cached.cats.length) {
+        return Promise.resolve(cached.cats);
+      }
+    } catch (e) { /* cache nélkül megy tovább */ }
+    var url = SUPABASE_URL + "/rest/v1/shop_categories?select=slug,name,sort_order"
+      + "&organization_id=eq." + encodeURIComponent(ORG_ID)
+      + "&active=eq.true&order=sort_order";
+    return fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } })
+      .then(function (r) {
+        if (!r.ok) throw new Error("category fetch " + r.status);
+        return r.json();
+      })
+      .then(function (cats) {
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), cats: cats })); } catch (e) { /* nem baj */ }
+        return cats;
+      });
+  }
+
+  function init() {
+    var row = document.querySelector(".shop-menu-row");
+    if (!row || row.querySelector(".cat-mega-wrap")) return;
+    /* Shopban a saját mega menü fut, ott nem nyúlunk hozzá. */
+    if (document.getElementById("megaWrap")) return;
+    var old = row.querySelector("a.mega-btn");
+    if (!old) return;
+
+    var style = document.createElement("style");
+    style.textContent = css;
+    document.head.appendChild(style);
+
+    var wrap = document.createElement("div");
+    wrap.className = "cat-mega-wrap";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = old.className;
+    btn.innerHTML = old.innerHTML;
+    btn.setAttribute("aria-haspopup", "true");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", "catMegaMenu");
+    var panel = document.createElement("div");
+    panel.className = "cat-mega-panel";
+    panel.id = "catMegaMenu";
+    panel.hidden = true;
+    panel.setAttribute("role", "menu");
+    wrap.appendChild(btn);
+    wrap.appendChild(panel);
+    old.replaceWith(wrap);
+
+    var open = false, tree = null, loading = null, closeTimer = null, activeMain = "";
+
+    function btnLabel() {
+      var span = btn.querySelector("span");
+      if (span) span.textContent = isEn() ? "Products" : "Termékek";
+      panel.setAttribute("aria-label", isEn() ? "Product categories" : "Termékkategóriák");
+    }
+
+    function render() {
+      var en = isEn();
+      if (!tree) {
+        panel.innerHTML = '<div class="cat-mega-empty">' + (en ? "Loading categories…" : "Kategóriák betöltése…") + "</div>";
+        return;
+      }
+      if (!tree.length) {
+        panel.innerHTML = '<div class="cat-mega-empty">' + (en ? "Categories could not be loaded. Please try again." : "A kategóriák betöltése nem sikerült. Próbáld újra.") + "</div>";
+        return;
+      }
+      if (!tree.some(function (g) { return g.main === activeMain; })) activeMain = tree[0].main;
+      var group = tree.filter(function (g) { return g.main === activeMain; })[0] || tree[0];
+      var subsWithParent = group.items.filter(function (x) { return catParts(x.name).length > 1; });
+      var subsRaw = subsWithParent.length ? subsWithParent : group.items;
+      var shortOf = function (x) { return catParts(x.name).slice(-1)[0].trim(); };
+      var shortCounts = {};
+      subsRaw.forEach(function (x) {
+        var k = shortOf(x).toLocaleLowerCase("hu");
+        shortCounts[k] = (shortCounts[k] || 0) + 1;
+      });
+      var labelOf = function (x) {
+        var p = catParts(x.name), last = p.slice(-1)[0].trim();
+        return shortCounts[last.toLocaleLowerCase("hu")] > 1 && p.length > 2
+          ? conv(last) + " (" + conv(p[p.length - 2].trim()).toLowerCase() + ")"
+          : conv(last);
+      };
+      var subs = subsRaw.slice().sort(function (a, b) {
+        return labelOf(a).localeCompare(labelOf(b), en ? "en" : "hu", { sensitivity: "base" });
+      });
+      var left = '<div class="cat-mega-left">' + tree.map(function (g) {
+        return '<button type="button" class="cat-mega-main' + (g.main === group.main ? " active" : "")
+          + '" data-cat-mega-main="' + esc(g.main) + '">' + icon(g.main)
+          + "<span>" + esc(mainLabel(g.main)) + '</span><span class="cat-mega-count">'
+          + (g.items.filter(function (x) { return catParts(x.name).length > 1; }).length || g.items.length)
+          + "</span></button>";
+      }).join("") + "</div>";
+      var right = '<div class="cat-mega-right"><h3>' + esc(mainLabel(group.main)) + "</h3>"
+        + (subs.length
+          ? '<p class="cat-mega-hint">' + (en ? "Choose a subcategory (A–Z):" : "Válassz alkategóriát (ABC sorrendben):") + '</p><div class="cat-mega-subs">'
+            + subs.map(function (x) {
+                return '<button type="button" class="cat-mega-sub" data-cat-mega-cat="' + esc(x.slug)
+                  + '" title="' + esc(catParts(x.name).map(conv).join(" › ")) + '">' + esc(labelOf(x)) + "</button>";
+              }).join("") + "</div>"
+          : "")
+        + '<div class="cat-mega-foot"><button type="button" data-cat-mega-view="' + esc(group.main) + '">'
+        + (en ? "View category →" : "Kategória megtekintése →") + "</button>"
+        + '<button type="button" class="cat-mega-all" data-cat-mega-all>'
+        + (en ? "View all →" : "Összes megtekintése →") + "</button></div></div>";
+      panel.innerHTML = left + right;
+    }
+
+    function position() {
+      var header = document.querySelector("header.top");
+      var top = header ? Math.round(header.getBoundingClientRect().bottom) + 8 : 150;
+      panel.style.setProperty("--cat-mega-top", top + "px");
+    }
+
+    function closeBrand() {
+      var brandPanel = document.getElementById("brandMegaMenu");
+      var brandBtn = document.querySelector(".brand-mega-btn");
+      if (brandPanel && !brandPanel.hidden && brandBtn) brandBtn.click();
+    }
+
+    function setOpen(next) {
+      open = next;
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        closeBrand();
+        position();
+        render();
+        if (!tree && !loading) {
+          loading = loadCategories().then(function (cats) {
+            tree = buildTree(cats);
+            if (open) render();
+          }).catch(function () {
+            loading = null;
+            tree = [];
+            if (open) render();
+          });
+        }
+      }
+      panel.hidden = !open;
+    }
+
+    function select(value) {
+      setOpen(false);
+      location.href = value
+        ? "./shop.html?category=" + encodeURIComponent(value) + "#termekek"
+        : "./shop.html#termekek";
+    }
+
+    btn.addEventListener("click", function () { setOpen(!open); });
+    if (window.matchMedia("(hover:hover) and (min-width:851px)").matches) {
+      wrap.addEventListener("mouseenter", function () { clearTimeout(closeTimer); setOpen(true); });
+      wrap.addEventListener("mouseleave", function () {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () { setOpen(false); }, 450);
+      });
+    }
+    panel.addEventListener("mouseover", function (e) {
+      var m = e.target.closest("[data-cat-mega-main]");
+      if (m && m.dataset.catMegaMain !== activeMain) { activeMain = m.dataset.catMegaMain; render(); }
+    });
+    panel.addEventListener("click", function (e) {
+      var sub = e.target.closest("[data-cat-mega-cat]");
+      if (sub) return select(sub.dataset.catMegaCat);
+      var view = e.target.closest("[data-cat-mega-view]");
+      if (view) return select("main:" + view.dataset.catMegaView);
+      if (e.target.closest("[data-cat-mega-all]")) return select("");
+      var m = e.target.closest("[data-cat-mega-main]");
+      if (m) { activeMain = m.dataset.catMegaMain; render(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (open && !wrap.contains(e.target)) setOpen(false);
+    });
+    /* Márkák menü nyitásakor ez záródjon azonnal, átfedés nélkül. */
+    document.addEventListener("mouseover", function (e) {
+      if (open && e.target.closest && e.target.closest(".brand-mega-wrap")) setOpen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && open) { setOpen(false); btn.focus(); }
+    });
+    window.addEventListener("resize", function () { if (open) position(); });
+    document.addEventListener("vom-language", function () { btnLabel(); if (open) render(); });
+    new MutationObserver(function () { btnLabel(); if (open) render(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+
+    btnLabel();
+    loading = loadCategories().then(function (cats) { tree = buildTree(cats); }).catch(function () { loading = null; });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
