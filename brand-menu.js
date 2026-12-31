@@ -143,6 +143,7 @@
       open = next;
       btn.setAttribute("aria-expanded", String(open));
       if (open) {
+        document.dispatchEvent(new CustomEvent("vom-close-category-menu"));
         position();
         render();
         if (!brands && !loading) {
@@ -172,6 +173,10 @@
     }
 
     btn.addEventListener("click", function () { setOpen(!open); });
+    /* A Termékek menü eseménnyel zárja, nem szintetikus kattintással:
+       az felbuborékolna a documentre és visszazárná a Termékek menüt,
+       ezért kellett aloldalon kétszer kattintani (Ádám, 2026-12-31). */
+    document.addEventListener("vom-close-brand-menu", function () { if (open) setOpen(false); });
     /* Mega menü csak kattintásra nyílik (Ádám, 2026-12-31) */
     panel.addEventListener("click", function (e) {
       var item = e.target.closest("[data-brand-mega]");

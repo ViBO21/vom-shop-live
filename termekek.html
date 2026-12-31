@@ -171,6 +171,8 @@ header.top.vom-sub-header{border-bottom:0}
 <style>
 .vom-list-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin:16px 0 4px}
 .vom-list-toolbar .vom-list-count{margin:0}
+.vom-filter-wrap{display:inline-flex;align-items:center;gap:8px;font-weight:400;color:#33463a}
+.vom-filter-wrap select{height:42px;max-width:280px;border:1px solid #cfdcd2;border-radius:10px;background:#fff;color:#24382b;font:inherit;font-weight:400;padding:0 34px 0 12px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23176b3a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:15px}
 .vom-sort-wrap{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-weight:400;color:#33463a}
 .vom-sort-wrap select{height:42px;border:1px solid #cfdcd2;border-radius:10px;background:#fff;color:#24382b;font:inherit;font-weight:400;padding:0 34px 0 12px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23176b3a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:15px}
 .vom-avail-wrap{display:inline-flex;align-items:center;gap:8px;font-weight:400;color:#33463a;cursor:pointer}
@@ -180,7 +182,7 @@ header.top.vom-sub-header{border-bottom:0}
 </style>
 
 <div class="vom-list-head"><h1 id="vomTitle">Termékek</h1><p id="vomLead"></p></div>
-<div class="vom-list-toolbar"><div class="vom-list-count" id="vomCount"></div><a class="vom-clear-filter" id="vomClearFilter" href="./termekek.html" hidden>Szűrés törlése</a><label class="vom-avail-wrap"><input type="checkbox" id="vomAvailOnly"><span id="vomAvailLabel">Csak az elérhető termékek</span></label><label class="vom-sort-wrap"><span id="vomSortLabel">Rendezés</span><select id="vomSort"></select></label></div>
+<div class="vom-list-toolbar"><div class="vom-list-count" id="vomCount"></div><a class="vom-clear-filter" id="vomClearFilter" href="./termekek.html" hidden>Szűrés törlése</a><label class="vom-filter-wrap"><span id="vomBrandLabel">Márka</span><select id="vomBrandFilter"></select></label><label class="vom-filter-wrap"><span id="vomCatLabel">Kategória</span><select id="vomCatFilter"></select></label><label class="vom-avail-wrap"><input type="checkbox" id="vomAvailOnly"><span id="vomAvailLabel">Csak az elérhető termékek</span></label><label class="vom-sort-wrap"><span id="vomSortLabel">Rendezés</span><select id="vomSort"></select></label></div>
 <div class="vom-grid" id="vomGrid"></div>
 <button type="button" class="vom-more" id="vomMore" hidden></button>
 <div class="vom-toast" id="vomToast" role="status"></div>
@@ -395,6 +397,51 @@ var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és g
     var clear = document.getElementById("vomClearFilter");
     clear.hidden = !(category || brand);
     clear.textContent = t("Szűrés törlése", "Clear filter");
+    renderFilterSelects();
+  }
+  /* További szűrés (Ádám, 2026-12-31): márkán belül kategóriára,
+     kategórián belül márkára is lehet szűrni. A választók csak az
+     aktuális másik szűréshez tartozó értékeket mutatják, darabszámmal. */
+  function renderFilterSelects(){
+    var brandSel = document.getElementById("vomBrandFilter");
+    var catSel = document.getElementById("vomCatFilter");
+    document.getElementById("vomBrandLabel").textContent = t("Márka", "Brand");
+    document.getElementById("vomCatLabel").textContent = t("Kategória", "Category");
+    if (!loaded) { brandSel.innerHTML = ""; catSel.innerHTML = ""; return; }
+    var brandCounts = {};
+    all.forEach(function(p){ if (inCategory(p) && p.brand) brandCounts[p.brand] = (brandCounts[p.brand] || 0) + 1; });
+    if (brand && !brandCounts[brand]) brandCounts[brand] = 0;
+    brandSel.innerHTML = '<option value="">' + esc(t("Összes márka", "All brands")) + "</option>"
+      + Object.keys(brandCounts).sort(function(a,b){ return a.localeCompare(b, "hu", {sensitivity:"base"}); })
+        .map(function(b){ return '<option value="' + esc(b) + '">' + esc(b) + " (" + brandCounts[b] + ")</option>"; }).join("");
+    brandSel.value = brand;
+    var catCounts = {}, catNames = {};
+    all.forEach(function(p){
+      if (brand && p.brand !== brand) return;
+      (p.shop_categories || []).forEach(function(x){
+        if (!x.slug) return;
+        catCounts[x.slug] = (catCounts[x.slug] || 0) + 1;
+        catNames[x.slug] = x.name;
+      });
+    });
+    var catOptions = Object.keys(catCounts).map(function(slug){
+      return { value: slug, label: catPathLabel(catNames[slug]), count: catCounts[slug] };
+    }).sort(function(a,b){ return a.label.localeCompare(b.label, lang()==="en" ? "en" : "hu", {sensitivity:"base"}); });
+    if (category && category.indexOf("main:") === 0) {
+      var mainCount = all.filter(function(p){ return (!brand || p.brand === brand) && inCategory(p); }).length;
+      catOptions.unshift({ value: category, label: categoryTitle(), count: mainCount });
+    } else if (category && !catCounts[category]) {
+      catOptions.unshift({ value: category, label: categoryTitle(), count: 0 });
+    }
+    catSel.innerHTML = '<option value="">' + esc(t("Összes kategória", "All categories")) + "</option>"
+      + catOptions.map(function(o){ return '<option value="' + esc(o.value) + '">' + esc(o.label) + " (" + o.count + ")</option>"; }).join("");
+    catSel.value = category;
+  }
+  function syncUrl(){
+    var q = new URLSearchParams();
+    if (brand) q.set("brand", brand);
+    if (category) q.set("category", category);
+    history.replaceState(null, "", "./termekek.html" + (q.toString() ? "?" + q.toString() : ""));
   }
   function render(){
     renderToolbar();
@@ -437,6 +484,8 @@ var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és g
   document.getElementById("vomMore").addEventListener("click", function(){ shown += 60; render(); });
   document.getElementById("vomSort").addEventListener("change", function(){ shown = 60; render(); });
   document.getElementById("vomAvailOnly").addEventListener("change", function(){ shown = 60; render(); });
+  document.getElementById("vomBrandFilter").addEventListener("change", function(e){ brand = e.target.value; shown = 60; syncUrl(); render(); });
+  document.getElementById("vomCatFilter").addEventListener("change", function(e){ category = e.target.value; shown = 60; syncUrl(); render(); });
   document.getElementById("vomGrid").addEventListener("click", function(e){
     var favBtn = e.target.closest("[data-fav]");
     if (favBtn) {
@@ -496,4 +545,4 @@ var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és g
   load();
 })();
 </script>
-<script src="./category-menu.js?v=mega-menu-aloldal-20261231"></script><script src="./brand-menu.js?v=mega-menu-aloldal-20261231"></script><script src="./chat.js?v=chat-aloldalak-20261231"></script></body></html>
+<script src="./category-menu.js?v=menu-valtas-szures-20261231"></script><script src="./brand-menu.js?v=menu-valtas-szures-20261231"></script><script src="./chat.js?v=chat-aloldalak-20261231"></script></body></html>
