@@ -359,8 +359,8 @@ footer.vom-footer{margin:44px 0 8px;padding:0;border-radius:22px;overflow:hidden
 </style>
 <style>
 /* Product meta actions: single SVG tile row */
-.purchase-panel .product-meta-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 2px;padding:16px 0 0;border-top:1px solid #dce4de;border-bottom:0}
-.purchase-panel .meta-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:10px 4px;border:1px solid #dce6de;border-radius:14px;background:#fff;color:#33513e;font-size:12px;font-weight:650;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s,color .15s,transform .15s}
+.purchase-panel .product-meta-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 2px;padding:16px 0 0;border-top:1px solid #dce4de;border-bottom:0;width:100%;box-sizing:border-box}
+.purchase-panel .meta-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:10px 4px;box-sizing:border-box;min-width:0;width:100%;overflow:hidden;border:1px solid #dce6de;border-radius:14px;background:#fff;color:#33513e;font-size:12px;font-weight:650;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s,color .15s,transform .15s}
 .purchase-panel .meta-action:hover{background:#f1f7f2;border-color:#9fc7ab;color:#176b3a}
 .purchase-panel .meta-action:active{transform:scale(.97)}
 .purchase-panel .meta-action:focus-visible{outline:2px solid #43a96b;outline-offset:2px}
@@ -1092,6 +1092,7 @@ button.vom-added{background:#0f4d29!important;color:#fff!important}
   if(!el){el=document.createElement('div');el.id='vomCartToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
   clearTimeout(hideTimer);
   const en=document.documentElement.lang==='en';
+  try{const c=JSON.parse(localStorage.getItem('vom_shop_cart')||'{}');const t=Object.values(c).reduce((a,v)=>a+(Number(v)||0),0);if(t>0)qty=t}catch(e){}
   el.innerHTML='<span class="vom-cart-toast-check">✓</span><span>'+(en?'Added to cart':'Kosárba került')+(qty?' · '+qty+(en?' pcs in cart':' db a kosárban'):'')+'</span>';
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   clearTimeout(timer);timer=setTimeout(hideToast,2600);
@@ -1131,10 +1132,10 @@ button.vom-added{background:#0f4d29!important;color:#fff!important}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 #vomStickyCart{position:fixed;left:0;right:0;bottom:0;z-index:1200;width:100%;display:none;align-items:center;gap:16px;background:rgba(255,255,255,.97);border:0;border-top:1px solid #d9e5dc;border-radius:0;box-shadow:0 -8px 28px rgba(20,46,32,.16);padding:10px max(18px,calc((100vw - 1240px)/2)) calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;backdrop-filter:blur(8px)}
 #vomStickyCart.show{display:flex}
-#vomStickyCart .vsc-info{min-width:0;flex:1}
-#vomStickyCart .vsc-name{font-size:13px;font-weight:700;color:#46534a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vomStickyCart .vsc-price{font-size:22px;font-weight:850;color:#1b2820;line-height:1.15;white-space:nowrap}
-#vomStickyCart .vsc-sub{font-size:11px;color:#78857b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vomStickyCart .vsc-info{min-width:0;flex:1;overflow:visible;padding:2px 0}
+#vomStickyCart .vsc-name{font-size:13px;font-weight:700;color:#46534a;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vomStickyCart .vsc-price{font-size:22px;font-weight:850;color:#1b2820;line-height:1.25;white-space:nowrap}
+#vomStickyCart .vsc-sub{font-size:11px;color:#78857b;line-height:1.5;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vomStickyCart button{flex:0 0 auto;border:0;border-radius:12px;background:#176b3a;color:#fff;font:inherit;font-size:16px;font-weight:800;padding:14px 34px;min-height:52px;cursor:pointer;box-shadow:0 6px 18px rgba(23,107,58,.3)}
 #vomStickyCart button:hover:not(:disabled){background:#12572f}
 #vomStickyCart button:disabled{background:#c9d4cc;color:#5f6e63;cursor:not-allowed;box-shadow:none}
@@ -1169,7 +1170,7 @@ if(contentEl)new MutationObserver(()=>requestAnimationFrame(sync)).observe(conte
 window.addEventListener('vom-language',()=>setTimeout(sync,60));sync()})();
 </script>
 <style id="vom-related-style">
-#relatedProducts{max-width:1240px;margin:28px auto 8px;padding:0 16px;box-sizing:border-box}
+#relatedProducts{max-width:1240px;margin:28px auto 8px;padding:0 16px 104px;box-sizing:border-box}
 #relatedProducts .rel-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 14px}
 #relatedProducts h2{font-size:24px;margin:0;color:#1b2820}
 #relatedProducts .rel-sub{color:#66736b;font-size:14px}
@@ -1190,7 +1191,7 @@ window.addEventListener('vom-language',()=>setTimeout(sync,60));sync()})();
 #relatedProducts .rel-add:disabled{background:#c9d4cc;color:#5f6e63;cursor:not-allowed}
 #relatedProducts .rel-add.vom-added{background:#2e9e5b}
 @media(max-width:900px){#relatedProducts .rel-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:640px){#relatedProducts{padding:0 10px}#relatedProducts .rel-grid{grid-template-columns:repeat(2,1fr);gap:10px}#relatedProducts h2{font-size:20px}#relatedProducts .rel-img{height:160px;flex-basis:160px}}
+@media(max-width:640px){#relatedProducts{padding:0 10px 104px}#relatedProducts .rel-grid{grid-template-columns:repeat(2,1fr);gap:10px}#relatedProducts h2{font-size:20px}#relatedProducts .rel-img{height:160px;flex-basis:160px}}
 @media print{#relatedProducts{display:none!important}}
 </style>
 <script>
