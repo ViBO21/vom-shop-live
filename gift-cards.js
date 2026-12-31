@@ -35,7 +35,7 @@
   style.textContent =
     ".gift-section{margin:10px 0 8px;color:#17231b}" +
     ".gift-section h1{margin:14px 0 8px;font-size:clamp(28px,4vw,38px);font-weight:600;color:#17231b}" +
-    ".gift-lead{margin:0 0 24px;color:#405046;line-height:1.65;max-width:720px;font-size:16px}" +
+    ".gift-lead{margin:0 0 24px;color:#405046;line-height:1.55;max-width:none;font-size:16.5px}" +
     ".gift-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 26px}" +
     "@media(max-width:900px){.gift-cards{grid-template-columns:1fr 1fr}}" +
     "@media(max-width:460px){.gift-cards{grid-template-columns:1fr}}" +
