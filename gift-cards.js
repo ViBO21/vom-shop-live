@@ -1,4 +1,4 @@
-/* Ajándékkártya: vásárlás a főoldalon (kód e-mailben az ajándékozottnak),
+/* Ajándékkártya: vásárlás az ajandekkartya.html aloldalon (kód e-mailben az ajándékozottnak),
    beváltás a checkout fizetési lépésében. Backend: gift-cards Edge Function. */
 (function () {
   var AMOUNTS = [5000, 10000, 20000, 50000];
@@ -6,7 +6,7 @@
   var gift = null; // {code, balance, last4}
   window.__vomGift = null;
 
-  function en() { return document.documentElement.lang === "en"; }
+  function en() { try { var l = localStorage.getItem("vom_shop_language_v2"); if (l) return l === "en"; } catch (e) {} return document.documentElement.lang === "en"; }
   function T(hu, enTxt) { return en() ? enTxt : hu; }
   function money(n) { return new Intl.NumberFormat("hu-HU").format(Number(n) || 0) + " Ft"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -33,33 +33,61 @@
 
   var style = document.createElement("style");
   style.textContent =
-    ".gift-section{margin:34px 0 8px;background:linear-gradient(135deg,#14532d,#1d7a43);color:#fff;border-radius:22px;padding:26px 22px}" +
-    ".gift-section h2{margin:0 0 6px;font-size:clamp(22px,4vw,30px)}" +
-    ".gift-section p{margin:0 0 16px;opacity:.92;line-height:1.55;max-width:640px}" +
-    ".gift-amounts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}" +
-    ".gift-amounts button{min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:700 16px inherit;cursor:pointer}" +
-    ".gift-amounts button.active{background:#fff;color:#14532d;border-color:#fff}" +
-    ".gift-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}" +
-    "@media(max-width:640px){.gift-grid{grid-template-columns:1fr}}" +
-    ".gift-grid label{display:block;font-size:13px;margin:0 0 6px;opacity:.92}" +
-    ".gift-grid input,.gift-grid textarea,.gift-grid select{width:100%;box-sizing:border-box;min-height:48px;border:0;border-radius:12px;padding:12px;font:inherit;color:#14201a;background:#fff}" +
+    ".gift-section{margin:10px 0 8px;color:#17231b}" +
+    ".gift-section h1{margin:14px 0 8px;font-size:clamp(28px,4vw,38px);font-weight:600;color:#17231b}" +
+    ".gift-lead{margin:0 0 24px;color:#405046;line-height:1.65;max-width:720px;font-size:16px}" +
+    ".gift-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 26px}" +
+    "@media(max-width:900px){.gift-cards{grid-template-columns:1fr 1fr}}" +
+    "@media(max-width:460px){.gift-cards{grid-template-columns:1fr}}" +
+    ".gift-card{position:relative;aspect-ratio:1.586;border-radius:18px;border:2px solid transparent;padding:18px;text-align:left;cursor:pointer;overflow:hidden;font:inherit;color:#fff;box-shadow:0 10px 24px rgba(20,53,35,.16);transition:transform .15s,box-shadow .15s}" +
+    ".gift-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(20,53,35,.22)}" +
+    ".gift-card:focus-visible{outline:3px solid #43a96b;outline-offset:3px}" +
+    ".gift-card.active{border-color:#176b3a;box-shadow:0 0 0 3px #bfe3cc,0 16px 30px rgba(20,53,35,.24)}" +
+    ".gift-card:before,.gift-card:after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}" +
+    ".gift-card:before{width:190px;height:190px;right:-70px;top:-90px}" +
+    ".gift-card:after{width:130px;height:130px;right:26px;bottom:-78px;background:rgba(255,255,255,.10)}" +
+    ".gift-card-5000{background:linear-gradient(135deg,#7fb98e,#4c9464)}" +
+    ".gift-card-10000{background:linear-gradient(135deg,#2e8b57,#176b3a)}" +
+    ".gift-card-20000{background:linear-gradient(135deg,#14532d,#1d7a43)}" +
+    ".gift-card-50000{background:linear-gradient(135deg,#0d3520,#14532d 58%,#8a6d2f)}" +
+    ".gift-card-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}" +
+    ".gift-card-brand{font-weight:700;letter-spacing:.14em;font-size:15px}" +
+    ".gift-card-brand small{display:block;letter-spacing:.04em;font-weight:400;font-size:11px;opacity:.88;margin-top:2px}" +
+    ".gift-card-check{display:none;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#176b3a;font-weight:700;flex:0 0 26px}" +
+    ".gift-card.active .gift-card-check{display:grid}" +
+    ".gift-card-amount{position:relative;z-index:1;display:block;margin-top:13%;font-size:clamp(26px,3.2vw,34px);font-weight:700;letter-spacing:.01em}" +
+    ".gift-card-label{position:relative;z-index:1;display:block;margin-top:4px;font-size:14px;opacity:.94}" +
+    ".gift-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 26px}" +
+    "@media(max-width:760px){.gift-steps{grid-template-columns:1fr}}" +
+    ".gift-step{background:#fff;border:1px solid #e1e8e2;border-radius:14px;padding:16px 18px}" +
+    ".gift-step b{display:block;font-weight:600;color:#176b3a;margin:0 0 5px}" +
+    ".gift-step span{color:#405046;font-size:14px;line-height:1.55}" +
+    ".gift-form{background:#fff;border:1px solid #e1e8e2;border-radius:18px;padding:24px;box-shadow:0 8px 24px rgba(20,35,28,.06)}" +
+    ".gift-form h2{margin:0 0 16px;font-size:20px;font-weight:600}" +
+    ".gift-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}" +
+    "@media(max-width:640px){.gift-grid{grid-template-columns:1fr}.gift-form{padding:18px}}" +
+    ".gift-grid label{display:block;font-size:13px;font-weight:400;color:#536258;margin:0 0 5px}" +
+    ".gift-grid input,.gift-grid textarea,.gift-grid select{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #dce5de;border-radius:9px;padding:11px 12px;font:inherit;font-weight:400;color:#17231b;background:#fff}" +
+    ".gift-grid input:focus,.gift-grid textarea:focus,.gift-grid select:focus{outline:2px solid #bfe3cc;border-color:#43a96b}" +
+    ".gift-grid select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23176b3a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}" +
     ".gift-grid textarea{min-height:64px;resize:vertical}" +
     ".gift-full{grid-column:1/-1}" +
-    ".gift-aszf{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:14px;line-height:1.5;cursor:pointer}" +
-    ".gift-aszf input{width:26px;height:26px;flex:0 0 26px;accent-color:#fff}" +
-    ".gift-aszf a{color:#fff;font-weight:700}" +
-    ".gift-buy{min-height:52px;padding:12px 26px;border:0;border-radius:999px;background:#fff;color:#14532d;font:800 16px inherit;cursor:pointer}" +
+    ".gift-aszf{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:14px;line-height:1.55;cursor:pointer;color:#405046}" +
+    ".gift-aszf input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:#176b3a}" +
+    ".gift-aszf a{color:#176b3a}" +
+    ".gift-buy{min-height:52px;padding:13px 28px;border:0;border-radius:999px;background:#176b3a;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}" +
+    ".gift-buy:hover{background:#12572f}" +
     ".gift-buy:disabled{opacity:.6;cursor:wait}" +
-    ".gift-status{margin-top:12px;font-weight:700;line-height:1.5}" +
+    ".gift-status{margin-top:14px;font-weight:600;line-height:1.55;color:#176b3a}" +
     ".gift-checkout{margin-top:16px;border-top:1px solid var(--line,#d8e2da);padding-top:14px}" +
     ".gift-checkout h4{margin:0 0 8px;font-size:16px}" +
     ".gift-code-row{display:flex;gap:8px}" +
     ".gift-code-row input{flex:1;min-width:0;min-height:48px;border:1px solid #9fc7ab;border-radius:12px;padding:12px;font:inherit;text-transform:uppercase}" +
-    ".gift-code-row button{min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#176b3a;color:#fff;font:700 15px inherit;cursor:pointer}" +
+    ".gift-code-row button{min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#176b3a;color:#fff;font:inherit;font-weight:600;cursor:pointer}" +
     ".gift-code-status{margin-top:8px;font-size:14px;line-height:1.5}" +
-    ".gift-code-status.ok{color:#176b3a;font-weight:700}" +
-    ".gift-code-status.err{color:#b3261e;font-weight:700}" +
-    ".gift-remove{background:none;border:0;color:#176b3a;font:700 14px inherit;cursor:pointer;padding:6px 0;text-decoration:underline}";
+    ".gift-code-status.ok{color:#176b3a;font-weight:600}" +
+    ".gift-code-status.err{color:#b3261e;font-weight:600}" +
+    ".gift-remove{background:none;border:0;color:#176b3a;font:inherit;font-weight:600;cursor:pointer;padding:6px 0;text-decoration:underline}";
   document.head.appendChild(style);
 
   function field(id, label, value, type, placeholder) {
@@ -71,14 +99,24 @@
     var host = document.getElementById("ajandekkartya");
     if (!host) return;
     host.innerHTML =
-      '<section class="gift-section"><h2>' + T("Ajándékkártya", "Gift card") + '</h2>' +
-      '<p>' + T("Lepd meg szeretteidet VOM ajándékkártyával! A kódot e-mailben küldjük az ajándékozottnak, a fizetést személyesen egyeztetjük (átutalás, Revolut vagy készpénz). A kártya 1 évig érvényes, a fel nem használt egyenleg megmarad.",
-        "Surprise someone with a VOM gift card! We email the code to the recipient and agree payment personally (bank transfer, Revolut or cash). The card is valid for 1 year and any remaining balance stays on it.") + '</p>' +
-      '<div class="gift-amounts" role="radiogroup" aria-label="' + T("Összeg", "Amount") + '">' +
+      '<section class="gift-section"><h1>' + T("Ajándékkártya", "Gift card") + '</h1>' +
+      '<p class="gift-lead">' + T("Lepd meg szeretteidet VOM ajándékkártyával! Válassz összeget, a kódot e-mailben küldjük az ajándékozottnak, a fizetést pedig személyesen egyeztetjük (átutalás, Revolut vagy készpénz). A kártya 1 évig érvényes, a fel nem használt egyenleg megmarad.",
+        "Surprise someone with a VOM gift card! Choose an amount, we email the code to the recipient and agree payment personally (bank transfer, Revolut or cash). The card is valid for 1 year and any remaining balance stays on it.") + '</p>' +
+      '<div class="gift-cards" role="radiogroup" aria-label="' + T("Összeg", "Amount") + '">' +
       AMOUNTS.map(function (a) {
-        return '<button type="button" data-gift-amount="' + a + '" class="' + (state.amount === a ? "active" : "") + '" aria-pressed="' + (state.amount === a) + '">' + money(a) + '</button>';
+        return '<button type="button" data-gift-amount="' + a + '" class="gift-card gift-card-' + a + (state.amount === a ? " active" : "") +
+          '" role="radio" aria-checked="' + (state.amount === a) + '" aria-label="' + money(a) + '">' +
+          '<span class="gift-card-top"><span class="gift-card-brand">VOM<small>' + T("Elérhető egészség", "Accessible health") + '</small></span>' +
+          '<span class="gift-card-check" aria-hidden="true">✓</span></span>' +
+          '<span class="gift-card-amount">' + money(a) + '</span>' +
+          '<span class="gift-card-label">' + T("Ajándékkártya", "Gift card") + '</span></button>';
       }).join("") + '</div>' +
-      '<div class="gift-grid">' +
+      '<div class="gift-steps">' +
+      '<div class="gift-step"><b>1. ' + T("Válassz összeget", "Choose an amount") + '</b><span>' + T("5 000 és 50 000 Ft között, a fenti kártyák közül.", "Between HUF 5,000 and 50,000, from the cards above.") + '</span></div>' +
+      '<div class="gift-step"><b>2. ' + T("Kód e-mailben", "Code by email") + '</b><span>' + T("A kódot az ajándékozott e-mail-címére küldjük, üzeneteddel együtt.", "We send the code to the recipient's email address, together with your message.") + '</span></div>' +
+      '<div class="gift-step"><b>3. ' + T("Beváltható a shopban", "Redeemable in the shop") + '</b><span>' + T("A pénztárnál, 1 évig érvényes, a maradék egyenleg megmarad.", "At checkout, valid for 1 year, remaining balance stays on the card.") + '</span></div>' +
+      '</div>' +
+      '<div class="gift-form"><h2>' + T("Vásárlási adatok", "Purchase details") + '</h2><div class="gift-grid">' +
       field("giftRecipientName", T("Ajándékozott neve *", "Recipient name *"), state.recipient_name) +
       field("giftRecipientEmail", T("Ajándékozott e-mail-címe *", "Recipient email *"), state.recipient_email, "email", "email@pelda.hu") +
       field("giftBuyerName", T("A te neved *", "Your name *"), state.buyer_name) +
@@ -97,7 +135,7 @@
         'I accept the <a href="./aszf.html" target="_blank" rel="noopener">Terms and Conditions</a> and I have read the <a href="./adatvedelem.html" target="_blank" rel="noopener">Privacy Notice</a>. *') +
       '</span></label>' +
       '<button type="button" class="gift-buy" id="giftBuy">' + T("Ajándékkártya vásárlása", "Buy gift card") + ' · ' + money(state.amount) + '</button>' +
-      '<div class="gift-status" id="giftStatus" aria-live="polite"></div></section>';
+      '<div class="gift-status" id="giftStatus" aria-live="polite"></div></div></section>';
 
     host.querySelectorAll("[data-gift-amount]").forEach(function (b) {
       b.addEventListener("click", function () { save(); state.amount = Number(b.dataset.giftAmount); renderSection(); });
@@ -193,6 +231,7 @@
   renderSection();
   renderCheckout();
   window.addEventListener("vom-language", function () { save(); renderSection(); renderCheckout(); });
+  document.addEventListener("vom-lang-change", function () { save(); renderSection(); renderCheckout(); });
   // A kosárösszeg változásakor frissül a beváltott összeg kijelzése.
   var totalEl = document.getElementById("total");
   if (totalEl) new MutationObserver(function () { if (gift) renderCheckout(); })
