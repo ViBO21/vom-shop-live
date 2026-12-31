@@ -130,8 +130,7 @@
               + "<span>" + esc(x.brand) + '</span><span class="brand-mega-count">' + x.count + "</span></button>";
           }).join("")
         + "</div>"
-        + '<div class="brand-mega-foot"><button type="button" data-brand-mega-all>'
-        + (en ? "View all brands →" : "Összes márka →") + "</button></div>";
+;
     }
 
     function position() {
@@ -185,7 +184,6 @@
     panel.addEventListener("click", function (e) {
       var item = e.target.closest("[data-brand-mega]");
       if (item) return select(item.dataset.brandMega);
-      if (e.target.closest("[data-brand-mega-all]")) return select("");
     });
     document.addEventListener("click", function (e) {
       if (open && !wrap.contains(e.target)) setOpen(false);
