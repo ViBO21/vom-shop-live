@@ -95,8 +95,9 @@
     ".vom-re-name{font-size:16px;line-height:1.4;color:#14201a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
     "#vomReorderPopup p.vom-re-desc{margin:0 0 18px;line-height:1.55;color:#405046;font-size:15px}" +
     ".vom-re-label{font-size:14px;color:#405046;margin:0 0 10px}" +
-    ".vom-re-intervals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}" +
-    ".vom-re-intervals button{min-height:52px;padding:10px 12px;border-radius:14px;border:1.5px solid #c4dccb;background:#fff;color:#14532d;font:inherit;font-size:15px;font-weight:400;cursor:pointer;transition:background .15s,border-color .15s,color .15s}" +
+    ".vom-re-intervals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 16px}" +
+    ".vom-re-intervals button.vom-re-custom{grid-column:1/-1}" +
+    ".vom-re-intervals button{min-height:52px;padding:10px 6px;min-width:0;border-radius:14px;border:1.5px solid #c4dccb;background:#fff;color:#14532d;font:inherit;font-size:15px;font-weight:400;cursor:pointer;transition:background .15s,border-color .15s,color .15s}" +
     ".vom-re-intervals button:hover{border-color:#176b3a}" +
     ".vom-re-intervals button.active{background:#176b3a;color:#fff;border-color:#176b3a}" +
     ".vom-re-intervals button:focus-visible,.vom-re-actions button:focus-visible,.vom-re-close:focus-visible{outline:3px solid rgba(23,107,58,.35);outline-offset:2px}" +
@@ -161,7 +162,7 @@
         return '<button type="button" data-re-interval="' + d + '" class="' + (interval === d ? "active" : "") +
           '" aria-pressed="' + (interval === d) + '">' + d + " " + T("naponta", "days") + "</button>";
       }).join("") +
-      '<button type="button" data-re-interval="custom" class="' + (interval === "custom" ? "active" : "") +
+      '<button type="button" data-re-interval="custom" class="vom-re-custom' + (interval === "custom" ? " active" : "") +
         '" aria-pressed="' + (interval === "custom") + '">' + T("Egyedi dátum", "Custom date") + "</button></div>" +
       (interval === "custom"
         ? '<div class="vom-re-date"><div class="vom-re-field"><label for="vomReDate">' +
