@@ -5,7 +5,7 @@
   const cfg = window.VOM_CONFIG;
   if (!cfg || !cfg.organizationId) throw new Error("VOM_CONFIG.organizationId hiányzik");
   const org = cfg.organizationId, T = cfg.tables;
-  const PRODUCT_COLS = "id,supplier,supplier_product_id,source_url,name,brand,description,image_url,image_urls,supplier_category,variant,supplier_price,supplier_currency,customer_price,customer_currency,eur_huf_rate,settlement_type,catalog_issue";
+  const PRODUCT_COLS = "id,supplier,supplier_product_id,source_url,name,brand,description,image_url,image_urls,supplier_category,variant,supplier_price,supplier_currency,customer_price,customer_currency,eur_huf_rate,settlement_type,catalog_issue,created_at";
   // shop.html a category mezőt használja: supplier_category -> category normalizálás
   const isUnavailable = p => typeof p.catalog_issue === "string" && p.catalog_issue.startsWith("Beszállítónál nem elérhető");
   const normalize = p => ({ ...p, unavailable: isUnavailable(p), category: p.supplier_category || p.category || null,
