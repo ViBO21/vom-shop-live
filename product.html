@@ -400,7 +400,7 @@ footer.vom-footer{margin:44px 0 8px;padding:0;border-radius:22px;overflow:hidden
 .filters .avail-toggle input{width:18px;height:18px;accent-color:#287e4a}
 .filters .clear-filters{min-height:44px;border:0;background:transparent;color:#287e4a;font:inherit;font-size:14px;font-weight:750;cursor:pointer;padding:0 6px;white-space:nowrap}
 @media(max-width:640px){.filters{display:flex;flex-wrap:wrap}.filters .filter-select,.filters .avail-toggle{flex:1 1 44%}}
-</style><style id="vom-hibajavitas-20261231">body{padding-bottom:170px}#vomProductChatLauncher{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}@media(max-width:850px){#vomProductChatLauncher{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}body{padding-bottom:190px}}.shop-menu-row{display:flex;align-items:center;gap:6px;padding:8px max(28px,calc((100vw - 1484px)/2));background:#fff;border-top:1px solid #edf1f4;border-bottom:1px solid #e2eae3;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+</style><style id="vom-hibajavitas-20261231">body{padding-bottom:170px}#vomProductChatLauncher{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}@media(max-width:850px){#vomProductChatLauncher{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}body{padding-bottom:190px}}.shop-menu-row{display:flex;align-items:center;gap:6px;padding:8px max(28px,calc((100vw - 1484px)/2));background:#fff;border-top:1px solid #edf1f4;border-bottom:1px solid #e2eae3;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .shop-menu-row::-webkit-scrollbar{display:none}
 .shop-menu-item{flex:0 0 auto;border:0;background:transparent;color:#24382b;text-decoration:none;font:inherit;font-weight:400;font-size:15px;padding:10px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .shop-menu-item:hover{background:#eaf6ee;color:#176b3a}
@@ -1128,8 +1128,8 @@ button.vom-added{background:#0f4d29!important;color:#fff!important}
 @media print{.fact-box{border-color:#ccc}}
 </style>
 <style id="vom-sticky-cart-style">
-body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
-#vomStickyCart{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1200;width:min(980px,calc(100vw - 24px));display:none;align-items:center;gap:16px;background:rgba(255,255,255,.97);border:1px solid #d9e5dc;border-radius:16px;box-shadow:0 12px 38px rgba(20,46,32,.22);padding:10px 12px 10px 18px;box-sizing:border-box;backdrop-filter:blur(8px)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+#vomStickyCart{position:fixed;left:0;right:0;bottom:0;z-index:1200;width:100%;display:none;align-items:center;gap:16px;background:rgba(255,255,255,.97);border:0;border-top:1px solid #d9e5dc;border-radius:0;box-shadow:0 -8px 28px rgba(20,46,32,.16);padding:10px max(18px,calc((100vw - 1240px)/2)) calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;backdrop-filter:blur(8px)}
 #vomStickyCart.show{display:flex}
 #vomStickyCart .vsc-info{min-width:0;flex:1}
 #vomStickyCart .vsc-name{font-size:13px;font-weight:700;color:#46534a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1139,10 +1139,10 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 #vomStickyCart button:hover:not(:disabled){background:#12572f}
 #vomStickyCart button:disabled{background:#c9d4cc;color:#5f6e63;cursor:not-allowed;box-shadow:none}
 #vomStickyCart button.vom-added{background:#2e9e5b}
-#vomProductChatLauncher{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+#vomProductChatLauncher{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 #vomProductChatPanel{bottom:calc(162px + env(safe-area-inset-bottom,0px))!important}
-#vomCartToast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
-@media(max-width:600px){#vomStickyCart{gap:10px;padding:9px 9px 9px 14px;border-radius:14px;width:calc(100vw - 16px)}#vomStickyCart .vsc-name{display:none}#vomStickyCart .vsc-price{font-size:19px}#vomStickyCart button{flex:1;padding:13px 16px;font-size:15px}}
+#vomCartToast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:600px){#vomStickyCart{gap:10px;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px)) 14px;border-radius:0;width:100%}#vomStickyCart .vsc-name{display:none}#vomStickyCart .vsc-price{font-size:19px}#vomStickyCart button{flex:1;padding:13px 16px;font-size:15px}}
 @media print{#vomStickyCart{display:none!important}body{padding-bottom:0!important}}
 </style>
 <div id="vomStickyCart" role="region" aria-label="Kosárba">
