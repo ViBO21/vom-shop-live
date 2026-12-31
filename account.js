@@ -43,7 +43,9 @@ function ensurePanel(){
  .acct-fav{display:flex;gap:11px;align-items:center}
  .acct-fav img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#fff}
  .acct-fav a{color:#176b3a;font-weight:700;text-decoration:none}
- .acct-small-btn{border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer}
+ .acct-small-btn{border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:8px 12px;font-weight:400;cursor:pointer}
+ .acct-reminder{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px 18px;font-size:13px;color:#405046;font-weight:400}
+ .acct-reminder select{min-height:38px;border:1px solid #dce5de;border-radius:8px;padding:6px 8px;font:inherit;background:#fff;color:#1d2921}
  `;
  document.head.appendChild(style);
  const panel=document.createElement("div");
@@ -86,6 +88,14 @@ function ensurePanel(){
  $("acctNewProducts").addEventListener("change",saveSubscription);
  $("acctPasswordSave").addEventListener("click",savePassword);
  panel.addEventListener("click",onPanelClick);
+ panel.addEventListener("change",async e=>{
+  const sel=e.target.closest("[data-reminder-interval]");if(!sel)return;
+  const btn=panel.querySelector(`[data-reminder-toggle="${CSS.escape(sel.dataset.reminderInterval)}"]`);
+  if(!btn||btn.dataset.reminderActive!=="1")return;
+  try{await updateReminder(sel.dataset.reminderInterval,"active",sel.value);
+   setStatus(t("Emlékeztető módosítva ✓","Reminder updated ✓"));loadOrders();}
+  catch(err){setStatus(t("Nem sikerült módosítani az emlékeztetőt.","Could not update the reminder."))}
+ });
  labelPanel();
 }
 function labelPanel(){
@@ -167,6 +177,28 @@ async function savePassword(){
  $("acctNewPassword").value="";
  setStatus(t("Jelszó módosítva.","Password changed."));
 }
+
+function reminderControl(productId,sub){
+ const active=sub&&sub.status==="active";
+ const interval=sub?sub.interval_days:30;
+ return `<div class="acct-reminder"><span>${t("Utánrendelés-emlékeztető:","Reorder reminder:")}</span>
+  <select data-reminder-interval="${esc(productId)}" aria-label="${t("Emlékeztető gyakorisága","Reminder frequency")}">
+   ${[30,60,90].map(d=>`<option value="${d}"${interval===d?" selected":""}>${d} ${t("naponta","days")}</option>`).join("")}
+  </select>
+  <button type="button" class="acct-small-btn" data-reminder-toggle="${esc(productId)}" data-reminder-active="${active?"1":"0"}">${active?t("Kikapcsolás","Turn off"):t("Bekapcsolás","Turn on")}</button>
+  ${active?`<span class="acct-muted">${t("Következő:","Next:")} ${esc(String(sub.next_at||"").slice(0,10))}</span>`:""}
+ </div>`;
+}
+async function updateReminder(productId,status,interval){
+ const {data:sessionData}=await client().auth.getSession();
+ const token=sessionData?.session?.access_token;
+ const res=await fetch(window.VOM_CONFIG.supabaseUrl+"/functions/v1/reorder-subscriptions",{
+  method:"POST",headers:{"Content-Type":"application/json","apikey":window.VOM_CONFIG.supabaseAnonKey,"Authorization":"Bearer "+token},
+  body:JSON.stringify({action:"update",product_id:productId,status,interval_days:Number(interval),lang:en()?"en":"hu"})});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error||res.status);
+ return data;
+}
 async function loadOrders(){
  const box=$("acctOrders");box.textContent=t("Rendelések betöltése…","Loading orders…");
  try{
@@ -178,6 +210,14 @@ async function loadOrders(){
   const data=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(data.error||res.status);
   orders=data.orders||[];
+  let reminders={};
+  try{
+   const rres=await fetch(window.VOM_CONFIG.supabaseUrl+"/functions/v1/reorder-subscriptions",{
+    method:"POST",headers:{"Content-Type":"application/json","apikey":window.VOM_CONFIG.supabaseAnonKey,"Authorization":"Bearer "+token},
+    body:JSON.stringify({action:"list"})});
+   const rdata=await rres.json().catch(()=>({}));
+   (rdata.subscriptions||[]).forEach(x=>{reminders[x.product_id]=x});
+  }catch(e){/* emlékeztetők nélkül is megjelennek a rendelések */}
   if(!orders.length){box.textContent=t("Még nincs rendelésed.","You have no orders yet.");return}
   box.innerHTML=orders.map((o,i)=>{
    const st=statusMap[o.status]||[o.status,o.status];
@@ -185,7 +225,7 @@ async function loadOrders(){
    return `<div class="acct-card"><div class="acct-card-head"><strong>${esc(o.reservation_code)}</strong>
     <span class="acct-badge">${esc(en()?st[1]:st[0])}</span></div>
     <div class="acct-muted">${esc(date)} · ${money(o.total_amount)} · ${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}</div>
-    <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}</li>`).join("")}</ul>
+    <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}</li>${it.shop_product_id?reminderControl(it.shop_product_id,reminders[it.shop_product_id]):""}`).join("")}</ul>
     <button type="button" class="acct-small-btn" data-reorder="${i}">${t("Újrarendelés","Reorder")}</button></div>`;
   }).join("");
  }catch(e){box.textContent=t("A rendelések most nem tölthetők be.","Orders cannot be loaded right now.")}
@@ -223,6 +263,16 @@ function onPanelClick(e){
  const reorder=e.target.closest("[data-reorder]");
  if(reorder){const o=orders[Number(reorder.dataset.reorder)];
   addToCart((o?.items||[]).map(it=>({id:it.shop_product_id,quantity:it.quantity})));return}
+ const rem=e.target.closest("[data-reminder-toggle]");
+ if(rem){
+  const productId=rem.dataset.reminderToggle;
+  const sel=document.querySelector(`[data-reminder-interval="${CSS.escape(productId)}"]`);
+  const turningOn=rem.dataset.reminderActive!=="1";
+  rem.disabled=true;
+  updateReminder(productId,turningOn?"active":"cancelled",sel?sel.value:30)
+   .then(()=>{setStatus(turningOn?t("Emlékeztető bekapcsolva ✓","Reminder turned on ✓"):t("Emlékeztető kikapcsolva ✓","Reminder turned off ✓"));loadOrders();})
+   .catch(()=>{rem.disabled=false;setStatus(t("Nem sikerült módosítani az emlékeztetőt.","Could not update the reminder."))});
+  return}
  const fav=e.target.closest("[data-fav-add]");
  if(fav)addToCart([{id:fav.dataset.favAdd,quantity:1}]);
 }
