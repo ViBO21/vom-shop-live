@@ -2181,6 +2181,11 @@ body.cart-open header.top{display:none!important}
 #cart[data-co-current="5"] .co-step{grid-column:1/-1;width:min(880px,100%);justify-self:center}
 #cart[data-co-current="5"] #message,#cart[data-co-current="5"] .co-nav{grid-column:1/-1;width:min(880px,100%);justify-self:center}
 @media(max-width:900px){#cart>*{flex:0 0 auto}#cart[data-co-current="5"] #coSideSummary{display:none!important}}
+/* Opciókártyák rádiógomb-igazítása 2026-12-31 (Ádám) */
+#cart .co-opt,#cart .co-pay{display:flex;align-items:flex-start;gap:12px;margin:0;font-size:16px}
+#cart .co-opt>input,#cart .co-pay>input{width:20px;height:20px;min-width:20px;min-height:20px;margin:0;padding:0;flex:0 0 20px;accent-color:#176b3a;cursor:pointer}
+#cart .co-opt>span,#cart .co-pay>span{min-width:0}
+#cart .co-opt-title{display:block;line-height:20px}
 </style>
 <script>
 /* Checkout flow: Kosár -> Adatok -> Szállítás -> Fizetés -> Összegzés */
