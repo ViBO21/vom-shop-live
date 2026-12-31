@@ -1957,6 +1957,7 @@ button.vom-added{background:#0f4d29!important;color:#fff!important}
   if(!el){el=document.createElement('div');el.id='vomCartToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
   clearTimeout(hideTimer);
   const en=document.documentElement.lang==='en';
+  try{const c=JSON.parse(localStorage.getItem('vom_shop_cart')||'{}');const t=Object.values(c).reduce((a,v)=>a+(Number(v)||0),0);if(t>0)qty=t}catch(e){}
   el.innerHTML='<span class="vom-cart-toast-check">✓</span><span>'+(en?'Added to cart':'Kosárba került')+(qty?' · '+qty+(en?' pcs in cart':' db a kosárban'):'')+'</span>';
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   clearTimeout(timer);timer=setTimeout(hideToast,2600);
