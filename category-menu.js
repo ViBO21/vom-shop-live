@@ -1,6 +1,6 @@
 /* VOM Termékek (kategória) mega menü – nyilvános aloldalakon (2026-12-31)
    A menüsor „Termékek” pontja aloldalon is mega menüt nyit a fő kategóriákkal
-   és alkategóriákkal; választáskor a szűrt shop-listára visz.
+   és alkategóriákkal; választáskor a kategória aloldalára visz (termekek.html).
    A shop.html saját mega menüje változatlan, ott ez a script nem fut. */
 (function () {
   var SUPABASE_URL = (window.VOM_CONFIG && window.VOM_CONFIG.supabaseUrl) || "https://gkbmlxplufepjmbttuzj.supabase.co";
@@ -245,9 +245,10 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
 
     function select(value) {
       setOpen(false);
+      /* Ádám, 2026-12-31: kategóriaválasztás külön aloldalra visz. */
       location.href = value
-        ? "./shop.html?category=" + encodeURIComponent(value) + "#termekek"
-        : "./shop.html#termekek";
+        ? "./termekek.html?category=" + encodeURIComponent(value)
+        : "./termekek.html";
     }
 
     btn.addEventListener("click", function () { setOpen(!open); });

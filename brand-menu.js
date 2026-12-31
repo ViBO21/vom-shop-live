@@ -1,7 +1,7 @@
 /* VOM Márkák mega menü – minden nyilvános oldalon (2026-12-31)
    A menüsor „Márkák” pontja mega menüt nyit az összes márkával,
-   termékszámmal, ABC sorrendben. Shopban helyben szűr
-   (vom-brand-select esemény), aloldalról a szűrt shop-listára visz. */
+   termékszámmal, ABC sorrendben. Választáskor a márka
+   aloldalára visz (termekek.html). */
 (function () {
   var SUPABASE_URL = (window.VOM_CONFIG && window.VOM_CONFIG.supabaseUrl) || "https://gkbmlxplufepjmbttuzj.supabase.co";
   var SUPABASE_KEY = (window.VOM_CONFIG && window.VOM_CONFIG.supabaseAnonKey) || "sb_publishable_kMgB-4fxfnn18e3cswSxag_Z-upYIUZ";
@@ -119,7 +119,7 @@
         panel.innerHTML = '<div class="brand-mega-empty">' + (en ? "Loading brands…" : "Márkák betöltése…") + "</div>";
         return;
       }
-      var selected = onShop ? document.getElementById("brand").value : "";
+      var selected = onShop ? document.getElementById("brand").value : (new URLSearchParams(location.search).get("brand") || "");
       panel.innerHTML =
         '<div class="brand-mega-head"><h3>' + (en ? "Brands" : "Márkák") + " (" + brands.length + ")</h3>"
         + "<p>" + (en ? "Choose a brand (A–Z), the number shows its products:" : "Válassz márkát (ABC sorrendben), a szám a termékeit mutatja:") + "</p></div>"
@@ -164,13 +164,11 @@
 
     function select(brand) {
       setOpen(false);
-      if (onShop) {
-        document.dispatchEvent(new CustomEvent("vom-brand-select", { detail: { brand: brand } }));
-      } else if (brand) {
-        location.href = "./shop.html?brand=" + encodeURIComponent(brand) + "#termekek";
-      } else {
-        location.href = "./shop.html#termekek";
-      }
+      /* Ádám, 2026-12-31: márkaválasztás külön aloldalra visz,
+         nem a főoldal alján lévő listára. */
+      location.href = brand
+        ? "./termekek.html?brand=" + encodeURIComponent(brand)
+        : "./termekek.html";
     }
 
     btn.addEventListener("click", function () { setOpen(!open); });
