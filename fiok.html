@@ -182,6 +182,15 @@ body.vom-account-signed-in .acct-row button{flex:0 0 auto;min-width:200px}
  body.vom-account-signed-in .acct-row button{flex:1;min-width:0}
 }
 @media(max-width:520px){.account-page .auth-dialog{padding:20px}.wrap{padding:20px 14px 50px}}
+/* Fiókoldal rendezés (2026-12-31): nincs dupla görgetés, menü egy szintben a dobozzal */
+.account-page .auth-dialog{max-height:none;overflow:visible}
+body.vom-account-signed-in .account-page .auth-dialog{grid-template-columns:minmax(0,1fr) auto}
+body.vom-account-signed-in .account-page .auth-dialog>*{min-width:0}
+body.vom-account-signed-in #authLogout{flex:0 0 auto;min-width:0;min-height:44px;padding:9px 20px;border-radius:10px;white-space:nowrap;box-sizing:border-box}
+body.vom-account-signed-in #accountPanel{align-items:start}
+body.vom-account-signed-in .acct-tabs{position:static;margin:0;align-self:start}
+body.vom-account-signed-in .acct-panel-sec{margin:0;align-self:start;max-height:none;overflow:visible}
+
 </style>
 
 </head>
@@ -192,7 +201,7 @@ body.vom-account-signed-in .acct-row button{flex:0 0 auto;min-width:200px}
 <a href="./aszf.html">ÁSZF</a> · <a href="./adatvedelem.html">Adatvédelmi tájékoztató</a> · <a href="./kapcsolat.html">Kapcsolat</a>
 </footer>
 </div><script src="./analytics.js?v=analytics-20261229"></script>
-<script src="./account.js?v=fiok-hibajavitas-20261231"></script>
+<script src="./account.js?v=fiok-rendezes-20261231"></script>
 <script src="./oauth.js?v=fiok-aloldal-20261231"></script>
 
 <script>
