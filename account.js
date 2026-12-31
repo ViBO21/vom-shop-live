@@ -21,7 +21,7 @@ function ensurePanel(){
  .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.acct-field.wide{grid-column:1/-1}
  @media(max-width:520px){.acct-grid{grid-template-columns:1fr}}
  .acct-addr{grid-column:1/-1}.acct-addr h4{margin:8px 0 2px;font-size:15px}.acct-addr-grid{display:grid;grid-template-columns:150px 1fr 1.3fr;gap:14px 16px}@media(max-width:760px){.acct-addr-grid{grid-template-columns:120px 1fr}.acct-addr-grid .acct-field:last-child{grid-column:1/-1}}@media(max-width:520px){.acct-addr-grid{grid-template-columns:1fr}}
- .acct-same{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:400;color:#405046;margin:10px 0 2px;cursor:pointer}.acct-same input{width:20px;height:20px;accent-color:#176b3a}
+ .acct-same{display:flex;align-items:center;justify-content:flex-start;gap:9px;font-size:14px;font-weight:400;color:#405046;margin:10px 0 2px;cursor:pointer}.acct-same input{width:20px;height:20px;flex:0 0 auto;margin:0;padding:0;accent-color:#176b3a}
  .acct-field label{display:block;font-size:13px;font-weight:400;color:#536258;margin:0 0 5px}
  .acct-field input,.acct-field textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #dce5de;border-radius:8px;background:#fff;color:#1d2921;font:inherit;box-sizing:border-box}
  .acct-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
