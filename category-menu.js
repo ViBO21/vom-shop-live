@@ -151,7 +151,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     wrap.appendChild(panel);
     old.replaceWith(wrap);
 
-    var open = false, tree = null, loading = null, closeTimer = null, activeMain = "";
+    var open = false, tree = null, loading = null, activeMain = "";
 
     function btnLabel() {
       var span = btn.querySelector("span");
@@ -251,13 +251,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     }
 
     btn.addEventListener("click", function () { setOpen(!open); });
-    if (window.matchMedia("(hover:hover) and (min-width:851px)").matches) {
-      wrap.addEventListener("mouseenter", function () { clearTimeout(closeTimer); setOpen(true); });
-      wrap.addEventListener("mouseleave", function () {
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(function () { setOpen(false); }, 450);
-      });
-    }
+    /* Mega menü csak kattintásra nyílik (Ádám, 2026-12-31) */
     panel.addEventListener("mouseover", function (e) {
       var m = e.target.closest("[data-cat-mega-main]");
       if (m && m.dataset.catMegaMain !== activeMain) { activeMain = m.dataset.catMegaMain; render(); }
@@ -273,10 +267,6 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     });
     document.addEventListener("click", function (e) {
       if (open && !wrap.contains(e.target)) setOpen(false);
-    });
-    /* Márkák menü nyitásakor ez záródjon azonnal, átfedés nélkül. */
-    document.addEventListener("mouseover", function (e) {
-      if (open && e.target.closest && e.target.closest(".brand-mega-wrap")) setOpen(false);
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && open) { setOpen(false); btn.focus(); }
