@@ -147,12 +147,14 @@
     if (!hasError && !hasToken) return;
     try { sessionStorage.removeItem(MARKER); } catch (e) {}
     if (hasError) {
-      history.replaceState(null, "", location.pathname + location.search);
-      var authButton = document.getElementById("authButton");
-      if (authButton) authButton.click();
-      setTimeout(function () {
-        setStatus("A belépés nem sikerült vagy megszakadt. Próbáld újra, vagy lépj be e-maillel.");
-      }, 80);
+      if (/fiok\.html$/.test(location.pathname)) {
+        history.replaceState(null, "", location.pathname + location.search);
+        setTimeout(function () {
+          setStatus("A belépés nem sikerült vagy megszakadt. Próbáld újra, vagy lépj be e-maillel.");
+        }, 80);
+      } else {
+        location.replace("./fiok.html?authError=oauth");
+      }
       return;
     }
     var sb = client();

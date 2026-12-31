@@ -321,5 +321,6 @@ window.__vomLoadAccount=function(session){
  $("acctNewProducts").checked=meta.new_product_email===true;
  loadOrders();loadFavorites();
 };
+window.__vomAccountRelabel=function(){ensurePanel();labelPanel()};
 document.addEventListener("DOMContentLoaded",ensurePanel);
 })();
