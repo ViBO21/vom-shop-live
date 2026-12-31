@@ -1932,7 +1932,7 @@ $("submit").addEventListener("click",async()=>{
    if(window.__vomGiftClear)window.__vomGiftClear();
   }
   cart.clear();persistCart();renderCart();updateHeaderCart();
-  message("Sikeres rendelés! Azonosító: "+result.reservation_code+" · Tájékoztató végösszeg: "+money(result.total_amount)+giftText+". Hamarosan egyeztetünk a részletekről.",true);
+  if(window.__vomShowOrderSuccess)window.__vomShowOrderSuccess(result.reservation_code,money(result.total_amount),giftText);else message("Sikeres rendelés! Azonosító: "+result.reservation_code+" · Tájékoztató végösszeg: "+money(result.total_amount)+giftText+". Hamarosan egyeztetünk a részletekről.",true);
   $("customerPhone").value=$("customerNote").value="";["deliveryPostcode","deliveryCity","deliveryStreet","billingPostcode","billingCity","billingStreet"].forEach(id=>$(id).value="");$("deliveryCountry").value="HU";$("billingCountry").value="HU";$("billingSameAsDelivery").checked=false;syncBillingSameCheckout();
  }catch(e){message(e.message||"Nem sikerült elküldeni a rendelést. Kérjük, próbáld újra.")}
  finally{$("submit").disabled=cart.size===0;$("submit").textContent="Rendelés leadása"}
@@ -2186,6 +2186,25 @@ body.cart-open header.top{display:none!important}
 #cart .co-opt>input,#cart .co-pay>input{width:20px;height:20px;min-width:20px;min-height:20px;margin:0;padding:0;flex:0 0 20px;accent-color:#176b3a;cursor:pointer}
 #cart .co-opt>span,#cart .co-pay>span{min-width:0}
 #cart .co-opt-title{display:block;line-height:20px}
+
+/* Sikeres rendelés popup 2026-12-31 (Ádám) */
+.co-success-overlay{position:fixed;inset:0;z-index:2147483010;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(16,38,26,.52);backdrop-filter:blur(3px)}
+.co-success-overlay[hidden]{display:none!important}
+.co-success-dialog{width:min(460px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;background:#fff;color:#24382b;border-radius:22px;padding:34px 30px 28px;text-align:center;box-shadow:0 24px 70px rgba(8,35,20,.28);animation:co-success-in .22s ease-out}
+@keyframes co-success-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.co-success-icon{width:64px;height:64px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#e7f2ea;color:#176b3a;font-size:34px;font-weight:800;line-height:1}
+.co-success-dialog h2{margin:0 0 10px;font-size:28px;line-height:1.2;color:#173d27}
+.co-success-dialog p{margin:0;color:#5f7165;line-height:1.55}
+.co-success-details{margin:22px 0;background:#f4f8f5;border:1px solid #dfe8e1;border-radius:15px;padding:8px 16px;text-align:left}
+.co-success-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:11px 0;border-bottom:1px solid #e1ebe3;font-size:15px}
+.co-success-row:last-child{border-bottom:0}
+.co-success-row span{color:#66736a}
+.co-success-row strong{text-align:right;overflow-wrap:anywhere;color:#24382b}
+.co-success-gift{padding:11px 0;color:#176b3a;font-size:14px;line-height:1.5;text-align:center}
+.co-success-ok{width:100%;min-height:52px;border:0;border-radius:12px;background:#176b3a;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.co-success-ok:hover{background:#12572f}
+.co-success-ok:focus-visible{outline:3px solid #9fd3ae;outline-offset:3px}
+@media(max-width:560px){.co-success-overlay{padding:14px}.co-success-dialog{padding:28px 20px 22px;border-radius:19px}.co-success-dialog h2{font-size:25px}}
 </style>
 <script>
 /* Checkout flow: Kosár -> Adatok -> Szállítás -> Fizetés -> Összegzés */
@@ -2306,8 +2325,37 @@ body.cart-open header.top{display:none!important}
  cart.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&e.target.matches("#customerLastName,#customerFirstName,#customerEmail,#customerPhone")){e.preventDefault();$("coNext").click()}
  });
- window.addEventListener("vom-language",()=>{renderSide();if(step===5)renderSummary()});
- /* after successful order: keep success message, reset flow on next open */
+ window.addEventListener("vom-language",()=>{renderSide();if(step===5)renderSummary();renderOrderSuccess()});
+
+ /* Sikeres rendelés: popup visszaigazolás Rendben gombbal */
+ const orderSuccess=document.createElement("div");
+ orderSuccess.id="orderSuccessOverlay";orderSuccess.className="co-success-overlay";orderSuccess.hidden=true;
+ orderSuccess.innerHTML='<section class="co-success-dialog" role="dialog" aria-modal="true" aria-labelledby="orderSuccessTitle" aria-describedby="orderSuccessText"><div class="co-success-icon" aria-hidden="true">✓</div><h2 id="orderSuccessTitle"></h2><p id="orderSuccessText"></p><div class="co-success-details" id="orderSuccessDetails"></div><button type="button" class="co-success-ok" id="orderSuccessOk"></button></section>';
+ document.body.appendChild(orderSuccess);
+ let orderSuccessData=null;
+ function renderOrderSuccess(){
+  if(!orderSuccessData)return;
+  const gift=String(orderSuccessData.giftText||"").replace(/^\s*·\s*/,"");
+  const giftText=en()?gift.replace("Ajándékkártya beváltva","Gift card redeemed").replace("Fizetendő","To pay").replace("Megmaradó egyenleg","Remaining balance").replace("Az ajándékkártya beváltása nem sikerült, kérjük jelezd nekünk e-mailben.","The gift card could not be redeemed; please let us know by email."):gift;
+  $("orderSuccessTitle").textContent=T("Köszönjük a rendelést!","Thank you for your order!");
+  $("orderSuccessText").textContent=T("A rendelésed sikeresen megérkezett. Hamarosan egyeztetünk a részletekről.","Your order has been received successfully. We will contact you shortly to agree the details.");
+  $("orderSuccessDetails").innerHTML='<div class="co-success-row"><span>'+T("Azonosító","Reference")+'</span><strong>'+esc(orderSuccessData.code)+'</strong></div><div class="co-success-row"><span>'+T("Tájékoztató végösszeg","Estimated total")+'</span><strong>'+esc(orderSuccessData.total)+'</strong></div>'+(giftText?'<div class="co-success-gift">'+esc(giftText)+'</div>':"");
+  $("orderSuccessOk").textContent=T("Rendben","OK");
+ }
+ function closeOrderSuccess(){orderSuccess.hidden=true;closeCart()}
+ window.__vomShowOrderSuccess=(code,total,giftText="")=>{
+  ordered=true;$("coNext").hidden=true;$("coBack").hidden=true;$("submit").hidden=true;
+  const m=$("message");m.textContent="";m.className="message";
+  orderSuccessData={code,total,giftText};renderOrderSuccess();orderSuccess.hidden=false;
+  requestAnimationFrame(()=>$("orderSuccessOk").focus());
+ };
+ $("orderSuccessOk").addEventListener("click",closeOrderSuccess);
+ orderSuccess.addEventListener("click",e=>{if(e.target===orderSuccess)closeOrderSuccess()});
+ orderSuccess.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.preventDefault();closeOrderSuccess()}
+  if(e.key==="Tab"){e.preventDefault();$("orderSuccessOk").focus()}
+ });
+ /* after successful order: reset flow on next open */
  const msg=$("message");
  new MutationObserver(()=>{if(msg.classList.contains("ok")&&msg.textContent){ordered=true;$("coNext").hidden=true;$("coBack").hidden=true;$("submit").hidden=true}}).observe(msg,{attributes:true,attributeFilter:["class"]});
  new MutationObserver(()=>{
