@@ -852,8 +852,8 @@ footer.vom-footer{margin:44px 0 8px;padding:0;border-radius:22px;overflow:hidden
  html{scroll-padding-top:92px}
 }
 .filters .filter-select{min-height:44px;border:1px solid #dfe7e1;border-radius:10px;background:#fff;padding:0 10px;font:inherit;font-size:14px;color:#34443a}
-.filters .avail-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:1px solid #dfe7e1;border-radius:10px;background:#fff;padding:0 12px;font-size:14px;font-weight:650;color:#34443a;cursor:pointer;white-space:nowrap}
-.filters .avail-toggle input{width:18px;height:18px;accent-color:#287e4a}
+.filters .avail-toggle{display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;min-height:48px;box-sizing:border-box;border:1px solid #dfe7e1;border-radius:10px;background:#fff;padding:0 14px;font-size:14px;font-weight:650;color:#34443a;cursor:pointer;white-space:nowrap;text-align:left}
+.filters .avail-toggle input{flex:0 0 auto;width:18px;height:18px;min-width:18px;margin:0;padding:0;accent-color:#287e4a;cursor:pointer}
 .filters .clear-filters{min-height:44px;border:0;background:transparent;color:#287e4a;font:inherit;font-size:14px;font-weight:750;cursor:pointer;padding:0 6px;white-space:nowrap}
 @media(max-width:640px){.filters{display:flex;flex-wrap:wrap}.filters .filter-select,.filters .avail-toggle{flex:1 1 44%}}
 </style><style id="vom-hibajavitas-20261231">body{padding-bottom:96px}#cart{scroll-padding-bottom:96px}.co-step{padding-bottom:8px}.co-nav{background:var(--panel,#fff);box-shadow:0 -10px 18px rgba(255,255,255,.85);padding-bottom:10px}@media(max-width:850px){body{padding-bottom:110px}}</style></head>
@@ -1148,7 +1148,6 @@ function setCatFilterOpen(open){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("catFilterPanel").hidden){setCatFilterOpen(false);$("catFilterBtn").focus()}});
  syncCategoryFilterLabel();
 })();
-function scrollToProductList(){const target=document.getElementById("termekek");if(!target)return;const header=document.querySelector("header.top");const offset=(header?header.getBoundingClientRect().height:0)+12;const y=target.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}
 let activeGoal="";
 const GOALS=[
  {id:"immun",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.8Z"/><path d="m9 11.8 2.1 2.1L15.4 9.6"/></svg>',name:"Immunrendszer",en:"Immune support",pat:/immun|c-vitamin|d-vitamin|cink/i},
@@ -1220,7 +1219,7 @@ function setMegaOpen(open){
 }
 function megaSelect(value){
  activeGoal="";$("category").value=value;setMegaOpen(false);renderCategoryChips();renderProducts();
- scrollToProductList();
+ document.querySelector("#catalog")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 (function bindMegaMenu(){
  const wrap=$("megaWrap"),btn=$("megaBtn"),panel=$("megaMenu");if(!wrap||!btn||!panel)return;
@@ -1698,7 +1697,7 @@ document.addEventListener("click",e=>{if(!e.target.closest(".header-search")&&!e
 function submitCatalogSearch(source){const value=source.value.trim();$("headerSearch").value=value;$("search").value=value;$("searchSuggestions").hidden=true;renderProducts();document.querySelector("#catalog")?.scrollIntoView({behavior:"smooth",block:"start"});}
 $("headerSearch").addEventListener("keydown",e=>{if(e.key==="Escape"){$("searchSuggestions").hidden=true;return}if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(moveSearchSuggestion(e.key==="ArrowDown"?1:-1))e.preventDefault();return}if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!clickActiveSuggestion())submitCatalogSearch(e.currentTarget)}});
 $("search").addEventListener("keydown",e=>{if(e.key==="Escape"){$("searchSuggestions").hidden=true;return}if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(moveSearchSuggestion(e.key==="ArrowDown"?1:-1))e.preventDefault();return}if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!clickActiveSuggestion())submitCatalogSearch(e.currentTarget)}});
-$("categoryChips").addEventListener("click",e=>{const goalBtn=e.target.closest("[data-goal]");if(goalBtn){activeGoal=goalBtn.dataset.goal===activeGoal?"":goalBtn.dataset.goal;$("category").value="";renderCategoryChips();renderProducts();scrollToProductList();return}});$("category").addEventListener("change",()=>{activeGoal="";renderCategoryChips();renderProducts()});$("brand").addEventListener("change",renderProducts);$("sort").addEventListener("change",renderProducts);$("priceFilter")?.addEventListener("change",renderProducts);$("availableOnly")?.addEventListener("change",renderProducts);$("clearFilters")?.addEventListener("click",()=>{$("search").value="";$("headerSearch").value="";$("category").value="";$("brand").value="";$("priceFilter").value="";$("availableOnly").checked=false;activeGoal="";renderCategoryChips();renderProducts()});$("clearCompare").addEventListener("click",()=>{compareIds.clear();renderProducts()});
+$("categoryChips").addEventListener("click",e=>{const goalBtn=e.target.closest("[data-goal]");if(goalBtn){activeGoal=goalBtn.dataset.goal===activeGoal?"":goalBtn.dataset.goal;$("category").value="";renderCategoryChips();renderProducts();document.querySelector("#catalog")?.scrollIntoView({behavior:"smooth",block:"start"});return}});$("category").addEventListener("change",()=>{activeGoal="";renderCategoryChips();renderProducts()});$("brand").addEventListener("change",renderProducts);$("sort").addEventListener("change",renderProducts);$("priceFilter")?.addEventListener("change",renderProducts);$("availableOnly")?.addEventListener("change",renderProducts);$("clearFilters")?.addEventListener("click",()=>{$("search").value="";$("headerSearch").value="";$("category").value="";$("brand").value="";$("priceFilter").value="";$("availableOnly").checked=false;activeGoal="";renderCategoryChips();renderProducts()});$("clearCompare").addEventListener("click",()=>{compareIds.clear();renderProducts()});
 $("products").addEventListener("click",e=>{const fav=e.target.closest("[data-fav]"),cmp=e.target.closest("[data-compare]");if(fav){const id=fav.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);localStorage.setItem("vom_shop_favorites",JSON.stringify([...favorites]));renderProducts();return}if(cmp){const id=cmp.dataset.compare;if(compareIds.has(id))compareIds.delete(id);else if(compareIds.size<4)compareIds.add(id);else message("Egyszerre legfeljebb 4 terméket hasonlíthatsz össze.");renderProducts();return}const brandLink=e.target.closest(".brand-link");if(brandLink)return;const b=e.target.closest("[data-add]");if(!b||b.disabled)return;const id=b.dataset.add;if(!cart.has(id)&&cart.size>=50){message("A kosár legfeljebb 50 különböző terméket tartalmazhat.");return}cart.set(id,Math.min(100,(cart.get(id)||0)+1));persistCart();renderProducts();renderCart();updateHeaderCart();vomMarkAdded(document.querySelector('[data-add="'+CSS.escape(id)+'"]'));vomCartToast(cart.get(id))});
 $("cartLines").addEventListener("click",e=>{const inc=e.target.closest("[data-inc]"),dec=e.target.closest("[data-dec]");if(inc){const id=inc.dataset.inc;cart.set(id,Math.min(100,(cart.get(id)||0)+1))}if(dec){const id=dec.dataset.dec,n=(cart.get(id)||0)-1;if(n<=0)cart.delete(id);else cart.set(id,n)}persistCart();renderProducts();renderCart();updateHeaderCart()});
 
