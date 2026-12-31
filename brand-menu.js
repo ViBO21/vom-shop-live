@@ -104,7 +104,7 @@
     wrap.appendChild(panel);
     old.replaceWith(wrap);
 
-    var open = false, brands = null, loading = null, closeTimer = null;
+    var open = false, brands = null, loading = null;
     var onShop = !!document.getElementById("brand") && !!document.getElementById("products");
 
     function btnLabel() {
@@ -174,13 +174,7 @@
     }
 
     btn.addEventListener("click", function () { setOpen(!open); });
-    if (window.matchMedia("(hover:hover) and (min-width:851px)").matches) {
-      wrap.addEventListener("mouseenter", function () { clearTimeout(closeTimer); setOpen(true); });
-      wrap.addEventListener("mouseleave", function () {
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(function () { setOpen(false); }, 450);
-      });
-    }
+    /* Mega menü csak kattintásra nyílik (Ádám, 2026-12-31) */
     panel.addEventListener("click", function (e) {
       var item = e.target.closest("[data-brand-mega]");
       if (item) return select(item.dataset.brandMega);
