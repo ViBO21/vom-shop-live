@@ -218,12 +218,31 @@ header.top.vom-sub-header{border-bottom:0}
 <a class="post" href="./blog-omega-3-valasztas.html"><span class="chip">Szív és agy</span><h2 style="font-size:17px">Omega-3: EPA, DHA és a halolaj-választás szempontjai</h2><span class="read">Elolvasom →</span></a>
 <a class="post" href="./blog-c-vitamin-immunrendszer.html"><span class="chip">Immunrendszer</span><h2 style="font-size:17px">C-vitamin: mennyi kell valójában, és melyik formát válaszd?</h2><span class="read">Elolvasom →</span></a>
 </div></section>
-<footer class="site">
-<div style="font:850 24px inherit;color:#fff">VOM</div>
-<p style="margin:8px 0 0;color:#d7efdf">Vitaminok, egyszerűen – termékfoglalás személyes egyeztetéssel.</p>
-<div class="foot-links"><a href="./shop.html">Webshop</a><a href="./blog.html">Blog</a><a href="./aszf.html">ÁSZF</a><a href="./adatvedelem.html">Adatvédelmi tájékoztató</a><a href="./kapcsolat.html">Kapcsolat</a></div>
-<div class="foot-small">Nemes Ádám EV · Bruttó árak, áfával.</div>
+<style>
+.vom-site-footer{margin:56px 0 28px;background:#f4f8f5;border:1px solid #dfe8e1;border-radius:20px;color:#24382b;text-align:left;font-size:15px;line-height:1.55}
+.vom-sf-grid{display:grid;grid-template-columns:1.5fr 1fr 1.15fr 1.2fr;gap:34px;padding:38px 40px 30px}
+.vom-sf-brand img{display:block;height:46px;width:auto;max-width:190px}
+.vom-sf-brand p{margin:16px 0 0;color:#52665a;max-width:320px}
+.vom-sf-brand .vom-sf-mail{color:#176b3a;font-weight:600;text-decoration:none}
+.vom-sf-brand .vom-sf-mail:hover{text-decoration:underline}
+.vom-site-footer h4{margin:4px 0 16px;padding-bottom:10px;border-bottom:2px solid #cfe3d5;color:#12572f;font-size:17px;font-weight:650}
+.vom-site-footer nav a,.vom-site-footer .vom-cookie-settings-link{display:block;padding:6px 0;color:#33463a;font-weight:400;text-decoration:none;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
+.vom-site-footer nav a:hover,.vom-site-footer .vom-cookie-settings-link:hover{color:#176b3a;text-decoration:underline;text-underline-offset:3px}
+.vom-sf-company p{margin:0;padding:6px 0;color:#33463a}
+.vom-sf-bottom{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between;padding:16px 40px;border-top:1px solid #dfe8e1;color:#68796e;font-size:13px}
+@media(max-width:900px){.vom-sf-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.vom-site-footer{margin-top:42px}.vom-sf-grid{grid-template-columns:1fr;gap:26px;padding:30px 24px 24px}.vom-sf-bottom{padding:14px 24px}}
+</style>
+<footer id="footer" class="vom-site-footer">
+<div class="vom-sf-grid">
+<div class="vom-sf-brand"><a href="./shop.html" aria-label="VOM"><img src="./logo.svg" alt="VOM – Elérhető egészség"></a><p data-hu="Vitaminok, egyszerűen – termékfoglalás személyes egyeztetéssel." data-en="Vitamins made simple – product reservations with personal follow-up.">Vitaminok, egyszerűen – termékfoglalás személyes egyeztetéssel.</p><p><a class="vom-sf-mail" href="mailto:info@vomshop.hu">info@vomshop.hu</a></p></div>
+<nav aria-label="Vásárlás"><h4 data-hu="Vásárlás" data-en="Shopping">Vásárlás</h4><a href="./shop.html">Webshop</a><a href="./shop.html#ujdonsagok" data-hu="Újdonságok" data-en="New arrivals">Újdonságok</a><a href="./ajandekkartya.html" data-hu="Ajándékkártya" data-en="Gift card">Ajándékkártya</a><a href="./blog.html">Blog</a></nav>
+<nav aria-label="Hasznos információk"><h4 data-hu="Hasznos információk" data-en="Useful information">Hasznos információk</h4><a href="./kapcsolat.html" data-hu="Kapcsolat" data-en="Contact">Kapcsolat</a><a href="./aszf.html" data-hu="ÁSZF" data-en="Terms &amp; Conditions">ÁSZF</a><a href="./adatvedelem.html" data-hu="Adatvédelmi tájékoztató" data-en="Privacy notice">Adatvédelmi tájékoztató</a><button type="button" class="vom-cookie-settings-link" data-no-translate="" onclick="if(window.vomCookieSettings)window.vomCookieSettings()">Cookie beállítások</button></nav>
+<div class="vom-sf-company"><h4 data-hu="Céginformáció" data-en="Company information">Céginformáció</h4><p>Nemes Ádám EV</p><p>9022 Győr, Batthyány tér 25. FSZ 2. ajtó</p><p data-hu="Bruttó árak, áfával." data-en="Prices include VAT.">Bruttó árak, áfával.</p></div>
+</div>
+<div class="vom-sf-bottom"><span>© 2026 VOM · Nemes Ádám EV</span><span data-hu="Minden jog fenntartva." data-en="All rights reserved.">Minden jog fenntartva.</span></div>
 </footer>
+<script>(function(){function apply(){var en=false;try{en=localStorage.getItem("vom_shop_language_v2")==="en"}catch(e){}document.querySelectorAll(".vom-site-footer [data-hu]").forEach(function(el){el.textContent=en?el.getAttribute("data-en"):el.getAttribute("data-hu")});var img=document.querySelector(".vom-site-footer .vom-sf-brand img");if(img)img.src=en?"./logo-en.svg":"./logo.svg";var cookie=document.querySelector(".vom-site-footer .vom-cookie-settings-link");if(cookie)cookie.textContent=en?"Cookie settings":"Cookie beállítások"}apply();window.addEventListener("vom-language",function(){setTimeout(apply,0)});window.addEventListener("storage",apply);document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#vomLanguageSwitcher button"))setTimeout(apply,0)});})();</script>
 </div>
 <script src="./vom-config.js?v=saas-20261227"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
