@@ -610,17 +610,26 @@ footer a{display:inline-block;padding:8px 4px}
 #categoryChips .goal-title{font:800 17px inherit;color:#173d27}
 #categoryChips .goal-sub{font:500 13px inherit;color:#6b7d70}
 .goal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.goal-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid #d5e0d7;background:#f7faf7;border-radius:16px;padding:14px 16px;cursor:pointer;font:inherit;min-height:76px}
-.goal-tile:hover{border-color:#76bd8e;background:#eef7f0}
-.goal-tile.active{background:#176b3a;border-color:#176b3a;color:#fff}
-.goal-tile .goal-icon{display:block;height:22px;line-height:1;color:#176b3a}.goal-tile .goal-icon svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.goal-tile.active .goal-icon{color:#fff}
-.goal-tile .goal-name{font:750 14px inherit;color:#173d27}
-.goal-tile.active .goal-name{color:#fff}
-.goal-tile .goal-count{font:600 12px inherit;color:#6b7d70}
-.goal-tile.active .goal-count{color:#d7efdf}
+.goal-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;border:1px solid transparent;border-radius:16px;padding:14px 16px;cursor:pointer;font:inherit;min-height:96px;color:#fff;background-color:#2c5a3c;background-size:cover;background-position:center}
+.goal-tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,38,20,.38),rgba(8,38,20,.62));transition:background .2s}
+.goal-tile>*{position:relative;z-index:1}
+.goal-tile:hover{box-shadow:0 6px 18px rgba(23,61,39,.28)}
+.goal-tile:hover::before{background:linear-gradient(180deg,rgba(8,38,20,.26),rgba(8,38,20,.52))}
+.goal-tile.active{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #176b3a;color:#fff}
+.goal-tile[data-goal="immun"]{background-image:url("csempe-kepek/immun.svg")}
+.goal-tile[data-goal="alvas"]{background-image:url("csempe-kepek/alvas.svg")}
+.goal-tile[data-goal="energia"]{background-image:url("csempe-kepek/energia.svg")}
+.goal-tile[data-goal="emesztes"]{background-image:url("csempe-kepek/emesztes.svg")}
+.goal-tile[data-goal="szepseg"]{background-image:url("csempe-kepek/szepseg.svg")}
+.goal-tile[data-goal="csont"]{background-image:url("csempe-kepek/csont.svg")}
+.goal-tile[data-goal="keto"]{background-image:url("csempe-kepek/keto.svg")}
+.goal-tile[data-goal="napi"]{background-image:url("csempe-kepek/napi.svg")}
+.goal-tile .goal-icon{display:block;height:20px;line-height:1;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}.goal-tile .goal-icon svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.goal-tile .goal-name{font:750 15px inherit;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.goal-tile .goal-count{font:600 12px inherit;color:#eaf5ee;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .cat-breadcrumb{margin-top:10px;font:650 13px inherit;color:#33513e}
 .cat-breadcrumb button{border:0;background:none;color:#176b3a;font:inherit;cursor:pointer;padding:6px 2px;text-decoration:underline}
-@media(max-width:850px){.goal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.goal-tile{min-height:68px;padding:12px 13px}}
+@media(max-width:850px){.goal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.goal-tile{min-height:84px;padding:12px 10px}.goal-tile .goal-name{font-size:14px}}
 </style>
 <style>
 /* Desktop mega menu (Alphasonic pattern) 2026-12-29; mobile keeps goal tiles */
