@@ -79,26 +79,45 @@
 
   var style = document.createElement("style");
   style.textContent =
-    "#vomReorderOverlay{position:fixed;inset:0;background:rgba(10,25,16,.55);z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:16px;box-sizing:border-box}" +
-    "@media(min-width:641px){#vomReorderOverlay{align-items:center}}" +
-    "#vomReorderPopup{background:#fff;color:#14201a;border-radius:20px;padding:22px;width:min(100%,440px);box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.28);font-weight:400}" +
-    "#vomReorderPopup h2{font-size:20px;margin:0 0 6px;font-weight:700}" +
-    "#vomReorderPopup p{margin:0 0 14px;line-height:1.55;color:#405046}" +
-    ".vom-re-intervals{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}" +
-    ".vom-re-intervals button{min-height:46px;padding:9px 16px;border-radius:999px;border:1.5px solid #b9d2c0;background:#fff;color:#14532d;font:inherit;font-weight:400;cursor:pointer}" +
+    "#vomReorderOverlay{position:fixed;inset:0;background:rgba(10,25,16,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:14px;box-sizing:border-box;animation:vomReFade .2s ease}" +
+    "@media(min-width:641px){#vomReorderOverlay{align-items:center;padding:20px}}" +
+    "@keyframes vomReFade{from{opacity:0}to{opacity:1}}" +
+    "@keyframes vomReUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}" +
+    "#vomReorderPopup{position:relative;background:#fff;color:#14201a;border-radius:24px;padding:26px 24px 22px;width:min(100%,460px);max-height:calc(100dvh - 28px);overflow-y:auto;box-sizing:border-box;box-shadow:0 24px 60px rgba(6,30,16,.32);font-weight:400;animation:vomReUp .25s ease}" +
+    "@media(max-width:400px){#vomReorderPopup{padding:22px 18px 18px;border-radius:20px}}" +
+    "#vomReorderPopup h2{font-size:22px;line-height:1.25;margin:0 40px 16px 0;font-weight:700;letter-spacing:-.01em}" +
+    ".vom-re-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:50%;background:#f0f5f1;color:#405046;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
+    ".vom-re-close:hover{background:#e2eee5}" +
+    ".vom-re-product{display:flex;gap:14px;align-items:center;background:#f4f8f5;border:1px solid #e3eee6;border-radius:16px;padding:12px 14px;margin:0 0 14px}" +
+    ".vom-re-product img{width:64px;height:64px;flex:0 0 64px;object-fit:contain;background:#fff;border:1px solid #e3eee6;border-radius:12px;padding:4px;box-sizing:border-box}" +
+    ".vom-re-product-text{min-width:0}" +
+    ".vom-re-added{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5b7263;margin:0 0 3px}" +
+    ".vom-re-name{font-size:16px;line-height:1.4;color:#14201a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
+    "#vomReorderPopup p.vom-re-desc{margin:0 0 18px;line-height:1.55;color:#405046;font-size:15px}" +
+    ".vom-re-label{font-size:14px;color:#405046;margin:0 0 10px}" +
+    ".vom-re-intervals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}" +
+    ".vom-re-intervals button{min-height:52px;padding:10px 12px;border-radius:14px;border:1.5px solid #c4dccb;background:#fff;color:#14532d;font:inherit;font-size:15px;font-weight:400;cursor:pointer;transition:background .15s,border-color .15s,color .15s}" +
+    ".vom-re-intervals button:hover{border-color:#176b3a}" +
     ".vom-re-intervals button.active{background:#176b3a;color:#fff;border-color:#176b3a}" +
-    ".vom-re-field{margin:0 0 12px}.vom-re-field label{display:block;font-size:13px;margin:0 0 5px;color:#536258}" +
-    ".vom-re-field input{width:100%;box-sizing:border-box;min-height:46px;border:1px solid #dce5de;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;color:#14201a;background:#fff}" +
-    ".vom-re-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}" +
-    ".vom-re-actions button{flex:1;min-width:140px;min-height:50px;border-radius:999px;font:inherit;font-weight:400;cursor:pointer;padding:11px 18px}" +
+    ".vom-re-intervals button:focus-visible,.vom-re-actions button:focus-visible,.vom-re-close:focus-visible{outline:3px solid rgba(23,107,58,.35);outline-offset:2px}" +
+    ".vom-re-field{margin:0 0 14px}.vom-re-field label{display:block;font-size:13px;margin:0 0 6px;color:#536258}" +
+    ".vom-re-field input{width:100%;box-sizing:border-box;min-height:50px;border:1.5px solid #dce5de;border-radius:12px;padding:11px 14px;font:inherit;font-size:16px;color:#14201a;background:#fff}" +
+    ".vom-re-field input:focus{outline:none;border-color:#176b3a;box-shadow:0 0 0 3px rgba(23,107,58,.16)}" +
+    ".vom-re-date{background:#f4f8f5;border:1px solid #e3eee6;border-radius:16px;padding:14px;margin:0 0 16px}" +
+    ".vom-re-date .vom-re-field{margin:0}" +
+    ".vom-re-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}" +
+    ".vom-re-actions button{min-width:0;min-height:52px;border-radius:999px;font:inherit;font-size:16px;font-weight:400;cursor:pointer;padding:12px 16px}" +
     ".vom-re-yes{border:0;background:#176b3a;color:#fff}" +
+    ".vom-re-yes:hover{background:#125c30}" +
     ".vom-re-no{border:1.5px solid #dce5de;background:#fff;color:#405046}" +
+    ".vom-re-no:hover{background:#f4f8f5}" +
     ".vom-re-actions button:disabled{opacity:.6;cursor:wait}" +
-    ".vom-re-status{margin-top:12px;line-height:1.5;color:#405046}" +
-    ".vom-re-note{margin-top:10px;font-size:13px;color:#6b7a6e;line-height:1.5}";
+    ".vom-re-status{margin-top:14px;line-height:1.5;color:#405046;text-align:center}" +
+    ".vom-re-status:empty{display:none}" +
+    ".vom-re-note{margin-top:14px;padding-top:14px;border-top:1px solid #eef3ef;font-size:13px;color:#6b7a6e;line-height:1.5;text-align:center}";
   document.head.appendChild(style);
 
-  var current = null; // {id, name}
+  var current = null; // {id, name, image}
   var interval = 30; // 30/60/90, vagy "custom" egyedi dátumnál
   var customDate = "";
   var overlay = null;
@@ -127,10 +146,16 @@
     overlay.innerHTML =
       '<div id="vomReorderPopup" role="dialog" aria-modal="true" aria-label="' +
         T("Utánrendelés-emlékeztető", "Reorder reminder") + '">' +
+      '<button type="button" class="vom-re-close" id="vomReClose" aria-label="' + T("Bezárás", "Close") + '">\u00d7</button>' +
       "<h2>" + T("Emlékeztessünk utánrendelésre?", "Remind you to reorder?") + "</h2>" +
-      "<p>" + T("Kosárba tetted: ", "You added: ") + "<strong>" + esc(current.name || T("a terméket", "this product")) + "</strong>. " +
+      '<div class="vom-re-product">' +
+      (current.image ? '<img src="' + esc(current.image) + '" alt="">' : "") +
+      '<div class="vom-re-product-text"><div class="vom-re-added">' + T("Kosárba tetted", "Added to cart") + "</div>" +
+      '<div class="vom-re-name">' + esc(current.name || T("A termék", "This product")) + "</div></div></div>" +
+      '<p class="vom-re-desc">' +
         T("Szólunk e-mailben, mielőtt elfogyna. Nincs automatikus fizetés, bármikor lemondható.",
           "We will email you before you run out. No automatic payment, cancel anytime.") + "</p>" +
+      '<div class="vom-re-label">' + T("Mikor emlékeztessünk?", "When should we remind you?") + "</div>" +
       '<div class="vom-re-intervals" role="radiogroup" aria-label="' + T("Emlékeztető gyakorisága", "Reminder frequency") + '">' +
       [30, 60, 90].map(function (d) {
         return '<button type="button" data-re-interval="' + d + '" class="' + (interval === d ? "active" : "") +
@@ -139,9 +164,9 @@
       '<button type="button" data-re-interval="custom" class="' + (interval === "custom" ? "active" : "") +
         '" aria-pressed="' + (interval === "custom") + '">' + T("Egyedi dátum", "Custom date") + "</button></div>" +
       (interval === "custom"
-        ? '<div class="vom-re-field"><label for="vomReDate">' +
+        ? '<div class="vom-re-date"><div class="vom-re-field"><label for="vomReDate">' +
           T("Mikor emlékeztessünk? (egyszeri emlékeztető)", "When should we remind you? (one-time reminder)") +
-          '</label><input id="vomReDate" type="date" min="' + todayIso() + '" value="' + esc(customDate) + '"></div>'
+          '</label><input id="vomReDate" type="date" min="' + todayIso() + '" value="' + esc(customDate) + '"></div></div>'
         : "") +
       (user ? "" :
         '<div class="vom-re-field"><label for="vomReName">' + T("Neved *", "Your name *") + '</label>' +
@@ -166,6 +191,7 @@
     var dateInput = document.getElementById("vomReDate");
     if (dateInput) dateInput.addEventListener("change", function () { customDate = dateInput.value; });
     document.getElementById("vomReNo").addEventListener("click", function () { closePopup("declined"); });
+    document.getElementById("vomReClose").addEventListener("click", function () { closePopup("declined"); });
     document.getElementById("vomReYes").addEventListener("click", submitPopup);
   }
   function popupStatus(text) {
@@ -225,10 +251,10 @@
         : T("Nem sikerült beállítani. Kérjük, próbáld újra.", "Could not set the reminder. Please try again."));
     });
   }
-  function openPopup(id, name) {
+  function openPopup(id, name, image) {
     if (!id || overlay) return;
     if (seen()[id]) return; // termékenként egyszer ajánljuk fel
-    current = { id: id, name: name || "" };
+    current = { id: id, name: name || "", image: image || "" };
     interval = 30;
     customDate = defaultCustomDate();
     overlay = document.createElement("div");
@@ -260,7 +286,11 @@
     }
     if (!/^[0-9a-f-]{36}$/i.test(id || "")) return;
     var name = productNameFor(btn);
+    var card = btn.closest("article, .card, .fp-card, .product-card, li");
+    var img = (card && card.querySelector("img")) ||
+      document.querySelector(".gallery-main img, .product-gallery img");
+    var image = img ? (img.currentSrc || img.src || "") : "";
     // A kosárba tétel lefutása után, kis késleltetéssel jelenjen meg.
-    setTimeout(function () { openPopup(id, name); }, 650);
+    setTimeout(function () { openPopup(id, name, image); }, 650);
   }, true);
 })();
