@@ -311,7 +311,21 @@ header.top.vom-sub-header{border-bottom:0}
 .vom-avail-wrap{display:inline-flex;align-items:center;gap:8px;font-weight:400;color:#33463a;cursor:pointer}
 .vom-avail-wrap input{width:19px;height:19px;margin:0;accent-color:#176b3a}
 .vom-clear-filter{font-weight:400}
-@media(max-width:640px){.vom-sort-wrap{margin-left:0}}
+@media(max-width:640px){
+ .vom-list-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;align-items:end;margin:14px 0 6px}
+ .vom-list-toolbar .vom-list-count{grid-column:1;justify-self:start;align-self:center;margin:0;text-align:left}
+ .vom-list-toolbar .vom-clear-filter{grid-column:2;justify-self:end;align-self:center;min-height:44px;display:inline-flex;align-items:center;text-align:right}
+ .vom-list-toolbar .vom-clear-filter[hidden]{display:none}
+ .vom-filter-wrap,.vom-sort-wrap{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;margin:0;text-align:left}
+ .vom-filter-wrap>span,.vom-sort-wrap>span{display:block;text-align:left;font-size:13px;color:#536258}
+ .vom-filter-wrap select,.vom-sort-wrap select{width:100%;min-width:0;max-width:none;height:44px;box-sizing:border-box;font-size:16px}
+ .vom-avail-wrap{display:flex;align-items:center;gap:8px;min-height:44px;align-self:end;text-align:left;line-height:1.3}
+ .vom-avail-wrap input{flex:0 0 19px}
+}
+@media(max-width:380px){
+ .vom-filter-wrap>span,.vom-sort-wrap>span{font-size:12.5px}
+ .vom-avail-wrap{font-size:13.5px}
+}
 </style>
 
 <div class="vom-list-head"><h1 id="vomTitle">Termékek</h1><p id="vomLead"></p></div>
@@ -688,4 +702,4 @@ var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és g
   load();
 })();
 </script>
-<script src="./category-menu.js?v=mega-mobil2-20270101"></script><script src="./brand-menu.js?v=mega-mobil2-20270101"></script><script src="./chat.js?v=mobil-20270101"></script><script src="./stock-alert.js?v=mobil-20270101"></script></body></html>
+<script src="./category-menu.js?v=fokategoria-racs-20270101"></script><script src="./brand-menu.js?v=fokategoria-racs-20270101"></script><script src="./chat.js?v=mobil-20270101"></script><script src="./stock-alert.js?v=mobil-20270101"></script></body></html>
