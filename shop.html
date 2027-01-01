@@ -1484,7 +1484,7 @@ const catPathKey=parts=>parts.map(x=>x.trim().toLocaleLowerCase("hu")).join(">")
      A leírásnál csak a pozitív mondat számít, a figyelmeztetés
      („nem ajánlott”, „elérhetetlen helyen”) és a keresztajánlás nem. */
 const KIDS_NAME = /gyerek|gyermek|kisgyerek|baba|baby|\bkids?\b|\bchildren\b|naturkind/i;
-const KIDS_DESC = /(gyerekeknek|gyermekeknek|kisgyerekeknek|gyereknek|gyermeknek|babáknak|csecsemőknek|gyerekek számára|gyermekek számára|tinédzsereknek|tinédzserek számára|tinédzserek és|iskolás|gimnazistáknak|for children|for kids|children's|(?:^|[^\d])[2-9]\s*éves kor alatt|(?:^|[^\d])(?:[3-9]|1[0-5])\+\s*éves|(?:^|[^\d])(?:[3-9]|1[0-5])\s*éves kortól|(?:^|[^\d])(?:[3-9]|1[0-2])\s*[-–]\s*\d+\s*éves)/i;
+const KIDS_DESC = /(gyerekeknek|gyermekeknek|kisgyerekeknek|gyereknek|gyermeknek|babáknak|csecsemőknek|gyerekek számára|gyermekek számára|iskolás|for children|for kids|children's|(?:^|[^\d])[2-9]\s*éves kor alatt|(?:^|[^\d])(?:[3-9]|1[0-2])\+\s*éves|(?:^|[^\d])(?:[3-9]|1[0-2])\s*éves kortól|(?:^|[^\d])(?:[3-9]|1[0-2])\s*[-–]\s*\d+\s*éves)/i;
 const KIDS_NEG = /(nem ajánlott|nem javasolt|not recommended|elérhetetlen|elzárva|távol|csak felnőttek|ajánljuk még|változatát ajánljuk|gyermekorvossal|mielőtt|gyermekeknek válaszd|gyermekeknek, illetve|gyerekeknek, illetve)/i;
 function isKidsProduct(p){
   const base = [p.name, p.variant || "", p.brand || "", p.supplier_category || ""]
