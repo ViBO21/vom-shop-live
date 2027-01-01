@@ -2500,6 +2500,13 @@ body.cart-open header.top{display:none!important}
 @media(max-width:560px){.co-success-overlay{padding:14px}.co-success-dialog{padding:28px 20px 22px;border-radius:19px}.co-success-dialog h2{font-size:25px}}
 /* Pénztár gombsor mindig látható 2027-01-01 (tesztelői visszajelzés: görgetés után sem volt továbblépés) */
 body.cart-open #vomCookieBanner{display:none!important}
+body.cart-open #cart{transform:none!important;width:auto!important}
+html:has(>body.cart-open){overflow:hidden!important}
+#cart,.co-step,#coSideSummary{scrollbar-width:thin;scrollbar-color:#9fc7ab #eef3ef}
+#cart::-webkit-scrollbar,.co-step::-webkit-scrollbar,#coSideSummary::-webkit-scrollbar{width:12px}
+#cart::-webkit-scrollbar-track,.co-step::-webkit-scrollbar-track,#coSideSummary::-webkit-scrollbar-track{background:#eef3ef;border-radius:8px}
+#cart::-webkit-scrollbar-thumb,.co-step::-webkit-scrollbar-thumb,#coSideSummary::-webkit-scrollbar-thumb{background:#9fc7ab;border-radius:8px;border:2px solid #eef3ef}
+#cart::-webkit-scrollbar-thumb:hover,.co-step::-webkit-scrollbar-thumb:hover,#coSideSummary::-webkit-scrollbar-thumb:hover{background:#43a96b}
 #cart .co-nav{position:sticky!important;bottom:0!important;z-index:5;background:#f5f7f5!important;border-top:1px solid #dfe8e1;box-shadow:none!important;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:18px}
 @media(min-width:901px){#cart{grid-template-rows:auto auto auto minmax(0,1fr) auto auto;overflow:hidden!important}#cart .co-step{grid-row:4;overflow-y:auto;min-height:0;overscroll-behavior:contain}#coSideSummary{grid-row:4;position:static;max-height:100%;overflow-y:auto;overscroll-behavior:contain}#cart #message{grid-row:5}#cart .co-nav{grid-row:6;position:static!important;margin-top:12px}}
 </style>
