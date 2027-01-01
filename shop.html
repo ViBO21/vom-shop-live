@@ -2479,6 +2479,10 @@ body.cart-open header.top{display:none!important}
 .co-success-ok:hover{background:#12572f}
 .co-success-ok:focus-visible{outline:3px solid #9fd3ae;outline-offset:3px}
 @media(max-width:560px){.co-success-overlay{padding:14px}.co-success-dialog{padding:28px 20px 22px;border-radius:19px}.co-success-dialog h2{font-size:25px}}
+/* Pénztár gombsor mindig látható 2027-01-01 (tesztelői visszajelzés: görgetés után sem volt továbblépés) */
+body.cart-open #vomCookieBanner{display:none!important}
+#cart .co-nav{position:sticky!important;bottom:0!important;z-index:5;background:#f5f7f5!important;border-top:1px solid #dfe8e1;box-shadow:none!important;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:18px}
+@media(min-width:901px){#cart{grid-template-rows:auto auto auto minmax(0,1fr) auto auto;overflow:hidden!important}#cart .co-step{grid-row:4;overflow-y:auto;min-height:0;overscroll-behavior:contain}#coSideSummary{grid-row:4;position:static;max-height:100%;overflow-y:auto;overscroll-behavior:contain}#cart #message{grid-row:5}#cart .co-nav{grid-row:6;position:static!important;margin-top:12px}}
 </style>
 <script>
 /* Checkout flow: Kosár -> Adatok -> Szállítás -> Fizetés -> Összegzés */
