@@ -433,7 +433,15 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       var m = e.target.closest("[data-cat-mega-main]");
       if (m && m.dataset.catMegaMain !== activeMain) { activeMain = m.dataset.catMegaMain; render(); }
     });
+    /* Koppintáskor/egérkattintáskor a fókusz nem válthat panelt: a render()
+       kicserélné a koppintott gombot, a kattintás célpontja kikerülne a
+       DOM-ból, és a kívülre-kattintás kezelő bezárná a menüt (Ádám,
+       2027-01-01, telefonon eltűnt a lenyílt menü). Érintésnél a click
+       kezelő vált; fókuszra csak billentyűzetes navigációnál váltunk. */
+    var lastPointerAt = 0;
+    panel.addEventListener("pointerdown", function () { lastPointerAt = Date.now(); }, true);
     panel.addEventListener("focusin", function (e) {
+      if (Date.now() - lastPointerAt < 700) return;
       var m = e.target.closest("[data-cat-mega-main]");
       if (m && m.dataset.catMegaMain !== activeMain) { activeMain = m.dataset.catMegaMain; render(); }
     });
@@ -457,7 +465,8 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       }
     });
     document.addEventListener("click", function (e) {
-      if (open && !wrap.contains(e.target) && !panel.contains(e.target)) {
+      /* DOM-ból kikerült célpont (render koppintás közben) nem kívülre kattintás */
+      if (open && e.target.isConnected && !wrap.contains(e.target) && !panel.contains(e.target)) {
         /* A masik mega menu gombjara koppintva csak zarunk, a koppintast
            nem nyeljuk el: egy koppintassal valtson a menu. */
         var switching = e.target.closest && e.target.closest(".mega-btn,.brand-mega-btn");
