@@ -59,7 +59,9 @@
     }).join("");
     wrap.innerHTML = '<div class="vom-oauth">' + buttons + "</div>" +
       '<div class="vom-oauth-sep"><span>vagy e-maillel</span></div>';
-    dialog.insertBefore(wrap, anchor);
+    /* Az anchor a formon belul van, nem a dialog kozvetlen gyereke
+       (2027-01-01 bongeszo-teszt: insertBefore hiba, Google gomb hianyzott). */
+    anchor.parentNode.insertBefore(wrap, anchor);
     wrap.querySelectorAll(".vom-oauth-btn").forEach(function (btn) {
       btn.addEventListener("click", function () { startOAuth(btn.getAttribute("data-provider"), btn); });
     });
