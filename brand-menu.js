@@ -165,6 +165,7 @@
         }
       }
       panel.hidden = !open;
+      panel.style.display = open ? "block" : "none";
     }
 
     function select(brand) {
