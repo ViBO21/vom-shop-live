@@ -328,7 +328,7 @@ async function loadOrders(){
     <td data-label="${t("Állapot","Status")}"><span class="acct-order-status">${esc(en()?st[1]:st[0])}</span></td>
     <td data-label=""><button type="button" class="acct-details-btn" data-order-details="${i}" aria-expanded="${isOpen}">${t("Részletek","Details")}${chev}</button></td></tr>
    <tr class="acct-order-details${isOpen?"":" hide"}" data-order-details-row="${i}"><td colspan="5">
-    <div class="acct-order-meta">${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}</div>
+    <div class="acct-order-meta">${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}${o.payment_method?`<br>${t("Fizetés","Payment")}: ${esc(o.payment_method)}`:""}${o.billing_address?`<br>${t("Számlázási cím","Billing address")}: ${esc(o.billing_address)}`:""}${o.gift_card?`<br>${t("Ajándékkártya","Gift card")}: ${esc(o.gift_card)}`:""}${o.customer_note?`<br>${t("Megjegyzés","Note")}: ${esc(o.customer_note)}`:""}</div>
     <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}</li>${it.shop_product_id?reminderControl(it.shop_product_id,reminders[it.shop_product_id]):""}`).join("")}</ul>
     <button type="button" class="acct-small-btn" data-reorder="${i}">${t("Újrarendelés","Reorder")}</button>
    </td></tr>`;
