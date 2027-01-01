@@ -1553,7 +1553,7 @@ function renderMegaMenu(){
  const left='<div class="mega-left">'+menuTree.map(g=>{const mainCount=countOf("main:"+g.main);return '<button type="button" class="mega-main'+(g.main===activeGroup.main?' active':'')+'" data-mega-main="'+esc(g.main)+'" aria-current="'+(g.main===activeGroup.main)+'" title="'+esc(catMainLabel(g.main)+countTitle("main:"+g.main))+'">'+megaIcon(g.main)+'<span>'+esc(catMainLabel(g.main))+'</span><span class="mega-count">'+(mainCount===null?(g.items.filter(x=>catParts(x.name).length>1).length||g.items.length):mainCount)+'</span></button>'}).join("")+'</div>';
  /* Minden fő kategória saját szakaszt kap: desktopon az aktív látszik
     (hoverre/fókuszra vált), mobilon mind egymás alatt görgethető.
-    A fő kategória neve és címe is külön aloldalra visz (Ádám, 2027-01-01). */
+    A jobb oldali cím külön aloldalra visz; a bal oszlop csak panelt vált (Ádám, 2027-01-01). */
  const sections=menuTree.map(group=>{
   const megaGroups=megaGroupsFor(group);
   const active=group.main===activeGroup.main;
@@ -1599,7 +1599,7 @@ function megaSelect(value){
   const sub=e.target.closest("[data-mega-cat]");if(sub)return megaSelect(sub.dataset.megaCat);
   const view=e.target.closest("[data-mega-view]");if(view)return megaSelect("main:"+view.dataset.megaView);
   if(e.target.closest("[data-mega-all]"))return megaSelect("");
-  const m=e.target.closest("[data-mega-main]");if(m)return megaSelect("main:"+m.dataset.megaMain)
+  const m=e.target.closest("[data-mega-main]");if(m){/* Bal oszlop csak panelt valt, nem navigal (Adam, 2027-01-01); kattinthato a jobb oldali kategoria. */if(m.dataset.megaMain!==megaMain){megaMain=m.dataset.megaMain;renderMegaMenu()}if(window.matchMedia("(max-width:850px)").matches){const right=panel.querySelector(".mega-right"),sec=panel.querySelector(".mega-section.active");if(right&&sec)right.scrollTop+=sec.getBoundingClientRect().top-right.getBoundingClientRect().top}return}
  });
  document.addEventListener("click",e=>{if(megaOpen&&!wrap.contains(e.target)&&!panel.contains(e.target))setMegaOpen(false)});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&megaOpen){setMegaOpen(false);btn.focus()}});

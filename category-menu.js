@@ -352,7 +352,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       }).join("") + "</div>";
       /* Minden fő kategória saját szakaszt kap: desktopon az aktív látszik
          (hoverre/fókuszra vált), mobilon mind egymás alatt görgethető.
-         A fő kategória neve és címe is külön aloldalra visz (Ádám, 2027-01-01). */
+         A jobb oldali cím külön aloldalra visz; a bal oszlop csak panelt vált (Ádám, 2027-01-01). */
       var sections = tree.map(function (group) {
         var megaGroups = megaGroupsFor(group);
         var active = group.main === activeGroup.main;
@@ -444,8 +444,17 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       if (view) return select("main:" + view.dataset.catMegaView);
       if (e.target.closest("[data-cat-mega-all]")) return select("");
       var m = e.target.closest("[data-cat-mega-main]");
-      /* A fő kategória is külön aloldalra visz (Ádám, 2027-01-01). */
-      if (m) return select("main:" + m.dataset.catMegaMain);
+      /* Bal oszlop csak panelt vált, nem navigál (Ádám, 2027-01-01);
+         kattintható a jobb oldali kategória. */
+      if (m) {
+        if (m.dataset.catMegaMain !== activeMain) { activeMain = m.dataset.catMegaMain; render(); }
+        if (window.matchMedia("(max-width:850px)").matches) {
+          var right = panel.querySelector(".cat-mega-right");
+          var sec = panel.querySelector(".cat-mega-section.active");
+          if (right && sec) right.scrollTop += sec.getBoundingClientRect().top - right.getBoundingClientRect().top;
+        }
+        return;
+      }
     });
     document.addEventListener("click", function (e) {
       if (open && !wrap.contains(e.target) && !panel.contains(e.target)) {
