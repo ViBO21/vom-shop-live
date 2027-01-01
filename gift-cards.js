@@ -1,4 +1,4 @@
-/* Ajándékkártya: vásárlás az ajandekkartya.html aloldalon (kód e-mailben az ajándékozottnak),
+/* Ajándékkártya: vásárlás az ajandekkartya.html aloldalon (kód csak a fizetés jóváhagyása után megy e-mailben az ajándékozottnak),
    beváltás a checkout fizetési lépésében. Backend: gift-cards Edge Function. */
 (function () {
   var AMOUNTS = [5000, 10000, 20000, 50000];
@@ -100,8 +100,8 @@
     if (!host) return;
     host.innerHTML =
       '<section class="gift-section"><h1>' + T("Ajándékkártya", "Gift card") + '</h1>' +
-      '<p class="gift-lead">' + T("Lepd meg szeretteidet VOM ajándékkártyával! Válassz összeget, a kódot e-mailben küldjük az ajándékozottnak, a fizetést pedig személyesen egyeztetjük (átutalás, Revolut vagy készpénz). A kártya 1 évig érvényes, a fel nem használt egyenleg megmarad.",
-        "Surprise someone with a VOM gift card! Choose an amount, we email the code to the recipient and agree payment personally (bank transfer, Revolut or cash). The card is valid for 1 year and any remaining balance stays on it.") + '</p>' +
+      '<p class="gift-lead">' + T("Lepd meg szeretteidet VOM ajándékkártyával! Válassz összeget, a fizetést személyesen egyeztetjük (átutalás, Revolut vagy készpénz), és a kódot csak a fizetés jóváhagyása után küldjük e-mailben az ajándékozottnak. A kártya az aktiválástól 1 évig érvényes, a fel nem használt egyenleg megmarad.",
+        "Surprise someone with a VOM gift card! Choose an amount, we agree payment personally (bank transfer, Revolut or cash), and we email the code to the recipient only after we approve the payment. The card is valid for 1 year from activation and any remaining balance stays on it.") + '</p>' +
       '<div class="gift-cards" role="radiogroup" aria-label="' + T("Összeg", "Amount") + '">' +
       AMOUNTS.map(function (a) {
         return '<button type="button" data-gift-amount="' + a + '" class="gift-card gift-card-' + a + (state.amount === a ? " active" : "") +
@@ -113,8 +113,8 @@
       }).join("") + '</div>' +
       '<div class="gift-steps">' +
       '<div class="gift-step"><b>1. ' + T("Válassz összeget", "Choose an amount") + '</b><span>' + T("5 000 és 50 000 Ft között, a fenti kártyák közül.", "Between HUF 5,000 and 50,000, from the cards above.") + '</span></div>' +
-      '<div class="gift-step"><b>2. ' + T("Kód e-mailben", "Code by email") + '</b><span>' + T("A kódot az ajándékozott e-mail-címére küldjük, üzeneteddel együtt.", "We send the code to the recipient's email address, together with your message.") + '</span></div>' +
-      '<div class="gift-step"><b>3. ' + T("Beváltható a shopban", "Redeemable in the shop") + '</b><span>' + T("A pénztárnál, 1 évig érvényes, a maradék egyenleg megmarad.", "At checkout, valid for 1 year, remaining balance stays on the card.") + '</span></div>' +
+      '<div class="gift-step"><b>2. ' + T("Fizetés jóváhagyása", "Payment approval") + '</b><span>' + T("A fizetést személyesen egyeztetjük; a kódot csak a fizetés jóváhagyása után küldjük az ajándékozottnak, üzeneteddel együtt.", "We agree payment personally; we send the code to the recipient, together with your message, only after we approve the payment.") + '</span></div>' +
+      '<div class="gift-step"><b>3. ' + T("Beváltható a shopban", "Redeemable in the shop") + '</b><span>' + T("A pénztárnál, az aktiválástól 1 évig érvényes, a maradék egyenleg megmarad.", "At checkout, valid for 1 year from activation, remaining balance stays on the card.") + '</span></div>' +
       '</div>' +
       '<div class="gift-form"><h2>' + T("Vásárlási adatok", "Purchase details") + '</h2><div class="gift-grid">' +
       field("giftRecipientName", T("Ajándékozott neve *", "Recipient name *"), state.recipient_name) +
@@ -169,10 +169,8 @@
       message: state.message, payment: state.payment, lang: en() ? "en" : "hu",
       website: document.getElementById("giftWebsite").value
     }).then(function (d) {
-      status(T("Köszönjük! A " + money(d.amount) + " értékű ajándékkártya kódját e-mailben elküldtük neki: " + state.recipient_name +
-        ". A fizetésről személyesen egyeztetünk veled.",
-        "Thank you! We emailed the " + money(d.amount) + " gift card code to " + state.recipient_name +
-        ". We will contact you personally about payment."));
+      status(T("Köszönjük! A " + money(d.amount) + " értékű ajándékkártya rendelésedet megkaptuk. A fizetésről személyesen egyeztetünk veled, és a kódot csak a fizetés jóváhagyása után küldjük e-mailben neki: " + state.recipient_name + ".",
+        "Thank you! We received your " + money(d.amount) + " gift card order. We will contact you personally about payment, and we will email the code to " + state.recipient_name + " only after we approve the payment."));
       state.message = "";
     }).catch(function (e) {
       status(T("Nem sikerült a vásárlás. Kérjük, próbáld újra.", "The purchase failed. Please try again.") + " (" + e.message + ")");
@@ -211,7 +209,8 @@
       api({ action: "validate", code: code }).then(function (d) {
         if (!d.valid) {
           st.className = "gift-code-status err";
-          st.textContent = d.expired ? T("Ez az ajándékkártya lejárt.", "This gift card has expired.")
+          st.textContent = d.status === "pending" ? T("Ez az ajándékkártya még nem aktív, a fizetés jóváhagyására vár.", "This gift card is not active yet; it is awaiting payment approval.")
+            : d.expired ? T("Ez az ajándékkártya lejárt.", "This gift card has expired.")
             : d.balance <= 0 ? T("Ennek az ajándékkártyának elfogyott az egyenlege.", "This gift card has no balance left.")
             : T("Ez az ajándékkártya nem használható.", "This gift card cannot be used.");
           apply.disabled = false;
