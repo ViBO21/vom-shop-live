@@ -229,7 +229,7 @@ function addProductToCart(id){
 function toggleFavorite(id){let f=[];try{f=JSON.parse(localStorage.getItem("vom_shop_favorites")||"[]")}catch{}const on=f.includes(id);f=on?f.filter(x=>x!==id):[...f,id];localStorage.setItem("vom_shop_favorites",JSON.stringify(f));const b=document.getElementById("favoriteAction");b.classList.toggle("active",!on);b.textContent=(!on?"♥ Kedvencekhez":"♡ Kedvencekből eltávolítva")}
 let searchTimer=null,searchRequest=0,searchRate=null;
 function normalizeSearch(value){return String(value||"").toLocaleLowerCase("hu").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
-function searchPrice(p){const eur=p.customer_currency==="EUR",huf=eur&&searchRate?Number(p.customer_price)*Number(searchRate):null;return eur?(huf!==null?money(huf):"Árfolyamra vár"):money(p.customer_price,p.customer_currency||"HUF")}
+function searchPrice(p){const eur=p.customer_currency==="EUR",r=Number(searchRate||p.eur_huf_rate||0),huf=eur&&r?Number(p.customer_price)*r:null;return eur?(huf!==null?money(huf):"Árfolyamra vár"):money(p.customer_price,p.customer_currency||"HUF")}
 async function showSearchSuggestions(value){
  const panel=$("searchSuggestions"),q=String(value||"").trim(),request=++searchRequest;
  if(q.length<2){panel.hidden=true;panel.innerHTML="";return}
@@ -303,12 +303,12 @@ $("vomProductChatForm").addEventListener("submit",async e=>{
   productChatSay("Rendben! Itt tudsz közvetlenül üzenetet küldeni Ádámnak Messengerben:");const a=document.createElement("a");a.className="vom-product-chat-link";a.href="https://www.messenger.com/t/1059830291";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Üzenet küldése Ádámnak Messengerben";productChatMessages.appendChild(a);productChatMessages.scrollTop=productChatMessages.scrollHeight;return;
  }
  try{
-  if(!productChatCache.items)productChatCache.items=await rest("shop_products?organization_id=eq.c5540e5b-5012-4316-aee1-cf43b18841c1&select=id,name,brand,description,customer_price,customer_currency&active=eq.true&catalog_status=eq.ready&order=name.asc&limit=2000");
+  if(!productChatCache.items)productChatCache.items=await rest("shop_products?organization_id=eq.c5540e5b-5012-4316-aee1-cf43b18841c1&select=id,name,brand,description,customer_price,customer_currency,eur_huf_rate&active=eq.true&catalog_status=eq.ready&order=name.asc&limit=2000");
   const tokens=normalized.split(/[^a-z0-9]+/).filter(Boolean);
   const hits=productChatCache.items.filter(p=>{const hay=[p.name,p.brand,p.description].join(" ").replace(/<[^>]*>/g," ").toLocaleLowerCase("hu").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");return tokens.length&&tokens.every(t=>hay.includes(t))}).slice(0,8);
   if(!hits.length){productChatSay("Most nem találtam egyértelmű egyezést a katalógusban. Próbálj meg egy konkrét terméknevet, márkát vagy összetevőt.");return}
   productChatSay("Ezeket a termékeket találtam a katalógusban:");
-  hits.forEach(p=>{const a=document.createElement("a");a.className="vom-product-chat-link";a.href="./product.html?id="+encodeURIComponent(p.id);a.textContent=p.name+" – "+money(p.customer_price,p.customer_currency||"HUF");productChatMessages.appendChild(a)});
+  hits.forEach(p=>{const a=document.createElement("a");a.className="vom-product-chat-link";a.href="./product.html?id="+encodeURIComponent(p.id);a.textContent=p.name+" – "+searchPrice(p);productChatMessages.appendChild(a)});
   productChatMessages.scrollTop=productChatMessages.scrollHeight;
  }catch(err){productChatSay("A termékkatalógus most nem érhető el. Kérlek, próbáld újra később.")}
 });

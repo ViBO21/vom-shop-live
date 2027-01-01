@@ -6,6 +6,10 @@ const en=()=>document.documentElement.lang==="en";
 const t=(hu,enText)=>en()?enText:hu;
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>new Intl.NumberFormat(en()?"en-GB":"hu-HU",{style:"currency",currency:"HUF",maximumFractionDigits:0}).format(Number(n)||0);
+// Eurós termék ára forintra váltva jelenik meg (zárójelben az euróösszeg),
+// árfolyam nélkül euróban – soha nem euróérték forintként.
+const eurMoney=n=>new Intl.NumberFormat(en()?"en-GB":"hu-HU",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
+const priceText=(amount,currency,rate)=>{const v=Number(amount)||0;if(String(currency||"HUF").toUpperCase()!=="EUR")return money(v);const r=Number(rate)||0;return r>0?money(v*r)+" ("+eurMoney(v)+")":eurMoney(v)};
 let user=null,orders=[];const openOrderCodes=new Set();
 const statusMap={new:["Új","New"],review:["Ellenőrzés alatt","Under review"],procurement:["Beszerzés alatt","Being sourced"],ordered:["Megrendelve","Ordered"],completed:["Teljesítve","Completed"],rejected:["Elutasítva","Rejected"]};
 
@@ -342,7 +346,7 @@ async function loadOrders(){
     <td data-label=""><button type="button" class="acct-details-btn" data-order-details="${i}" aria-expanded="${isOpen}">${t("Részletek","Details")}${chev}</button></td></tr>
    <tr class="acct-order-details${isOpen?"":" hide"}" data-order-details-row="${i}"><td colspan="5">
     <div class="acct-order-meta">${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}${o.payment_method?`<br>${t("Fizetés","Payment")}: ${esc(o.payment_method)}`:""}${o.billing_address?`<br>${t("Számlázási cím","Billing address")}: ${esc(o.billing_address)}`:""}${o.company_name?`<br>${t("Cégnév","Company name")}: ${esc(o.company_name)}`:""}${o.tax_number?`<br>${t("Adószám","Tax number")}: ${esc(o.tax_number)}`:""}${o.gift_card?`<br>${t("Ajándékkártya","Gift card")}: ${esc(o.gift_card)}`:""}${o.customer_note?`<br>${t("Megjegyzés","Note")}: ${esc(o.customer_note)}`:""}</div>
-    <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}</li>${it.shop_product_id?reminderControl(it.shop_product_id,reminders[it.shop_product_id]):""}`).join("")}</ul>
+    <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}${it.unit_customer_price!=null?` – ${esc(priceText(Number(it.unit_customer_price)*(Number(it.quantity)||1),it.customer_currency,it.eur_huf_rate))}`:""}</li>${it.shop_product_id?reminderControl(it.shop_product_id,reminders[it.shop_product_id]):""}`).join("")}</ul>
     <button type="button" class="acct-small-btn" data-reorder="${i}">${t("Újrarendelés","Reorder")}</button>
    </td></tr>`;
   }).join("")+"</tbody></table></div>";
@@ -354,13 +358,13 @@ async function loadFavorites(){
  if(!ids.length){box.textContent=t("Még nincs kedvenc terméked.","No favorite products yet.");return}
  box.textContent=t("Kedvencek betöltése…","Loading favorites…");
  try{
-  const url=window.VOM_CONFIG.supabaseUrl+"/rest/v1/shop_products?select=id,name,variant,image_url,customer_price,customer_currency,catalog_issue&id=in.("+ids.map(encodeURIComponent).join(",")+")";
+  const url=window.VOM_CONFIG.supabaseUrl+"/rest/v1/shop_products?select=id,name,variant,image_url,customer_price,customer_currency,eur_huf_rate,catalog_issue&id=in.("+ids.map(encodeURIComponent).join(",")+")";
   const res=await fetch(url,{headers:{"apikey":window.VOM_CONFIG.supabaseAnonKey,"Authorization":"Bearer "+window.VOM_CONFIG.supabaseAnonKey}});
   const rows=await res.json();
   if(!res.ok||!Array.isArray(rows)||!rows.length)throw new Error("empty");
   box.innerHTML=rows.map(p=>`<div class="acct-card acct-fav">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:""}
    <div style="flex:1"><a href="./product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}${p.variant?" · "+esc(p.variant):""}</a>
-   <div class="acct-muted">${p.catalog_issue?t("Nem elérhető","Unavailable"):esc(p.customer_price)+" "+esc(p.customer_currency||"HUF")}</div></div>
+   <div class="acct-muted">${p.catalog_issue?t("Nem elérhető","Unavailable"):esc(priceText(p.customer_price,p.customer_currency,p.eur_huf_rate))}</div></div>
    ${p.catalog_issue?"":`<button type="button" class="acct-small-btn" data-fav-add="${esc(p.id)}">${t("Kosárba","Add to cart")}</button>`}</div>`).join("");
  }catch(e){box.textContent=t("A kedvencek most nem tölthetők be.","Favorites cannot be loaded right now.")}
 }
