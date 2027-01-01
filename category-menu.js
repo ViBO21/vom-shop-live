@@ -136,7 +136,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
      a termekek.html szűrőjével egyezően. A gyerektermékeknél a leírás is
      számít, ezért azokhoz külön, szűrt lekérdezés megy. */
   var KIDS_NAME = /gyerek|gyermek|kisgyerek|baba|baby|\bkids?\b|\bchildren\b|naturkind/i;
-  var KIDS_DESC = /(gyerekeknek|gyermekeknek|kisgyerekeknek|gyereknek|gyermeknek|babáknak|csecsemőknek|gyerekek számára|gyermekek számára|tinédzsereknek|tinédzserek számára|tinédzserek és|iskolás|gimnazistáknak|for children|for kids|children's|(?:^|[^\d])[2-9]\s*éves kor alatt|(?:^|[^\d])(?:[3-9]|1[0-5])\+\s*éves|(?:^|[^\d])(?:[3-9]|1[0-5])\s*éves kortól|(?:^|[^\d])(?:[3-9]|1[0-2])\s*[-–]\s*\d+\s*éves)/i;
+  var KIDS_DESC = /(gyerekeknek|gyermekeknek|kisgyerekeknek|gyereknek|gyermeknek|babáknak|csecsemőknek|gyerekek számára|gyermekek számára|iskolás|for children|for kids|children's|(?:^|[^\d])[2-9]\s*éves kor alatt|(?:^|[^\d])(?:[3-9]|1[0-2])\+\s*éves|(?:^|[^\d])(?:[3-9]|1[0-2])\s*éves kortól|(?:^|[^\d])(?:[3-9]|1[0-2])\s*[-–]\s*\d+\s*éves)/i;
   var KIDS_NEG = /(nem ajánlott|nem javasolt|not recommended|elérhetetlen|elzárva|távol|csak felnőttek|ajánljuk még|változatát ajánljuk|gyermekorvossal|mielőtt|gyermekeknek válaszd|gyermekeknek, illetve|gyerekeknek, illetve)/i;
   function isKidsProduct(p) {
     var base = [p.name, p.variant || "", p.brand || "", p.supplier_category || ""]
@@ -178,8 +178,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       return page(0);
     }
     var kidsPats = ["gyerekeknek", "gyermekeknek", "kisgyerekeknek", "gyereknek", "gyermeknek",
-      "babáknak", "csecsemőknek", "gyerekek számára", "gyermekek számára", "tinédzsereknek",
-      "tinédzserek számára", "tinédzserek és", "iskolás", "gimnazistáknak", "for children", "for kids",
+      "babáknak", "csecsemőknek", "gyerekek számára", "gyermekek számára", "iskolás", "for children", "for kids",
       "éves kor", "éves kortól"];
     var kidsUrl = base + "&select=id,description&or=("
       + kidsPats.map(function (p) { return "description.ilike.*" + encodeURIComponent(p) + "*"; }).join(",")
