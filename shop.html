@@ -903,7 +903,75 @@ html{scroll-padding-top:calc(var(--vom-sticky-header-h) + 12px)!important}
  .filters .clear-filters{grid-column:1/-1;justify-self:end;height:36px;min-height:36px;padding:0 4px;font-size:14px;font-weight:400}
 }
 </style>
-<style id="vom-menu-uppercase">/* Nagybetűs menüsor minden nyilvános oldalon (Ádám, 2026-12-31) */.shop-menu-row .mega-btn,.shop-menu-row .shop-menu-item{text-transform:uppercase}</style></head>
+<style id="vom-menu-uppercase">/* Nagybetűs menüsor minden nyilvános oldalon (Ádám, 2026-12-31) */.shop-menu-row .mega-btn,.shop-menu-row .shop-menu-item{text-transform:uppercase}</style><style id="vom-mobil-20270101">/* Mobil finomitas (Adam, 2027-01-01) */
+@media(max-width:850px){
+ .filters select,.catalog-tools select,.field input,.field select,.field textarea,.auth-dialog input{font-size:16px!important}
+ .catalog-tools{flex-wrap:wrap}
+ .catalog-tools select{min-height:44px}
+ .qty button{width:44px;height:44px;min-width:44px}
+ .card .stock-alert-btn{min-height:44px;padding:11px 10px;font-size:14px;line-height:1.25}
+ .search-suggestions{max-height:min(60dvh,520px)}
+}
+@media(max-width:640px){
+ .shop-menu-row .mega-menu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+ .shop-menu-row .mega-left{display:flex;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;padding:10px;border-bottom:1px solid #edf1ee;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .shop-menu-row .mega-left::-webkit-scrollbar{display:none}
+ .shop-menu-row .mega-main{width:auto;flex:0 0 auto;min-height:44px;padding:9px 12px;white-space:nowrap;font-weight:700}
+ .shop-menu-row .mega-main svg{display:none}
+ .shop-menu-row .mega-main .mega-count{margin-left:6px}
+ .shop-menu-row .mega-main .mega-chev-r{display:none}
+ .shop-menu-row .mega-right{overflow-y:auto;padding:14px;min-height:0}
+ .shop-menu-row .mega-subs{columns:1!important;display:block}
+ .shop-menu-row .mega-sub{min-height:44px;padding:8px 9px;font-size:14px}
+ .shop-menu-row .mega-foot button{min-height:44px;padding:8px 0}
+}
+@media(max-width:480px){
+ .vom-brand{max-width:112px!important}
+ .account-actions>.header-action,.account-actions>.cart-header-action{width:36px!important;min-width:36px!important;max-width:36px!important;flex-basis:36px!important;height:40px!important;min-height:40px!important}
+ #vomLanguageSwitcher{transform:none!important}
+ #vomLanguageSwitcher button{min-width:34px!important}
+ .goal-tile{min-height:104px;padding:12px 8px}
+ .brand-logo-btn{padding:12px 6px;min-height:56px}
+}
+@media(max-width:380px){
+ .vom-brand{max-width:100px!important}
+ .account-actions>.header-action,.account-actions>.cart-header-action{width:34px!important;min-width:34px!important;max-width:34px!important;flex-basis:34px!important}
+ #vomLanguageSwitcher button{min-width:29px!important}
+ .shop-menu-item{padding:9px 9px}
+ .shop-menu-row .mega-btn{padding:9px 13px}
+}
+</style><style id="vom-mobil2-20270101">/* Mobil audit javitasok (Adam, 2027-01-01) */
+@media(max-width:850px){
+ .shop-menu-row{mask-image:linear-gradient(90deg,#000 93%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 93%,transparent)}
+ .shop-menu-row .shop-menu-item,.shop-menu-row .mega-btn{min-height:44px;display:inline-flex;align-items:center}
+ .vom-site-footer nav a,.vom-site-footer .vom-cookie-settings-link{min-height:44px;display:flex;align-items:center}
+ .vom-sf-mail{display:inline-flex;align-items:center;min-height:44px}
+ body:has(#vomReorderOverlay) #vomChatLauncher,body:has(#stockAlertOverlay.open) #vomChatLauncher,body:has(.auth-overlay.open) #vomChatLauncher,body:has(#vomReorderOverlay) #vomProductChatLauncher{display:none!important}
+}
+
+@media(max-width:760px){.purchase-panel{max-height:none!important;overflow:visible!important}}
+@media(max-width:560px){
+ .co-line{flex-wrap:wrap}
+ .co-line-price{margin-left:auto}
+ .co-qty-num{min-width:36px}
+}
+@media(max-width:850px){
+ body.cart-open #vomCookieBanner{display:none!important}
+ .shop-menu-row .mega-menu{padding-bottom:64px}
+ .filters .clear-filters{min-height:44px;height:44px}
+ .filters select,.filters .filter-select{padding-right:28px!important}
+ .auth-dialog{max-height:calc(100dvh - 36px);overflow-y:auto}
+ .breadcrumbs a{display:inline-flex;align-items:center;min-height:36px}
+ .vsc-info{overflow:hidden}
+ #vomStickyCart button{min-width:0}
+ #vomProductChatClose{min-width:44px;min-height:44px}
+}
+@media(max-width:380px){
+ #cart .co-label{font-size:10px!important}
+ .purchase-panel .product-meta-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .purchase-panel .meta-action{font-size:12px;min-height:56px}
+}
+</style></head>
 <body><main class="wrap">
 <header class="top"><div class="utility-bar"><a href="#termekek">Termékeink</a><a href="#termekek">Akciós ajánlatok</a><a href="#rateInfo">Árinformáció</a><a href="./kapcsolat.html">Kapcsolat</a></div><div class="masthead"><a class="brand vom-brand" href="./shop.html" aria-label="VOM – Elérhető egészség"><img src="./logo.svg" alt="VOM – Elérhető egészség"></a><form class="header-search" role="search" autocomplete="off" data-form-type="other" onsubmit="return false"><input id="headerSearch" name="vom-search-query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Keresés: termék, márka…" aria-label="Keresés terméknév vagy márka alapján"><span class="search-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span><div id="searchSuggestions" class="search-suggestions" hidden role="listbox" aria-label="Keresési javaslatok"></div></form><div class="account-actions"><a class="header-action" href="./kedvencek.html" aria-label="Kedvencek"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5-8.2 10-8.2 10s-8.2-5-8.2-10A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.2 2.4Z"/></svg><span class="action-label">Kedvencek</span></a><button class="header-action" id="authButton" type="button"><svg class="header-user-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.2-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg><span class="action-label">Bejelentkezés</span></button><a class="header-action cart-header-action" href="#cart" aria-label="Kosár"><svg class="header-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/></svg><span class="action-label">Kosár</span><span id="headerCartCount" class="header-cart-count">0</span></a></div></div><nav class="shop-menu-row" aria-label="Főmenü"><div class="mega-wrap" id="megaWrap"><button type="button" class="mega-btn" id="megaBtn" aria-haspopup="true" aria-expanded="false" aria-controls="megaMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span>Termékek</span><svg class="mega-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="mega-menu" id="megaMenu" hidden role="menu" aria-label="Termékkategóriák"></div></div><button type="button" class="shop-menu-item" data-menu-scroll="brandStrip">Márkák</button><a class="shop-menu-item" href="./ujdonsagok.html">Újdonságok</a><a class="shop-menu-item" href="./blog.html">Blog</a><a class="shop-menu-item" href="./ajandekkartya.html">Ajándékkártya</a><a class="shop-menu-item" href="./kapcsolat.html">Kapcsolat</a></nav></header>
 <h1 class="vom-visually-hidden" id="catalogTitle">Vitaminok, egyszerűen.</h1><div id="categoryChips" class="category-chips" aria-label="Termékkategóriák"></div>
@@ -2372,7 +2440,7 @@ body.cart-open header.top{display:none!important}
  show(1);
 })();
 </script>
-<script src="./account.js?v=emlekezteto-nyitva-20270101"></script><script src="./oauth.js?v=fiok-aloldal-20261231"></script><script src="./stock-alert.js?v=keszlet-20261229"></script><script src="./abandoned-cart.js?v=elhagyott-kosar-20261229"></script><script src="./order-tracking.js?v=rendeleskovetes-20261229"></script><script src="./gift-cards.js?v=ajandek-aloldal-20261231"></script><script src="./subscriptions.js?v=emlekezteto-popup-20261231"></script><script src="./analytics.js?v=analytics-20261229"></script><script>/* vom-subpage-hash: menu links from subpages */(function(){var h=location.hash;if(h==="#ujdonsagok"){if(window.clearNavFilters){clearNavFilters();activeGoal="";var catEl=document.getElementById("category"),brandEl=document.getElementById("brand");if(catEl)catEl.value="";if(brandEl)brandEl.value="";if(window.renderCategoryChips)renderCategoryChips();}var sortEl=document.getElementById("sort");if(sortEl){sortEl.value="newest";sortEl.dispatchEvent(new Event("change",{bubbles:true}));}setTimeout(function(){if(window.scrollToProductList)scrollToProductList();else{var t=document.getElementById("termekek");if(t)t.scrollIntoView({behavior:"smooth"})}},600);}else if(h==="#rendeleskovetes"){setTimeout(function(){if(window.__vomOpenOrderTracking)window.__vomOpenOrderTracking();},400);}})();</script><script src="./brand-menu.js?v=menu-valtas-szures-20261231"></script><script>/* Mega menük váltása: az előző azonnal bezáródik, nincs átfedés (Ádám, 2026-12-31) */
+<script src="./account.js?v=mobil-20270101"></script><script src="./oauth.js?v=fiok-aloldal-20261231"></script><script src="./stock-alert.js?v=mobil-20270101"></script><script src="./abandoned-cart.js?v=elhagyott-kosar-20261229"></script><script src="./order-tracking.js?v=rendeleskovetes-20261229"></script><script src="./gift-cards.js?v=mobil-20270101"></script><script src="./subscriptions.js?v=mobil-20270101"></script><script src="./analytics.js?v=analytics-20261229"></script><script>/* vom-subpage-hash: menu links from subpages */(function(){var h=location.hash;if(h==="#ujdonsagok"){if(window.clearNavFilters){clearNavFilters();activeGoal="";var catEl=document.getElementById("category"),brandEl=document.getElementById("brand");if(catEl)catEl.value="";if(brandEl)brandEl.value="";if(window.renderCategoryChips)renderCategoryChips();}var sortEl=document.getElementById("sort");if(sortEl){sortEl.value="newest";sortEl.dispatchEvent(new Event("change",{bubbles:true}));}setTimeout(function(){if(window.scrollToProductList)scrollToProductList();else{var t=document.getElementById("termekek");if(t)t.scrollIntoView({behavior:"smooth"})}},600);}else if(h==="#rendeleskovetes"){setTimeout(function(){if(window.__vomOpenOrderTracking)window.__vomOpenOrderTracking();},400);}})();</script><script src="./brand-menu.js?v=mobil-20270101"></script><script>/* Mega menük váltása: az előző azonnal bezáródik, nincs átfedés (Ádám, 2026-12-31) */
 (()=>{const catWrap=document.getElementById("megaWrap"),catBtn=document.getElementById("megaBtn"),catPanel=document.getElementById("megaMenu"),brandWrap=document.querySelector(".brand-mega-wrap"),brandBtn=document.querySelector(".brand-mega-btn"),brandPanel=document.getElementById("brandMegaMenu");if(!catWrap||!catBtn||!catPanel||!brandWrap||!brandBtn||!brandPanel||typeof setMegaOpen!=="function")return;let syncing=false;function closeBrand(){if(syncing||brandPanel.hidden)return;syncing=true;brandBtn.click();syncing=false}function closeCat(){if(syncing||catPanel.hidden)return;syncing=true;setMegaOpen(false);syncing=false}brandBtn.addEventListener("click",()=>{if(!brandPanel.hidden)closeCat()});catBtn.addEventListener("click",()=>{if(!catPanel.hidden)closeBrand()});new MutationObserver(()=>{if(!brandPanel.hidden)closeCat()}).observe(brandPanel,{attributes:true,attributeFilter:["hidden"]});new MutationObserver(()=>{if(!catPanel.hidden)closeBrand()}).observe(catPanel,{attributes:true,attributeFilter:["hidden"]})})();</script><style id="vom-frontend-20261231-chat">
 /* Chatgomb dinamikus offset: compare-dock / cookie-banner fole kerul (JS allitja a valtozot) */
 :root{--vom-chat-bottom:22px}

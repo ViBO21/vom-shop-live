@@ -8,19 +8,20 @@
   style.textContent = `
 .stock-alert-btn{width:100%;margin-top:8px;border:1.5px solid #176b3a;background:#eaf6ee;color:#176b3a;border-radius:11px;padding:11px 14px;font:inherit;font-weight:800;cursor:pointer}
 .stock-alert-btn:hover{background:#d9efdf}
-#stockAlertOverlay{position:fixed;inset:0;background:rgba(10,25,16,.55);z-index:3000;display:none;align-items:center;justify-content:center;padding:16px}
+#stockAlertOverlay{position:fixed;inset:0;background:rgba(10,25,16,.55);z-index:3000;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;overscroll-behavior:contain}
 #stockAlertOverlay.open{display:flex}
-.stock-alert-box{background:#fff;color:#14231a;border-radius:18px;max-width:420px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.3);position:relative}
+.stock-alert-box{background:#fff;color:#14231a;border-radius:18px;max-width:420px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.3);position:relative;box-sizing:border-box;margin:auto;max-height:calc(100dvh - 32px);overflow-y:auto}
 .stock-alert-box h2{margin:0 34px 8px 0;font-size:22px}
-.stock-alert-box p{color:#52665a;line-height:1.55;margin:0 0 16px}
+.stock-alert-box p{color:#52665a;line-height:1.55;margin:0 0 16px;overflow-wrap:anywhere}
 .stock-alert-box label{display:block;font-size:13px;font-weight:700;color:#52665a;margin-bottom:6px}
 .stock-alert-box input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #cfdcd2;border-radius:11px;font:inherit;font-size:16px}
 .stock-alert-submit{width:100%;margin-top:14px;border:0;border-radius:11px;background:#176b3a;color:#fff;padding:14px;font:inherit;font-weight:800;cursor:pointer}
 .stock-alert-submit:disabled{opacity:.55;cursor:wait}
-.stock-alert-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#eef4ef;font-size:18px;cursor:pointer}
+.stock-alert-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#eef4ef;font-size:18px;cursor:pointer}
 .stock-alert-status{min-height:22px;margin-top:12px;font-size:14px;line-height:1.45}
 .stock-alert-status.ok{color:#176b3a;font-weight:700}
-.stock-alert-status.err{color:#a12b2b;font-weight:700}`;
+.stock-alert-status.err{color:#a12b2b;font-weight:700}
+@media(max-width:480px){.stock-alert-box{padding:22px 18px}.stock-alert-btn{min-height:44px;padding:11px 10px;font-size:14px;line-height:1.25}}`;
   document.head.appendChild(style);
 
   const overlay = document.createElement("div");
@@ -56,7 +57,7 @@
       if (email && !$("stockAlertEmail").value) $("stockAlertEmail").value = email;
     } catch { /* marad üres */ }
     overlay.classList.add("open");
-    setTimeout(() => $("stockAlertEmail").focus(), 50);
+    if (window.matchMedia && window.matchMedia("(pointer:fine)").matches) setTimeout(() => $("stockAlertEmail").focus(), 50);
   }
   function close() { overlay.classList.remove("open"); }
   $("stockAlertClose").addEventListener("click", close);

@@ -79,14 +79,14 @@
 
   var style = document.createElement("style");
   style.textContent =
-    "#vomReorderOverlay{position:fixed;inset:0;background:rgba(10,25,16,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:14px;box-sizing:border-box;animation:vomReFade .2s ease}" +
+    "#vomReorderOverlay{position:fixed;inset:0;background:rgba(10,25,16,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:vomReFade .2s ease}" +
     "@media(min-width:641px){#vomReorderOverlay{align-items:center;padding:20px}}" +
     "@keyframes vomReFade{from{opacity:0}to{opacity:1}}" +
     "@keyframes vomReUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}" +
     "#vomReorderPopup{position:relative;background:#fff;color:#14201a;border-radius:24px;padding:26px 24px 22px;width:min(100%,460px);max-height:calc(100dvh - 28px);overflow-y:auto;box-sizing:border-box;box-shadow:0 24px 60px rgba(6,30,16,.32);font-weight:400;animation:vomReUp .25s ease}" +
     "@media(max-width:400px){#vomReorderPopup{padding:22px 18px 18px;border-radius:20px}}" +
     "#vomReorderPopup h2{font-size:22px;line-height:1.25;margin:0 40px 16px 0;font-weight:700;letter-spacing:-.01em}" +
-    ".vom-re-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:50%;background:#f0f5f1;color:#405046;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
+    ".vom-re-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#f0f5f1;color:#405046;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
     ".vom-re-close:hover{background:#e2eee5}" +
     ".vom-re-product{display:flex;gap:14px;align-items:center;background:#f4f8f5;border:1px solid #e3eee6;border-radius:16px;padding:12px 14px;margin:0 0 14px}" +
     ".vom-re-product img{width:64px;height:64px;flex:0 0 64px;object-fit:contain;background:#fff;border:1px solid #e3eee6;border-radius:12px;padding:4px;box-sizing:border-box}" +

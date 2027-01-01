@@ -38,7 +38,7 @@
     ".gift-lead{margin:0 0 24px;color:#405046;line-height:1.55;max-width:none;font-size:16.5px}" +
     ".gift-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 26px}" +
     "@media(max-width:900px){.gift-cards{grid-template-columns:1fr 1fr}}" +
-    "@media(max-width:460px){.gift-cards{grid-template-columns:1fr}}" +
+    "@media(max-width:640px){.gift-cards{gap:10px}.gift-card{padding:12px 14px}.gift-card-amount{font-size:21px}.gift-buy{width:100%}}" +
     ".gift-card{position:relative;display:flex;flex-direction:column;aspect-ratio:1.586;border-radius:18px;border:2px solid transparent;padding:16px 18px;text-align:left;cursor:pointer;overflow:hidden;font:inherit;color:#fff;box-shadow:0 10px 24px rgba(20,53,35,.16);transition:transform .15s,box-shadow .15s}" +
     ".gift-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(20,53,35,.22)}" +
     ".gift-card:focus-visible{outline:3px solid #43a96b;outline-offset:3px}" +
@@ -67,7 +67,7 @@
     ".gift-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}" +
     "@media(max-width:640px){.gift-grid{grid-template-columns:1fr}.gift-form{padding:18px}}" +
     ".gift-grid label{display:block;font-size:13px;font-weight:400;color:#536258;margin:0 0 5px}" +
-    ".gift-grid input,.gift-grid textarea,.gift-grid select{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #dce5de;border-radius:9px;padding:11px 12px;font:inherit;font-weight:400;color:#17231b;background:#fff}" +
+    ".gift-grid input,.gift-grid textarea,.gift-grid select{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #dce5de;border-radius:9px;padding:11px 12px;font:inherit;font-size:16px;font-weight:400;color:#17231b;background:#fff}" +
     ".gift-grid input:focus,.gift-grid textarea:focus,.gift-grid select:focus{outline:2px solid #bfe3cc;border-color:#43a96b}" +
     ".gift-grid select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23176b3a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}" +
     ".gift-grid textarea{min-height:64px;resize:vertical}" +
@@ -82,12 +82,12 @@
     ".gift-checkout{margin-top:16px;border-top:1px solid var(--line,#d8e2da);padding-top:14px}" +
     ".gift-checkout h4{margin:0 0 8px;font-size:16px}" +
     ".gift-code-row{display:flex;gap:8px}" +
-    ".gift-code-row input{flex:1;min-width:0;min-height:48px;border:1px solid #9fc7ab;border-radius:12px;padding:12px;font:inherit;text-transform:uppercase}" +
+    ".gift-code-row input{flex:1;min-width:0;min-height:48px;border:1px solid #9fc7ab;border-radius:12px;padding:12px;font:inherit;font-size:16px;text-transform:uppercase}" +
     ".gift-code-row button{min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#176b3a;color:#fff;font:inherit;font-weight:600;cursor:pointer}" +
     ".gift-code-status{margin-top:8px;font-size:14px;line-height:1.5}" +
     ".gift-code-status.ok{color:#176b3a;font-weight:600}" +
     ".gift-code-status.err{color:#b3261e;font-weight:600}" +
-    ".gift-remove{background:none;border:0;color:#176b3a;font:inherit;font-weight:600;cursor:pointer;padding:6px 0;text-decoration:underline}";
+    ".gift-remove{background:none;border:0;color:#176b3a;font:inherit;font-weight:600;cursor:pointer;padding:6px 0;min-height:44px;text-decoration:underline}";
   document.head.appendChild(style);
 
   function field(id, label, value, type, placeholder) {

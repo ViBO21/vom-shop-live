@@ -57,7 +57,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     + ".cat-mega-wrap .mega-btn[aria-expanded=\"true\"]{background:#10552d}"
     + ".cat-mega-wrap .mega-chev{transition:transform .18s}"
     + ".cat-mega-wrap .mega-btn[aria-expanded=\"true\"] .mega-chev{transform:rotate(180deg)}"
-    + ".cat-mega-panel{position:fixed;top:var(--cat-mega-top,150px);left:50%;transform:translateX(-50%);width:min(1320px,calc(100vw - 32px));max-height:calc(100dvh - var(--cat-mega-top,150px) - 16px);display:grid;grid-template-columns:258px minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#fff;border:1px solid #e3eae4;border-radius:20px;box-shadow:0 28px 60px rgba(16,46,32,.22);z-index:1200;overflow:hidden;text-align:left;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}"
+    + ".cat-mega-panel{position:fixed;top:clamp(8px,var(--cat-mega-top,150px),calc(100dvh - 180px));left:50%;transform:translateX(-50%);width:min(1320px,calc(100vw - 32px));max-height:calc(100dvh - var(--cat-mega-top,150px) - 16px);display:grid;grid-template-columns:258px minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#fff;border:1px solid #e3eae4;border-radius:20px;box-shadow:0 28px 60px rgba(16,46,32,.22);z-index:1200;overflow:hidden;text-align:left;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}"
     + ".cat-mega-panel[hidden]{display:none}"
     + ".cat-mega-left{padding:14px 10px;border-right:1px solid #edf1ee;overflow-y:auto;min-height:0}"
     + ".cat-mega-main{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:14px;padding:10px 12px;font:700 14.5px inherit;color:#24382b;cursor:pointer;text-align:left}"
@@ -79,7 +79,8 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     + ".cat-mega-foot .cat-mega-all{color:#33513e}"
     + ".cat-mega-empty{grid-column:1/-1;padding:26px 30px;font:600 14px inherit;color:#6b7d70}"
     + "@media(min-width:1180px){.cat-mega-subs{columns:4}}"
-    + "@media(max-width:850px){.cat-mega-panel{left:12px;right:12px;transform:none;width:auto;grid-template-columns:150px minmax(0,1fr)}.cat-mega-left{padding:10px 6px}.cat-mega-main{padding:9px 8px;font-size:13px;gap:7px}.cat-mega-main svg{display:none}.cat-mega-right{padding:14px 14px 10px}.cat-mega-subs{columns:1}.cat-mega-sub{font-size:13.5px;padding:7px 8px}}";
+    + "@media(max-width:850px){.cat-mega-panel{left:12px;right:12px;transform:none;width:auto;grid-template-columns:150px minmax(0,1fr)}.cat-mega-left{padding:10px 6px}.cat-mega-main{padding:9px 8px;font-size:13px;gap:7px}.cat-mega-main svg{display:none}.cat-mega-right{padding:14px 14px 10px}.cat-mega-subs{columns:1}.cat-mega-sub{font-size:13.5px;padding:7px 8px}}"
+    + "@media(max-width:640px){.cat-mega-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.cat-mega-left{display:flex;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;padding:10px;border-right:0;border-bottom:1px solid #edf1ee;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cat-mega-left::-webkit-scrollbar{display:none}.cat-mega-main{width:auto;flex:0 0 auto;min-height:44px;padding:9px 12px;white-space:nowrap}.cat-mega-main .cat-mega-count{margin-left:6px}.cat-mega-right{padding:14px 14px 10px}.cat-mega-sub{min-height:44px;padding:8px 9px;font-size:14px}.cat-mega-foot button{min-height:44px;padding:8px 0}}";
 
   function buildTree(cats) {
     var groups = {};
@@ -266,8 +267,14 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       if (m) { activeMain = m.dataset.catMegaMain; render(); }
     });
     document.addEventListener("click", function (e) {
-      if (open && !wrap.contains(e.target)) setOpen(false);
-    });
+      if (open && !wrap.contains(e.target)) {
+        setOpen(false);
+        /* Mobilon a bezaro koppintas ne aktivalja az alatta levo linket */
+        if (window.matchMedia && window.matchMedia("(max-width:850px)").matches) {
+          e.preventDefault(); e.stopPropagation();
+        }
+      }
+    }, true);
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && open) { setOpen(false); btn.focus(); }
     });

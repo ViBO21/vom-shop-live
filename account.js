@@ -42,12 +42,12 @@ function ensurePanel(){
  .acct-fav{display:flex;gap:11px;align-items:center}
  .acct-fav img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#fff}
  .acct-fav a{color:#176b3a;font-weight:400;text-decoration:none}
- .acct-small-btn{border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:8px 12px;font-weight:400;cursor:pointer}
+ .acct-small-btn{border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:8px 12px;min-height:44px;font-weight:400;cursor:pointer}
  .acct-reminder{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px 18px;font-size:13px;color:#405046;font-weight:400}
- .acct-reminder select{appearance:none;-webkit-appearance:none;min-height:40px;border:1px solid #cfddd2;border-radius:9px;padding:7px 34px 7px 12px;font:inherit;font-size:14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23176b3a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;color:#1d2921;font-weight:400;cursor:pointer}
+ .acct-reminder select{appearance:none;-webkit-appearance:none;min-height:44px;border:1px solid #cfddd2;border-radius:9px;padding:7px 34px 7px 12px;font:inherit;font-size:14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23176b3a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;color:#1d2921;font-weight:400;cursor:pointer}
  .acct-reminder select:hover{border-color:#43a96b}
  .acct-reminder select:focus{outline:2px solid #bfe3cc;border-color:#43a96b}
- .acct-reminder input[type="date"]{min-height:40px;border:1px solid #cfddd2;border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;background:#fff;color:#1d2921;font-weight:400}
+ .acct-reminder input[type="date"]{min-height:44px;box-sizing:border-box;border:1px solid #cfddd2;border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;background:#fff;color:#1d2921;font-weight:400}
  .acct-orders-wrap{border:1px solid #e1e8e2;border-radius:12px;overflow:hidden}
  table.acct-orders{display:table;width:100%;border-collapse:collapse;font-size:14px}
  table.acct-orders th{text-align:left;font-weight:400;color:#536258;background:#f2f6f2;padding:12px 14px;border-bottom:1px solid #e1e8e2;white-space:nowrap}
@@ -57,7 +57,7 @@ function ensurePanel(){
  table.acct-orders td.acct-amount{white-space:nowrap;text-align:right}
  table.acct-orders th.acct-amount{text-align:right}
  .acct-order-status{color:#287e4a;white-space:nowrap}
- .acct-details-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;font-weight:400;cursor:pointer;white-space:nowrap}
+ .acct-details-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #176b3a;background:#fff;color:#176b3a;border-radius:8px;padding:7px 12px;min-height:44px;font:inherit;font-size:13px;font-weight:400;cursor:pointer;white-space:nowrap}
  .acct-details-btn:hover{background:#eef6f0}
  .acct-details-btn svg{width:13px;height:13px;transition:transform .18s}
  .acct-details-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -73,7 +73,13 @@ function ensurePanel(){
   table.acct-orders tr.acct-order-row td.acct-amount{text-align:right}
   table.acct-orders tr.acct-order-details{border:1px solid #e1e8e2;border-top:0;border-radius:0 0 12px 12px;margin:-11px 0 10px}
   table.acct-orders tr.acct-order-details>td{padding:6px 14px 14px}
-  .acct-reminder{margin-left:0}
+  .acct-reminder{margin-left:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .acct-reminder>span{grid-column:1/-1}
+  .acct-reminder select{min-width:0;width:100%;font-size:16px}
+  .acct-reminder input[type="date"]{grid-column:1/-1;width:100%;font-size:16px}
+  .acct-fav{flex-wrap:wrap}.acct-fav>div{min-width:0;flex:1}
+  .acct-fav a,.acct-items li{overflow-wrap:anywhere}
+  .acct-field input,.acct-field textarea,.acct-field select{font-size:16px}
  }
  .acct-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
  .acct-tab{border:1px solid #dce5de;background:#fff;color:#405046;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:400;cursor:pointer}
