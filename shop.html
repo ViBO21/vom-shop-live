@@ -1594,14 +1594,17 @@ function megaSelect(value){
  document.addEventListener("vom-close-category-menu",()=>{if(megaOpen)setMegaOpen(false)});
  /* Mega menü csak kattintásra nyílik (Ádám, 2026-12-31) */
  panel.addEventListener("mouseover",e=>{if(!window.matchMedia("(hover:hover) and (pointer:fine)").matches)return;const m=e.target.closest("[data-mega-main]");if(m&&m.dataset.megaMain!==megaMain){megaMain=m.dataset.megaMain;renderMegaMenu()}});
- panel.addEventListener("focusin",e=>{const m=e.target.closest("[data-mega-main]");if(m&&m.dataset.megaMain!==megaMain){megaMain=m.dataset.megaMain;renderMegaMenu()}});
+ /* Koppintáskor a fókusz nem válthat panelt: a renderMegaMenu() kicserélné a koppintott gombot, a kattintás célpontja kikerülne a DOM-ból, és a kívülre-kattintás kezelő bezárná a menüt (Ádám, 2027-01-01, telefonon eltűnt a lenyílt menü). Érintésnél a click kezelő vált; fókuszra csak billentyűzetes navigációnál váltunk. */
+ let lastPointerAt=0;
+ panel.addEventListener("pointerdown",()=>{lastPointerAt=Date.now()},true);
+ panel.addEventListener("focusin",e=>{if(Date.now()-lastPointerAt<700)return;const m=e.target.closest("[data-mega-main]");if(m&&m.dataset.megaMain!==megaMain){megaMain=m.dataset.megaMain;renderMegaMenu()}});
  panel.addEventListener("click",e=>{
   const sub=e.target.closest("[data-mega-cat]");if(sub)return megaSelect(sub.dataset.megaCat);
   const view=e.target.closest("[data-mega-view]");if(view)return megaSelect("main:"+view.dataset.megaView);
   if(e.target.closest("[data-mega-all]"))return megaSelect("");
   const m=e.target.closest("[data-mega-main]");if(m){/* Bal oszlop csak panelt valt, nem navigal (Adam, 2027-01-01); kattinthato a jobb oldali kategoria. */if(m.dataset.megaMain!==megaMain){megaMain=m.dataset.megaMain;renderMegaMenu()}if(window.matchMedia("(max-width:850px)").matches){const right=panel.querySelector(".mega-right"),sec=panel.querySelector(".mega-section.active");if(right&&sec)right.scrollTop+=sec.getBoundingClientRect().top-right.getBoundingClientRect().top}return}
  });
- document.addEventListener("click",e=>{if(megaOpen&&!wrap.contains(e.target)&&!panel.contains(e.target))setMegaOpen(false)});
+ document.addEventListener("click",e=>{if(megaOpen&&e.target.isConnected&&!wrap.contains(e.target)&&!panel.contains(e.target))setMegaOpen(false)});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&megaOpen){setMegaOpen(false);btn.focus()}});
  document.addEventListener("click",e=>{if(e.target.closest("#vomLanguageSwitcher button"))setTimeout(()=>{if(megaOpen)renderMegaMenu()},0)});
 })();
