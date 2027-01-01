@@ -2656,6 +2656,10 @@ html:has(>body.cart-open){overflow:hidden!important}
   $("coSummary").innerHTML=rows.map((r,i)=>'<div class="co-row'+(i===0?' co-products-row':'')+(i===rows.length-1?' co-total-row':'')+'"><span class="co-k">'+r[0]+'</span><span class="co-v">'+r[1]+'</span></div>').join("");
  }
  function show(n){
+  const prevStep=step;
+  /* Visszalépéskor a vendég regisztráció-felajánlás újra megjelenhet az
+     Adatok lépésről továbbhaladva (Ádám, 2027-01-01) */
+  if(n<prevStep&&guestOfferSkipped){guestOfferDone=false;guestOfferVisible=false;guestPanel.hidden=true}
   step=n;maxReached=Math.max(maxReached,n);cart.dataset.coCurrent=String(n);renderSide();
   steps.forEach(sec=>sec.hidden=Number(sec.dataset.coStep)!==n);
   prog.forEach((li,i)=>{li.classList.toggle("active",i+1===n);li.classList.toggle("done",i+1<n);
@@ -2684,7 +2688,7 @@ html:has(>body.cart-open){overflow:hidden!important}
 
 
  /* Vendég regisztráció-felajánlás: Adatok után, Szállítás előtt (Ádám, 2027-01-01) */
- let guestOfferDone=false,guestOfferVisible=false,guestOfferTarget=3,guestOfferEmail="";
+ let guestOfferDone=false,guestOfferVisible=false,guestOfferTarget=3,guestOfferEmail="",guestOfferSkipped=false;
  const guestPanel=document.createElement("div");
  guestPanel.id="coGuestOffer";guestPanel.className="co-guest-offer";guestPanel.hidden=true;
  steps[1].appendChild(guestPanel);
@@ -2706,7 +2710,7 @@ html:has(>body.cart-open){overflow:hidden!important}
    '<button type="button" class="btn secondary" id="coGuestContinue">'+T("Folytatás vendégként","Continue as guest")+'</button></div>';
   $("coGuestPassword").value=oldPw;
   $("coGuestContinue").addEventListener("click",()=>{
-   guestOfferDone=true;guestOfferEmail=$("customerEmail").value.trim().toLowerCase();guestOfferVisible=false;guestPanel.hidden=true;clearMsg();show(guestOfferTarget);
+   guestOfferDone=true;guestOfferSkipped=true;guestOfferEmail=$("customerEmail").value.trim().toLowerCase();guestOfferVisible=false;guestPanel.hidden=true;clearMsg();show(guestOfferTarget);
   });
   $("coGuestPassword").addEventListener("keydown",e=>{
    if(e.key==="Enter"){e.preventDefault();$("coGuestCreate").click()}
@@ -2727,13 +2731,13 @@ html:has(>body.cart-open){overflow:hidden!important}
      status.textContent=T("Ezzel az e-mail-címmel már van fiók. Folytathatja vendégként, vagy jelentkezzen be a Fiókom oldalon.","An account already exists with this email address. You can continue as a guest or sign in on the My account page.");
      createBtn.disabled=false;guestBtn.disabled=false;return;
     }
-    guestOfferDone=true;guestOfferEmail=email.toLowerCase();guestOfferVisible=false;guestPanel.hidden=true;
+    guestOfferDone=true;guestOfferSkipped=false;guestOfferEmail=email.toLowerCase();guestOfferVisible=false;guestPanel.hidden=true;
     show(guestOfferTarget);
     const m=$("message");
     m.textContent=data?.session
      ?T("Fiókja elkészült, be van jelentkezve. Az adatai megmaradtak.","Your account is ready and you are signed in. Your details have been kept.")
      :T("Fiókja elkészült. Ellenőrizze az e-mail-fiókját a megerősítő levélért – a rendelést addig is folytathatja, az adatai megmaradtak.","Your account is ready. Please check your inbox for the confirmation email – you can continue your order meanwhile, your details have been kept.");
-    m.className="message ok";
+    m.className="message ok co-guest-ok";
    }catch(e){
     const already=/already|registered|exists/i.test(e?.message||"");
     status.textContent=already
@@ -2762,7 +2766,7 @@ html:has(>body.cart-open){overflow:hidden!important}
   if(step!==2||target<=2)return false;
   const email=$("customerEmail").value.trim().toLowerCase();
   if(guestOfferDone&&email===guestOfferEmail)return false;
-  if(!guestOfferVisible&&guestHasSession()){guestOfferDone=true;guestOfferEmail=email;return false}
+  if(!guestOfferVisible&&guestHasSession()){guestOfferDone=true;guestOfferSkipped=false;guestOfferEmail=email;return false}
   guestOfferTarget=target;guestOfferVisible=true;
   renderGuestOffer();guestPanel.hidden=false;$("coNext").hidden=true;
   guestPanel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -2775,7 +2779,7 @@ html:has(>body.cart-open){overflow:hidden!important}
  let guestCartWasOpen=false;
  new MutationObserver(()=>{
   const open=document.body.classList.contains("cart-open");
-  if(open&&!guestCartWasOpen){guestOfferDone=false;guestOfferEmail="";guestOfferVisible=false;guestPanel.hidden=true;if(step===2)$("coNext").hidden=false}
+  if(open&&!guestCartWasOpen){guestOfferDone=false;guestOfferSkipped=false;guestOfferEmail="";guestOfferVisible=false;guestPanel.hidden=true;if(step===2)$("coNext").hidden=false}
   guestCartWasOpen=open;
  }).observe(document.body,{attributes:true,attributeFilter:["class"]});
 
@@ -2809,7 +2813,7 @@ html:has(>body.cart-open){overflow:hidden!important}
  });
  /* after successful order: reset flow on next open */
  const msg=$("message");
- new MutationObserver(()=>{if(msg.classList.contains("ok")&&msg.textContent){ordered=true;$("coNext").hidden=true;$("coBack").hidden=true;$("submit").hidden=true}}).observe(msg,{attributes:true,attributeFilter:["class"]});
+ new MutationObserver(()=>{if(msg.classList.contains("ok")&&!msg.classList.contains("co-guest-ok")&&msg.textContent){ordered=true;$("coNext").hidden=true;$("coBack").hidden=true;$("submit").hidden=true}}).observe(msg,{attributes:true,attributeFilter:["class"]});
  new MutationObserver(()=>{
   if(document.body.classList.contains("cart-open")&&ordered){ordered=false;maxReached=1;$("aszfAccept").checked=false;cart.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.checked=false);clearMsg();show(1)}
  }).observe(document.body,{attributes:true,attributeFilter:["class"]});
