@@ -2539,6 +2539,25 @@ html:has(>body.cart-open){overflow:hidden!important}
 #cart::-webkit-scrollbar-thumb:hover,.co-step::-webkit-scrollbar-thumb:hover,#coSideSummary::-webkit-scrollbar-thumb:hover{background:#43a96b}
 #cart .co-nav{position:sticky!important;bottom:0!important;z-index:5;background:#f5f7f5!important;border-top:1px solid #dfe8e1;box-shadow:none!important;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:18px}
 @media(min-width:901px){#cart{grid-template-rows:auto auto auto minmax(0,1fr) auto auto;overflow:hidden!important}#cart .co-step{grid-row:4;overflow-y:auto;min-height:0;overscroll-behavior:contain}#coSideSummary{grid-row:4;position:static;max-height:100%;overflow-y:auto;overscroll-behavior:contain}#cart #message{grid-row:5}#cart .co-nav{grid-row:6;position:static!important;margin-top:12px}}
+
+/* Vendég regisztráció-felajánlás az Adatok lépés után 2027-01-01 (Ádám) */
+.co-guest-offer{margin-top:18px;border:2px solid #9fc7ab;background:#f2f8f3;border-radius:16px;padding:20px}
+.co-guest-offer[hidden]{display:none!important}
+.co-guest-offer h4{margin:0 0 8px;font-size:18px;color:#173d27}
+.co-guest-offer>p{margin:0 0 12px;color:#43564a;font-size:14.5px;line-height:1.55}
+.co-guest-benefits{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.co-guest-benefits li{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:#24382b}
+.co-guest-benefits li::before{content:"✓";color:#176b3a;font-weight:800;flex:0 0 auto}
+.co-guest-offer .field{margin:0 0 12px}
+.co-guest-offer .field label{display:block;color:#536258;font-size:13px;margin-bottom:6px}
+.co-guest-offer .field input{width:100%;min-height:48px;padding:0 12px;border:1px solid #dce5de;border-radius:9px;background:#fff;color:#1d2921;font:inherit;box-sizing:border-box}
+.co-guest-offer .field input:focus{outline:2px solid #bfe3cc;border-color:#43a96b}
+.co-guest-status{min-height:20px;margin:0 0 10px;font-size:13.5px;color:#c0392b;line-height:1.45}
+.co-guest-status:empty{display:none}
+.co-guest-buttons{display:flex;gap:10px;flex-wrap:wrap}
+.co-guest-buttons .btn{flex:1;min-width:190px;min-height:50px;font-size:15px}
+.co-guest-buttons .btn.secondary{background:#fff;color:#176b3a;border:1px solid #9fc7ab}
+@media(max-width:560px){.co-guest-offer{padding:17px}.co-guest-benefits{grid-template-columns:1fr}.co-guest-buttons .btn{min-width:0;flex:1 1 100%}}
 </style>
 <script>
 /* Checkout flow: Kosár -> Adatok -> Szállítás -> Fizetés -> Összegzés */
@@ -2644,24 +2663,100 @@ html:has(>body.cart-open){overflow:hidden!important}
    li.querySelector("button").setAttribute("aria-current",i+1===n?"step":"false")});
   $("coBarFill").style.width=(n*20)+"%";
   $("coBack").hidden=n===1;
-  $("coNext").hidden=n===5;
+  $("coNext").hidden=n===5||(n===2&&guestOfferVisible&&!guestOfferDone);
   $("submit").hidden=n!==5;
   if(n===5)renderSummary();
   cart.scrollTop=0;
  }
- $("coNext").addEventListener("click",()=>{if(validate(step)){clearMsg();show(Math.min(5,step+1))}});
+ $("coNext").addEventListener("click",async()=>{if(!validate(step))return;clearMsg();const target=Math.min(5,step+1);if(await maybeGuestOffer(target))return;show(target)});
  $("coBack").addEventListener("click",()=>{clearMsg();show(Math.max(1,step-1))});
- cart.querySelectorAll("[data-co-goto]").forEach(b=>b.addEventListener("click",()=>{
+ cart.querySelectorAll("[data-co-goto]").forEach(b=>b.addEventListener("click",async()=>{
   const target=Number(b.dataset.coGoto);
   if(target<=step){clearMsg();show(target);return}
   for(let n=step;n<target;n++){if(!validate(n)){show(n);return}}
-  clearMsg();show(target);
+  clearMsg();if(await maybeGuestOffer(target))return;show(target);
  }));
  cart.addEventListener("input",e=>{if(e.target.matches("input,textarea,select"))errBox(e.target,"")});
  cart.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&e.target.matches("#customerLastName,#customerFirstName,#customerEmail,#customerPhone")){e.preventDefault();$("coNext").click()}
  });
- window.addEventListener("vom-language",()=>{renderSide();if(step===5)renderSummary();renderOrderSuccess()});
+ window.addEventListener("vom-language",()=>{renderSide();if(step===5)renderSummary();renderOrderSuccess();if(guestOfferVisible)renderGuestOffer()});
+
+
+ /* Vendég regisztráció-felajánlás: Adatok után, Szállítás előtt (Ádám, 2027-01-01) */
+ let guestOfferDone=false,guestOfferVisible=false,guestOfferTarget=3;
+ const guestPanel=document.createElement("div");
+ guestPanel.id="coGuestOffer";guestPanel.className="co-guest-offer";guestPanel.hidden=true;
+ steps[1].appendChild(guestPanel);
+ function renderGuestOffer(){
+  const oldPw=$("coGuestPassword")?.value||"";
+  guestPanel.innerHTML=
+   '<h4>'+T("Hozzon létre fiókot egy kattintással","Create an account in one click")+'</h4>'+
+   '<p>'+T("Csak egy jelszó kell hozzá – a megadott adatai megmaradnak, és a rendelést ugyaninnen folytathatja.","All you need is a password – your details stay filled in and you can continue your order from here.")+'</p>'+
+   '<ul class="co-guest-benefits">'+
+   '<li>'+T("Legközelebb nem kell újra megadnia az adatait","No need to enter your details again next time")+'</li>'+
+   '<li>'+T("Nyomon követheti a rendeléseit a fiókjában","Track your orders in your account")+'</li>'+
+   '<li>'+T("Egy kattintással újrarendelhet","Reorder in one click")+'</li>'+
+   '<li>'+T("Emlékeztetőt kaphat, mielőtt elfogyna a vitaminja","Get a reminder before your vitamins run out")+'</li>'+
+   '</ul>'+
+   '<div class="field"><label for="coGuestPassword">'+T("Jelszó (legalább 8 karakter)","Password (at least 8 characters)")+'</label>'+
+   '<input id="coGuestPassword" type="password" autocomplete="new-password" placeholder="'+T("Válasszon jelszót","Choose a password")+'"></div>'+
+   '<p class="co-guest-status" id="coGuestStatus" aria-live="polite"></p>'+
+   '<div class="co-guest-buttons"><button type="button" class="btn" id="coGuestCreate">'+T("Fiók létrehozása","Create account")+'</button>'+
+   '<button type="button" class="btn secondary" id="coGuestContinue">'+T("Folytatás vendégként","Continue as guest")+'</button></div>';
+  $("coGuestPassword").value=oldPw;
+  $("coGuestContinue").addEventListener("click",()=>{
+   guestOfferDone=true;guestOfferVisible=false;guestPanel.hidden=true;clearMsg();show(guestOfferTarget);
+  });
+  $("coGuestPassword").addEventListener("keydown",e=>{
+   if(e.key==="Enter"){e.preventDefault();$("coGuestCreate").click()}
+  });
+  $("coGuestCreate").addEventListener("click",async()=>{
+   const pw=$("coGuestPassword").value,status=$("coGuestStatus");
+   if(pw.length<8){status.textContent=T("A jelszó legalább 8 karakter legyen.","Your password must be at least 8 characters.");$("coGuestPassword").focus();return}
+   const createBtn=$("coGuestCreate"),guestBtn=$("coGuestContinue");
+   createBtn.disabled=true;guestBtn.disabled=true;status.textContent="";
+   const email=$("customerEmail").value.trim();
+   const fullName=[$("customerLastName").value.trim(),$("customerFirstName").value.trim()].filter(Boolean).join(" ");
+   try{
+    const {data,error}=await sb.auth.signUp({email,password:pw,options:{
+     emailRedirectTo:location.origin+location.pathname.replace(/[^/]*$/,"fiok.html"),
+     data:{full_name:fullName,phone:$("customerPhone").value.trim()}}});
+    if(error)throw error;
+    if(data?.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+     status.textContent=T("Ezzel az e-mail-címmel már van fiók. Folytathatja vendégként, vagy jelentkezzen be a Fiókom oldalon.","An account already exists with this email address. You can continue as a guest or sign in on the My account page.");
+     createBtn.disabled=false;guestBtn.disabled=false;return;
+    }
+    guestOfferDone=true;guestOfferVisible=false;guestPanel.hidden=true;
+    show(guestOfferTarget);
+    const m=$("message");
+    m.textContent=data?.session
+     ?T("Fiókja elkészült, be van jelentkezve. Az adatai megmaradtak.","Your account is ready and you are signed in. Your details have been kept.")
+     :T("Fiókja elkészült. Ellenőrizze az e-mail-fiókját a megerősítő levélért – a rendelést addig is folytathatja, az adatai megmaradtak.","Your account is ready. Please check your inbox for the confirmation email – you can continue your order meanwhile, your details have been kept.");
+    m.className="message ok";
+   }catch(e){
+    const already=/already|registered|exists/i.test(e?.message||"");
+    status.textContent=already
+     ?T("Ezzel az e-mail-címmel már van fiók. Folytathatja vendégként, vagy jelentkezzen be a Fiókom oldalon.","An account already exists with this email address. You can continue as a guest or sign in on the My account page.")
+     :T("A fiók létrehozása nem sikerült. Próbálja újra, vagy folytassa vendégként.","Creating your account failed. Please try again or continue as a guest.");
+    createBtn.disabled=false;guestBtn.disabled=false;
+   }
+  });
+ }
+ async function maybeGuestOffer(target){
+  if(step!==2||target<=2||guestOfferDone)return false;
+  if(!guestOfferVisible){
+   try{
+    const {data}=await sb.auth.getSession();
+    if(data?.session?.user){guestOfferDone=true;return false}
+   }catch(e){}
+  }
+  guestOfferTarget=target;guestOfferVisible=true;
+  renderGuestOffer();guestPanel.hidden=false;$("coNext").hidden=true;
+  guestPanel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  setTimeout(()=>$("coGuestPassword")?.focus({preventScroll:true}),400);
+  return true;
+ }
 
  /* Sikeres rendelés: popup visszaigazolás Rendben gombbal */
  const orderSuccess=document.createElement("div");
