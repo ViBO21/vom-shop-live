@@ -219,6 +219,8 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
         });
         return g;
       }).sort(function (a, b) {
+        if (a.mid.indexOf("Összes") === 0) return -1;
+        if (b.mid.indexOf("Összes") === 0) return 1;
         return conv(a.mid).localeCompare(conv(b.mid), en ? "en" : "hu", { sensitivity: "base" });
       });
       var left = '<div class="cat-mega-left">' + tree.map(function (g) {
