@@ -95,6 +95,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     + ".cat-mega-section.active{display:flex}"
     + ".cat-mega-title{display:flex;align-items:center;width:100%;border:0;background:transparent;padding:4px 9px;margin:0 0 2px;font-family:inherit;font-size:14px;font-weight:800;line-height:1.3;color:#176b3a;cursor:pointer;text-align:left;border-radius:11px;box-sizing:border-box}"
     + ".cat-mega-title:hover{background:#e9f5ec;text-decoration:underline}"
+    + ".cat-mega-title .cat-mega-sub-count{margin-left:8px;padding-left:0}"
     + "@media(max-width:850px){.cat-mega-section{display:block;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid #e6eee8}.cat-mega-section:last-of-type{border-bottom:0;margin-bottom:0}.cat-mega-title{min-height:44px;padding:8px 9px}}"
     + "@media(max-width:380px){.cat-mega-main,.cat-mega-right h3,.cat-mega-title,.cat-mega-group-head,.cat-mega-sub,.cat-mega-foot button{font-size:13px}.cat-mega-main{padding:8px}.cat-mega-hint{font-size:12.5px}}"
     + ".cat-mega-main,.cat-mega-right h3,.cat-mega-title,.cat-mega-group-head,.cat-mega-sub,.cat-mega-foot button{font-family:inherit!important;font-size:14px!important;line-height:1.3!important}"
