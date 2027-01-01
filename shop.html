@@ -2155,7 +2155,7 @@ $("submit").addEventListener("click",async()=>{
  if(!items.length){message("A kosár üres, előbb tegyél bele terméket.");renderCart();return}
  $("submit").disabled=true;$("submit").textContent="Rendelés leadása…";$("message").className="message";
  try{
-  const data=await VOM_SHOP_ADAPTER.submitReservation(sb,{name,email,phone,note:(()=>{const pay=document.querySelector('input[name="paymentMethod"]:checked')?.value;return [pay?"Fizetés: "+pay:"",window.__vomGift?"Ajándékkártya: …"+window.__vomGift.last4+" (egyenleg "+window.__vomGift.balance+" Ft)":"",billingAddress?"Számlázási cím: "+billingAddress:"",$("customerNote").value.trim()].filter(Boolean).join(" · ")||null})(),items,method,address});
+  const data=await VOM_SHOP_ADAPTER.submitReservation(sb,{name,email,phone,note:(()=>{const pay=document.querySelector('input[name="paymentMethod"]:checked')?.value;const custNote=$("customerNote").value.trim();return [pay?"Fizetés: "+pay:"",window.__vomGift?"Ajándékkártya: …"+window.__vomGift.last4+" (egyenleg "+window.__vomGift.balance+" Ft)":"",billingAddress?"Számlázási cím: "+billingAddress:"",custNote?"Megjegyzés: "+custNote:""].filter(Boolean).join("\n")||null})(),items,method,address});
   const result=Array.isArray(data)?data[0]:data;
   let giftText="";
   if(window.__vomGift&&window.__vomGiftRedeem){
