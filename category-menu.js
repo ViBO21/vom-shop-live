@@ -243,6 +243,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
         }
       }
       panel.hidden = !open;
+      panel.style.display = open ? "grid" : "none";
     }
 
     function select(value) {
