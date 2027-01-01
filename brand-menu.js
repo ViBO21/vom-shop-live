@@ -102,7 +102,10 @@
     panel.hidden = true;
     panel.setAttribute("role", "menu");
     wrap.appendChild(btn);
-    wrap.appendChild(panel);
+    /* A panel a bodyba kerul (portal): a menüsor overflow-x:auto,
+       mask/transform/backdrop-filter osai iOS Safariban/Chrome-ban
+       levaghatjak a fixed panelt (Adam, 2027-01-01). */
+    document.body.appendChild(panel);
     old.replaceWith(wrap);
 
     var open = false, brands = null, loading = null;
@@ -184,9 +187,12 @@
       if (item) return select(item.dataset.brandMega);
     });
     document.addEventListener("click", function (e) {
-      if (open && !wrap.contains(e.target)) {
+      if (open && !wrap.contains(e.target) && !panel.contains(e.target)) {
+        /* A masik mega menu gombjara koppintva csak zarunk, a koppintast
+           nem nyeljuk el: egy koppintassal valtson a menu. */
+        var switching = e.target.closest && e.target.closest(".mega-btn,.brand-mega-btn");
         setOpen(false);
-        if (window.matchMedia && window.matchMedia("(max-width:850px)").matches) {
+        if (!switching && window.matchMedia && window.matchMedia("(max-width:850px)").matches) {
           e.preventDefault(); e.stopPropagation();
         }
       }
