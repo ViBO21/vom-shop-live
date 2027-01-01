@@ -110,6 +110,11 @@ function ensurePanel(){
    </div></div>
    <div class="acct-addr"><h4 data-acct="billingAddress"></h4>
     <label class="acct-same"><input type="checkbox" id="acctBillingSame"><span data-acct="billingSame"></span></label>
+    <label class="acct-same"><input type="checkbox" id="acctBillingCompany"><span data-acct="billingCompany"></span></label>
+    <div id="acctCompanyFields" class="hide"><div class="acct-addr-grid">
+    <div class="acct-field"><label for="acctCompanyName" data-acct="companyName"></label><input id="acctCompanyName" autocomplete="billing organization"></div>
+    <div class="acct-field"><label for="acctTaxNumber" data-acct="taxNumber"></label><input id="acctTaxNumber" autocomplete="off" placeholder="12345678-1-23"></div>
+    </div></div>
     <div class="acct-addr-grid">
     <div class="acct-field"><label for="acctBillingCountry" data-acct="country"></label><select id="acctBillingCountry" autocomplete="billing country"></select></div>
     <div class="acct-field"><label for="acctBillingPostcode" data-acct="postcode"></label><input id="acctBillingPostcode" autocomplete="billing postal-code" inputmode="numeric"></div>
@@ -133,6 +138,7 @@ function ensurePanel(){
  dialog.insertBefore(panel,status);
  $("acctSave").addEventListener("click",saveProfile);
  $("acctBillingSame").addEventListener("change",syncBillingSame);
+ $("acctBillingCompany").addEventListener("change",syncBillingCompany);
  ["acctDeliveryPostcode","acctDeliveryCity","acctDeliveryStreet"].forEach(id=>$(id).addEventListener("input",()=>{if($("acctBillingSame").checked)copyDeliveryToBilling()}));
  $("acctDeliveryCountry").addEventListener("change",()=>{if($("acctBillingSame").checked)copyDeliveryToBilling()});
  $("acctNewProducts").addEventListener("change",saveSubscription);
@@ -174,6 +180,8 @@ function labelPanel(){
  email:t("E-mail-cím","Email address"),address:t("Szállítási cím","Delivery address"),billingAddress:t("Számlázási cím","Billing address"),
  country:t("Ország","Country"),postcode:t("Irányítószám","Postcode"),city:t("Település","Town / city"),street:t("Utca, házszám","Street, house number"),
  billingSame:t("Számlázási cím azonos a szállítási címmel","Billing address is the same as delivery address"),
+ billingCompany:t("Cégként kérem a számlát","I need an invoice for a company"),
+ companyName:t("Cégnév *","Company name *"),taxNumber:t("Adószám *","Tax number *"),
  newProducts:t("Értesíts új termékekről","Notify me about new products"),
  newProductsHint:t("E-mailt küldünk, ha új termék érkezik a shopba.","We will email you when new products arrive in the shop."),
  orders:t("Rendeléseim","My orders"),favorites:t("Kedvencek","Favorites"),settings:t("Beállítások","Settings"),
@@ -212,6 +220,7 @@ function composeAddress(a){
 }
 function partialAddress(a){const n=[a.postcode,a.city,a.street].filter(Boolean).length;return (n>0&&n<3)||(n===0&&countryCode(a.country)!=="HU")}
 function copyDeliveryToBilling(){writeAddress("acctBilling",readAddress("acctDelivery"))}
+function syncBillingCompany(){$("acctCompanyFields").classList.toggle("hide",!$("acctBillingCompany").checked)}
 function syncBillingSame(){
  const same=$("acctBillingSame").checked;
  if(same)copyDeliveryToBilling();
@@ -227,11 +236,15 @@ async function saveProfile(){
  if(name.length<2)return setStatus(t("Add meg a teljes nevedet.","Please enter your full name."));
  if(!/^\S+@\S+\.\S+$/.test(email))return setStatus(t("Adj meg érvényes e-mail-címet.","Please enter a valid email address."));
  if(partialAddress(delivery)||partialAddress(billing))return setStatus(t("A címet teljesen add meg: ország, irányítószám, település, utca, házszám.","Please complete the address: country, postcode, town, street and house number."));
+ const companyOn=$("acctBillingCompany").checked,companyName=$("acctCompanyName").value.trim(),taxNumber=$("acctTaxNumber").value.trim();
+ if(companyOn&&(!companyName||taxNumber.replace(/[^0-9A-Za-z]/g,"").length<8))return setStatus(t("Céges számlához add meg a cégnevet és az adószámot.","For a company invoice, please enter the company name and tax number."));
+ if(companyOn&&!composeAddress(billing))return setStatus(t("Céges számlához add meg a teljes számlázási címet is.","For a company invoice, please also enter the full billing address."));
  setStatus(t("Mentés…","Saving…"));
  const payload={data:{full_name:name,phone,
   delivery_country:delivery.country,delivery_postcode:delivery.postcode,delivery_city:delivery.city,delivery_street:delivery.street,delivery_address:composeAddress(delivery),
   billing_country:billing.country,billing_postcode:billing.postcode,billing_city:billing.city,billing_street:billing.street,billing_address:composeAddress(billing),
   billing_same_as_delivery:$("acctBillingSame").checked,
+  billing_company:companyOn,company_name:companyName,tax_number:taxNumber,
   new_product_email:$("acctNewProducts").checked}};
  if(email.toLowerCase()!==(user.email||"").toLowerCase())payload.email=email;
  const {data,error}=await client().auth.updateUser(payload);
@@ -328,7 +341,7 @@ async function loadOrders(){
     <td data-label="${t("Állapot","Status")}"><span class="acct-order-status">${esc(en()?st[1]:st[0])}</span></td>
     <td data-label=""><button type="button" class="acct-details-btn" data-order-details="${i}" aria-expanded="${isOpen}">${t("Részletek","Details")}${chev}</button></td></tr>
    <tr class="acct-order-details${isOpen?"":" hide"}" data-order-details-row="${i}"><td colspan="5">
-    <div class="acct-order-meta">${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}${o.payment_method?`<br>${t("Fizetés","Payment")}: ${esc(o.payment_method)}`:""}${o.billing_address?`<br>${t("Számlázási cím","Billing address")}: ${esc(o.billing_address)}`:""}${o.gift_card?`<br>${t("Ajándékkártya","Gift card")}: ${esc(o.gift_card)}`:""}${o.customer_note?`<br>${t("Megjegyzés","Note")}: ${esc(o.customer_note)}`:""}</div>
+    <div class="acct-order-meta">${o.fulfillment_method==="delivery"?t("Házhoz szállítás","Home delivery"):t("Személyes átvétel","Personal pickup")}${o.payment_method?`<br>${t("Fizetés","Payment")}: ${esc(o.payment_method)}`:""}${o.billing_address?`<br>${t("Számlázási cím","Billing address")}: ${esc(o.billing_address)}`:""}${o.company_name?`<br>${t("Cégnév","Company name")}: ${esc(o.company_name)}`:""}${o.tax_number?`<br>${t("Adószám","Tax number")}: ${esc(o.tax_number)}`:""}${o.gift_card?`<br>${t("Ajándékkártya","Gift card")}: ${esc(o.gift_card)}`:""}${o.customer_note?`<br>${t("Megjegyzés","Note")}: ${esc(o.customer_note)}`:""}</div>
     <ul class="acct-items">${(o.items||[]).map(it=>`<li>${esc(it.product_name)}${it.variant?" · "+esc(it.variant):""} × ${Number(it.quantity)||1}</li>${it.shop_product_id?reminderControl(it.shop_product_id,reminders[it.shop_product_id]):""}`).join("")}</ul>
     <button type="button" class="acct-small-btn" data-reorder="${i}">${t("Újrarendelés","Reorder")}</button>
    </td></tr>`;
@@ -408,6 +421,10 @@ window.__vomLoadAccount=function(session){
  writeAddress("acctDelivery",delivery);writeAddress("acctBilling",billing);
  $("acctBillingSame").checked=meta.billing_same_as_delivery===true||(!composeAddress(billing)&&!!composeAddress(delivery));
  syncBillingSame();
+ $("acctBillingCompany").checked=meta.billing_company===true;
+ $("acctCompanyName").value=meta.company_name||"";
+ $("acctTaxNumber").value=meta.tax_number||"";
+ syncBillingCompany();
  $("acctNewProducts").checked=meta.new_product_email===true;
  loadOrders();loadFavorites();
 };
