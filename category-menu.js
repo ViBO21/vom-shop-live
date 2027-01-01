@@ -68,7 +68,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     + ".cat-mega-main.active svg{stroke:#176b3a}"
     + ".cat-mega-main .cat-mega-count{margin-left:auto;font-size:12px;font-weight:600;color:#8aa291}"
     + ".cat-mega-right{padding:20px 26px 14px;overflow-y:auto;min-height:0;background:linear-gradient(180deg,#fbfdfb,#f5f9f6);display:flex;flex-direction:column}"
-    + ".cat-mega-right h3{margin:0 0 2px;font-size:14px;font-weight:800;line-height:1.3;color:#176b3a}"
+    + ".cat-mega-right h3,.cat-mega-title{margin:0 0 2px;font-size:14px;font-weight:800;line-height:1.3;color:#176b3a}"
     + ".cat-mega-hint{margin:0 0 10px;font-size:13px;font-weight:500;line-height:1.35;color:#7d8f83}"
     + ".cat-mega-subs{columns:3;column-gap:10px}"
     + ".cat-mega-sub{display:flex;align-items:center;gap:8px;width:100%;break-inside:avoid;border:0;background:transparent;padding:4px 9px;margin-bottom:1px;font-family:inherit;font-size:14px;font-weight:500;line-height:1.35;color:#2c4636;cursor:pointer;text-align:left;border-radius:11px}"
@@ -89,10 +89,15 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     + ".cat-mega-group-head.active{background:#eaf6ee}"
     + ".cat-mega-group .cat-mega-sub{padding-left:22px}"
     + "@media(max-width:850px){.cat-mega-group{margin-bottom:6px}.cat-mega-group-head{min-height:44px;padding:8px 9px;font-size:14px}.cat-mega-group .cat-mega-sub{padding-left:24px}}"
-    + "@media(max-width:380px){.cat-mega-main,.cat-mega-right h3,.cat-mega-group-head,.cat-mega-sub,.cat-mega-foot button{font-size:13px}.cat-mega-main{padding:8px}.cat-mega-hint{font-size:12.5px}}"
-    + ".cat-mega-main,.cat-mega-right h3,.cat-mega-group-head,.cat-mega-sub,.cat-mega-foot button{font-family:inherit!important;font-size:14px!important;line-height:1.3!important}"
-    + ".cat-mega-main{font-weight:700!important}.cat-mega-right h3,.cat-mega-group-head{font-weight:800!important;color:#176b3a}.cat-mega-sub{font-weight:500!important}.cat-mega-sub.active{font-weight:700!important}.cat-mega-foot button{font-weight:700!important}"
-    + "@media(max-width:380px){.cat-mega-main,.cat-mega-right h3,.cat-mega-group-head,.cat-mega-sub,.cat-mega-foot button{font-size:13px!important}}";
+    + ".cat-mega-section{display:none;flex-direction:column;min-height:0}"
+    + ".cat-mega-section.active{display:flex}"
+    + ".cat-mega-title{display:flex;align-items:center;width:100%;border:0;background:transparent;padding:4px 9px;margin:0 0 2px;font-family:inherit;font-size:14px;font-weight:800;line-height:1.3;color:#176b3a;cursor:pointer;text-align:left;border-radius:11px;box-sizing:border-box}"
+    + ".cat-mega-title:hover{background:#e9f5ec;text-decoration:underline}"
+    + "@media(max-width:850px){.cat-mega-section{display:block;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid #e6eee8}.cat-mega-section:last-of-type{border-bottom:0;margin-bottom:0}.cat-mega-title{min-height:44px;padding:8px 9px}}"
+    + "@media(max-width:380px){.cat-mega-main,.cat-mega-right h3,.cat-mega-title,.cat-mega-group-head,.cat-mega-sub,.cat-mega-foot button{font-size:13px}.cat-mega-main{padding:8px}.cat-mega-hint{font-size:12.5px}}"
+    + ".cat-mega-main,.cat-mega-right h3,.cat-mega-title,.cat-mega-group-head,.cat-mega-sub,.cat-mega-foot button{font-family:inherit!important;font-size:14px!important;line-height:1.3!important}"
+    + ".cat-mega-main{font-weight:700!important}.cat-mega-right h3,.cat-mega-title,.cat-mega-group-head{font-weight:800!important;color:#176b3a}.cat-mega-sub{font-weight:500!important}.cat-mega-sub.active{font-weight:700!important}.cat-mega-foot button{font-weight:700!important}"
+    + "@media(max-width:380px){.cat-mega-main,.cat-mega-right h3,.cat-mega-title,.cat-mega-group-head,.cat-mega-sub,.cat-mega-foot button{font-size:13px!important}}";
 
   function buildTree(cats) {
     var groups = {};
@@ -196,61 +201,76 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
         return;
       }
       if (!tree.some(function (g) { return g.main === activeMain; })) activeMain = tree[0].main;
-      var group = tree.filter(function (g) { return g.main === activeMain; })[0] || tree[0];
-      var subsWithParent = group.items.filter(function (x) { return catParts(x.name).length > 1; });
-      var subsRaw = subsWithParent.length ? subsWithParent : group.items;
-      /* Csoportosítás a középső szint szerint (Ádám, 2027-01-01):
-         a középső kategória fejléc (kattintva az egész ág termékeit
-         mutatja), alatta az alkategóriák. */
-      var subLabelOf = function (x) { return catParts(x.name).slice(2).map(conv).join(" \u203a "); };
-      var groupsMap = {};
-      subsRaw.forEach(function (x) {
-        var parts = catParts(x.name);
-        var mid = parts[1] || parts[0] || "";
-        var key = mid.toLocaleLowerCase("hu");
-        if (!groupsMap[key]) groupsMap[key] = { mid: mid, head: null, subs: [] };
-        if (parts.length <= 2) groupsMap[key].head = x;
-        else groupsMap[key].subs.push(x);
-      });
-      var megaGroups = Object.keys(groupsMap).map(function (key) {
-        var g = groupsMap[key];
-        g.subs.sort(function (a, b) {
-          return subLabelOf(a).localeCompare(subLabelOf(b), en ? "en" : "hu", { sensitivity: "base" });
+      var activeGroup = tree.filter(function (g) { return g.main === activeMain; })[0] || tree[0];
+      function megaGroupsFor(group) {
+        var subsWithParent = group.items.filter(function (x) { return catParts(x.name).length > 1; });
+        var subsRaw = subsWithParent.length ? subsWithParent : group.items;
+        /* Csoportosítás a középső szint szerint (Ádám, 2027-01-01):
+           a középső kategória fejléc (kattintva az egész ág termékeit
+           mutatja), alatta az alkategóriák. */
+        var subLabelOf = function (x) { return catParts(x.name).slice(2).map(conv).join(" \u203a "); };
+        var groupsMap = {};
+        subsRaw.forEach(function (x) {
+          var parts = catParts(x.name);
+          var mid = parts[1] || parts[0] || "";
+          var key = mid.toLocaleLowerCase("hu");
+          if (!groupsMap[key]) groupsMap[key] = { mid: mid, head: null, subs: [] };
+          if (parts.length <= 2) groupsMap[key].head = x;
+          else groupsMap[key].subs.push(x);
         });
-        return g;
-      }).sort(function (a, b) {
-        if (a.mid.indexOf("Összes") === 0) return -1;
-        if (b.mid.indexOf("Összes") === 0) return 1;
-        return conv(a.mid).localeCompare(conv(b.mid), en ? "en" : "hu", { sensitivity: "base" });
-      });
+        return Object.keys(groupsMap).map(function (key) {
+          var g = groupsMap[key];
+          g.subs.sort(function (a, b) {
+            return subLabelOf(a).localeCompare(subLabelOf(b), en ? "en" : "hu", { sensitivity: "base" });
+          });
+          return g;
+        }).sort(function (a, b) {
+          if (a.mid.indexOf("Összes") === 0) return -1;
+          if (b.mid.indexOf("Összes") === 0) return 1;
+          return conv(a.mid).localeCompare(conv(b.mid), en ? "en" : "hu", { sensitivity: "base" });
+        });
+      }
       var left = '<div class="cat-mega-left">' + tree.map(function (g) {
-        return '<button type="button" class="cat-mega-main' + (g.main === group.main ? " active" : "")
-          + '" data-cat-mega-main="' + esc(g.main) + '">' + icon(g.main)
+        return '<button type="button" class="cat-mega-main' + (g.main === activeGroup.main ? " active" : "")
+          + '" data-cat-mega-main="' + esc(g.main) + '" title="' + esc(mainLabel(g.main)) + '">' + icon(g.main)
           + "<span>" + esc(mainLabel(g.main)) + '</span><span class="cat-mega-count">'
           + (g.items.filter(function (x) { return catParts(x.name).length > 1; }).length || g.items.length)
           + "</span></button>";
       }).join("") + "</div>";
-      var right = '<div class="cat-mega-right"><h3>' + esc(mainLabel(group.main)) + "</h3>"
-        + (megaGroups.length
-          ? '<p class="cat-mega-hint">' + (en ? "Choose a category (A–Z):" : "Válassz kategóriát (ABC sorrendben):") + '</p><div class="cat-mega-subs">'
-            + megaGroups.map(function (g) {
-                /* Fejléc mindig kattintható (Ádám, 2027-01-01): ha nincs
-                   saját kategóriasora, az ág útvonala visz a termékekhez. */
-                var headValue = g.head ? g.head.slug : "path:" + group.main + ">" + g.mid;
-                var headTitle = g.head ? catParts(g.head.name).map(conv).join(" \u203a ")
-                  : [group.main, g.mid].map(conv).join(" \u203a ");
-                var head = '<button type="button" class="cat-mega-group-head" data-cat-mega-cat="' + esc(headValue)
-                  + '" title="' + esc(headTitle) + '">' + esc(conv(g.mid)) + "</button>";
-                return '<div class="cat-mega-group">' + head
-                  + g.subs.map(function (x) {
-                      return '<button type="button" class="cat-mega-sub" data-cat-mega-cat="' + esc(x.slug)
-                        + '" title="' + esc(catParts(x.name).map(conv).join(" \u203a ")) + '">' + esc(subLabelOf(x)) + "</button>";
-                    }).join("") + "</div>";
-              }).join("") + "</div>"
-          : "")
-        + '<div class="cat-mega-foot"><button type="button" data-cat-mega-view="' + esc(group.main) + '">'
-        + (en ? "View category →" : "Kategória megtekintése →") + "</button>"
-        + '<button type="button" class="cat-mega-all" data-cat-mega-all>'
+      /* Minden fő kategória saját szakaszt kap: desktopon az aktív látszik
+         (hoverre/fókuszra vált), mobilon mind egymás alatt görgethető.
+         A fő kategória neve és címe is külön aloldalra visz (Ádám, 2027-01-01). */
+      var sections = tree.map(function (group) {
+        var megaGroups = megaGroupsFor(group);
+        var active = group.main === activeGroup.main;
+        var subLabelOf = function (x) { return catParts(x.name).slice(2).map(conv).join(" \u203a "); };
+        return '<section class="cat-mega-section' + (active ? " active" : "") + '">'
+          + '<h3><button type="button" class="cat-mega-title" data-cat-mega-view="' + esc(group.main) + '">'
+          + esc(mainLabel(group.main)) + "</button></h3>"
+          + (active && megaGroups.length
+            ? '<p class="cat-mega-hint">' + (en ? "Choose a category (A–Z):" : "Válassz kategóriát (ABC sorrendben):") + "</p>"
+            : "")
+          + (megaGroups.length
+            ? '<div class="cat-mega-subs">'
+              + megaGroups.map(function (g) {
+                  /* Fejléc mindig kattintható (Ádám, 2027-01-01): ha nincs
+                     saját kategóriasora, az ág útvonala visz a termékekhez. */
+                  var headValue = g.head ? g.head.slug : "path:" + group.main + ">" + g.mid;
+                  var headTitle = g.head ? catParts(g.head.name).map(conv).join(" \u203a ")
+                    : [group.main, g.mid].map(conv).join(" \u203a ");
+                  var head = '<button type="button" class="cat-mega-group-head" data-cat-mega-cat="' + esc(headValue)
+                    + '" title="' + esc(headTitle) + '">' + esc(conv(g.mid)) + "</button>";
+                  return '<div class="cat-mega-group">' + head
+                    + g.subs.map(function (x) {
+                        return '<button type="button" class="cat-mega-sub" data-cat-mega-cat="' + esc(x.slug)
+                          + '" title="' + esc(catParts(x.name).map(conv).join(" \u203a ")) + '">' + esc(subLabelOf(x)) + "</button>";
+                      }).join("") + "</div>";
+                }).join("") + "</div>"
+            : "")
+          + "</section>";
+      }).join("");
+      var right = '<div class="cat-mega-right">' + sections
+        + '<div class="cat-mega-foot"><button type="button" class="cat-mega-all" data-cat-mega-all>'
         + (en ? "View all →" : "Összes megtekintése →") + "</button></div></div>";
       panel.innerHTML = left + right;
     }
@@ -304,6 +324,10 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       var m = e.target.closest("[data-cat-mega-main]");
       if (m && m.dataset.catMegaMain !== activeMain) { activeMain = m.dataset.catMegaMain; render(); }
     });
+    panel.addEventListener("focusin", function (e) {
+      var m = e.target.closest("[data-cat-mega-main]");
+      if (m && m.dataset.catMegaMain !== activeMain) { activeMain = m.dataset.catMegaMain; render(); }
+    });
     panel.addEventListener("click", function (e) {
       var sub = e.target.closest("[data-cat-mega-cat]");
       if (sub) return select(sub.dataset.catMegaCat);
@@ -311,7 +335,8 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       if (view) return select("main:" + view.dataset.catMegaView);
       if (e.target.closest("[data-cat-mega-all]")) return select("");
       var m = e.target.closest("[data-cat-mega-main]");
-      if (m) { activeMain = m.dataset.catMegaMain; render(); }
+      /* A fő kategória is külön aloldalra visz (Ádám, 2027-01-01). */
+      if (m) return select("main:" + m.dataset.catMegaMain);
     });
     document.addEventListener("click", function (e) {
       if (open && !wrap.contains(e.target) && !panel.contains(e.target)) {
