@@ -1466,6 +1466,7 @@ function productInCategory(p,k){
  if(activeGoal){const g=GOALS.find(x=>x.id===activeGoal);if(g)return productInGoal(p,g)}
  if(!k)return true;
  if(k.startsWith("main:"))return (p.shop_categories||[]).some(x=>catMain(x.name)===k.slice(5));
+ if(k.startsWith("path:")){const key=catPathKey(catParts(k.slice(5)));return (p.shop_categories||[]).some(x=>{const xk=catPathKey(catParts(x.name));return xk===key||xk.startsWith(key+">")})}
  /* Szülőkategória az alkategóriák termékeit is mutatja (Ádám, 2027-01-01) */
  let rec=null;for(const g of categoryTree){rec=g.items.find(x=>x.slug===k);if(rec)break}
  if(!rec)return (p.shop_categories||[]).some(x=>x.slug===k);
@@ -1511,7 +1512,11 @@ function renderMegaMenu(){
  const left='<div class="mega-left">'+menuTree.map(g=>'<button type="button" class="mega-main'+(g.main===group.main?' active':'')+'" data-mega-main="'+esc(g.main)+'" aria-current="'+(g.main===group.main)+'">'+megaIcon(g.main)+'<span>'+esc(catMainLabel(g.main))+'</span><span class="mega-count">'+(g.items.filter(x=>catParts(x.name).length>1).length||g.items.length)+'</span></button>').join("")+'</div>';
  const right='<div class="mega-right"><h3>'+esc(catMainLabel(group.main))+'</h3>'+
   (megaGroups.length?'<p class="mega-hint">'+(en?"Choose a category (A–Z):":"Válassz kategóriát (ABC sorrendben):")+'</p><div class="mega-subs">'+megaGroups.map(g=>{
-   const head=g.head?'<button type="button" class="mega-group-head'+(g.head.slug===sel?' active':'')+'" data-mega-cat="'+esc(g.head.slug)+'" title="'+esc(catLabel(g.head.name))+'">'+esc(convSeg(g.mid))+'</button>':'<div class="mega-group-head">'+esc(convSeg(g.mid))+'</div>';
+   /* Fejléc mindig kattintható (Ádám, 2027-01-01): saját kategóriasor
+      híján az ág útvonala visz a termékekhez. */
+   const headValue=g.head?g.head.slug:"path:"+group.main+">"+g.mid;
+   const headTitle=g.head?catLabel(g.head.name):[group.main,g.mid].map(convSeg).join(" \u203a ");
+   const head='<button type="button" class="mega-group-head'+(headValue===sel?' active':'')+'" data-mega-cat="'+esc(headValue)+'" title="'+esc(headTitle)+'">'+esc(convSeg(g.mid))+'</button>';
    return '<div class="mega-group">'+head+g.subs.map(x=>'<button type="button" class="mega-sub'+(x.slug===sel?' active':'')+'" data-mega-cat="'+esc(x.slug)+'" title="'+esc(catLabel(x.name))+'">'+esc(subLabelOf(x))+'</button>').join("")+'</div>';
   }).join("")+'</div>':'')+
   '<div class="mega-foot"><button type="button" data-mega-view="'+esc(group.main)+'">'+(en?"View category →":"Kategória megtekintése →")+'</button>'+

@@ -221,10 +221,13 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
         + (megaGroups.length
           ? '<p class="cat-mega-hint">' + (en ? "Choose a category (A–Z):" : "Válassz kategóriát (ABC sorrendben):") + '</p><div class="cat-mega-subs">'
             + megaGroups.map(function (g) {
-                var head = g.head
-                  ? '<button type="button" class="cat-mega-group-head" data-cat-mega-cat="' + esc(g.head.slug)
-                    + '" title="' + esc(catParts(g.head.name).map(conv).join(" \u203a ")) + '">' + esc(conv(g.mid)) + "</button>"
-                  : '<div class="cat-mega-group-head">' + esc(conv(g.mid)) + "</div>";
+                /* Fejléc mindig kattintható (Ádám, 2027-01-01): ha nincs
+                   saját kategóriasora, az ág útvonala visz a termékekhez. */
+                var headValue = g.head ? g.head.slug : "path:" + group.main + ">" + g.mid;
+                var headTitle = g.head ? catParts(g.head.name).map(conv).join(" \u203a ")
+                  : [group.main, g.mid].map(conv).join(" \u203a ");
+                var head = '<button type="button" class="cat-mega-group-head" data-cat-mega-cat="' + esc(headValue)
+                  + '" title="' + esc(headTitle) + '">' + esc(conv(g.mid)) + "</button>";
                 return '<div class="cat-mega-group">' + head
                   + g.subs.map(function (x) {
                       return '<button type="button" class="cat-mega-sub" data-cat-mega-cat="' + esc(x.slug)
