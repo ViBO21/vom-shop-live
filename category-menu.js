@@ -67,6 +67,8 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     + ".cat-mega-main.active{background:#eaf6ee;color:#176b3a}"
     + ".cat-mega-main.active svg{stroke:#176b3a}"
     + ".cat-mega-main .cat-mega-count{margin-left:auto;font-size:12px;font-weight:600;color:#8aa291}"
+    + ".cat-mega-label{min-width:0;overflow-wrap:break-word}"
+    + ".cat-mega-sub-count{margin-left:auto;padding-left:10px;font-size:12px;font-weight:600;color:#8aa291;flex:0 0 auto}"
     + ".cat-mega-right{padding:20px 26px 14px;overflow-y:auto;min-height:0;background:linear-gradient(180deg,#fbfdfb,#f5f9f6);display:flex;flex-direction:column}"
     + ".cat-mega-right h3,.cat-mega-title{margin:0 0 2px;font-size:14px;font-weight:800;line-height:1.3;color:#176b3a}"
     + ".cat-mega-hint{margin:0 0 10px;font-size:13px;font-weight:500;line-height:1.35;color:#7d8f83}"
@@ -128,6 +130,98 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     });
   }
 
+
+  /* Darabszámok az alkategóriák mellett (Ádám, 2027-01-01): ág-összesítve,
+     a termekek.html szűrőjével egyezően. A gyerektermékeknél a leírás is
+     számít, ezért azokhoz külön, szűrt lekérdezés megy. */
+  var KIDS_NAME = /gyerek|gyermek|kisgyerek|baba|baby|\bkids?\b|\bchildren\b|naturkind/i;
+  var KIDS_DESC = /(gyerekeknek|gyermekeknek|kisgyerekeknek|gyereknek|gyermeknek|babáknak|csecsemőknek|gyerekek számára|gyermekek számára|tinédzsereknek|tinédzserek számára|tinédzserek és|iskolás|gimnazistáknak|for children|for kids|children's|(?:^|[^\d])[2-9]\s*éves kor alatt|(?:^|[^\d])(?:[3-9]|1[0-5])\+\s*éves|(?:^|[^\d])(?:[3-9]|1[0-5])\s*éves kortól|(?:^|[^\d])(?:[3-9]|1[0-2])\s*[-–]\s*\d+\s*éves)/i;
+  var KIDS_NEG = /(nem ajánlott|nem javasolt|not recommended|elérhetetlen|elzárva|távol|csak felnőttek|ajánljuk még|változatát ajánljuk|gyermekorvossal|mielőtt|gyermekeknek válaszd|gyermekeknek, illetve|gyerekeknek, illetve)/i;
+  function isKidsProduct(p) {
+    var base = [p.name, p.variant || "", p.brand || "", p.supplier_category || ""]
+      .concat((p.shop_categories || []).map(function (x) { return x.name; })).join(" ");
+    if (KIDS_NAME.test(base)) return true;
+    if (/nőknek|férfiaknak|nőiesség|szenior|50\+/i.test(p.name || "")) return false;
+    var desc = String(p.description || "").replace(/<[^>]+>/g, " ");
+    return desc.split(/[.!?\n\r]+/).some(function (s) { return KIDS_DESC.test(s) && !KIDS_NEG.test(s); });
+  }
+  var pathKey = function (parts) {
+    return parts.map(function (x) { return x.trim().toLocaleLowerCase("hu"); }).join(">");
+  };
+  var COUNTS_CACHE_KEY = "vom_category_counts_v1";
+  function loadCounts(cats) {
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(COUNTS_CACHE_KEY) || "null");
+      if (cached && Date.now() - cached.at < 10 * 60 * 1000 && cached.counts) {
+        return Promise.resolve(cached.counts);
+      }
+    } catch (e) { /* cache nélkül megy tovább */ }
+    var headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
+    var base = SUPABASE_URL + "/rest/v1/shop_products?organization_id=eq." + encodeURIComponent(ORG_ID)
+      + "&active=eq.true&catalog_status=eq.ready&order=name";
+    var liteUrl = base + "&select=id,supplier,name,brand,variant,supplier_category,"
+      + "shop_categories:shop_product_categories(category:shop_categories(slug,name))";
+    function fetchPaged(url) {
+      function page(from) {
+        return fetch(url, { headers: Object.assign({ Range: from + "-" + (from + 999) }, headers) })
+          .then(function (r) {
+            if (!r.ok && r.status !== 206) throw new Error("counts fetch " + r.status);
+            return r.json();
+          })
+          .then(function (rows) {
+            return rows.length === 1000
+              ? page(from + 1000).then(function (rest) { return rows.concat(rest); })
+              : rows;
+          });
+      }
+      return page(0);
+    }
+    var kidsPats = ["gyerekeknek", "gyermekeknek", "kisgyerekeknek", "gyereknek", "gyermeknek",
+      "babáknak", "csecsemőknek", "gyerekek számára", "gyermekek számára", "tinédzsereknek",
+      "tinédzserek számára", "tinédzserek és", "iskolás", "gimnazistáknak", "for children", "for kids",
+      "éves kor", "éves kortól"];
+    var kidsUrl = base + "&select=id,description&or=("
+      + kidsPats.map(function (p) { return "description.ilike.*" + encodeURIComponent(p) + "*"; }).join(",")
+      + ")";
+    return Promise.all([fetchPaged(liteUrl), fetchPaged(kidsUrl).catch(function () { return []; })])
+      .then(function (res) {
+        var descById = {};
+        res[1].forEach(function (r) { descById[r.id] = r.description; });
+        var slugByPath = {};
+        (cats || []).forEach(function (c) { slugByPath[pathKey(catParts(c.name))] = c.slug; });
+        var bySlug = {}, byPath = {}, byMain = {}, kids = 0, seen = {};
+        res[0].forEach(function (p) {
+          var key = [p.supplier, p.name, p.brand || "", p.variant || ""].join("|");
+          if (seen[key]) return;
+          seen[key] = true;
+          p.shop_categories = (p.shop_categories || [])
+            .map(function (y) { return y.category || y; }).filter(Boolean);
+          if (descById[p.id]) p.description = descById[p.id];
+          var seenSlug = {}, seenPath = {}, seenMain = {};
+          p.shop_categories.forEach(function (c) {
+            var parts = catParts(c.name);
+            if (!parts.length) return;
+            seenMain[parts[0]] = true;
+            for (var i = 1; i <= parts.length; i++) {
+              var pk = pathKey(parts.slice(0, i));
+              seenPath[pk] = true;
+              if (i >= 2 && slugByPath[pk]) seenSlug[slugByPath[pk]] = true;
+            }
+            if (c.slug) seenSlug[c.slug] = true;
+          });
+          Object.keys(seenSlug).forEach(function (s) { bySlug[s] = (bySlug[s] || 0) + 1; });
+          Object.keys(seenPath).forEach(function (s) { byPath[s] = (byPath[s] || 0) + 1; });
+          Object.keys(seenMain).forEach(function (s) { byMain[s] = (byMain[s] || 0) + 1; });
+          if (isKidsProduct(p)) kids++;
+        });
+        var counts = { bySlug: bySlug, byPath: byPath, byMain: byMain, kids: kids };
+        try {
+          sessionStorage.setItem(COUNTS_CACHE_KEY, JSON.stringify({ at: Date.now(), counts: counts }));
+        } catch (e) { /* nem baj */ }
+        return counts;
+      });
+  }
+
   function loadCategories() {
     try {
       var cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
@@ -182,7 +276,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     document.body.appendChild(panel);
     old.replaceWith(wrap);
 
-    var open = false, tree = null, loading = null, activeMain = "";
+    var open = false, tree = null, loading = null, activeMain = "", counts = null;
 
     function btnLabel() {
       var span = btn.querySelector("span");
@@ -230,11 +324,29 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
           return conv(a.mid).localeCompare(conv(b.mid), en ? "en" : "hu", { sensitivity: "base" });
         });
       }
+      var countOf = function (value) {
+        if (!counts) return null;
+        if (value === "main:Gyerekeknek") return counts.kids;
+        if (value.indexOf("path:") === 0) return counts.byPath[pathKey(catParts(value.slice(5)))] || 0;
+        if (value.indexOf("main:") === 0) return counts.byMain[value.slice(5)] || 0;
+        return counts.bySlug[value] || 0;
+      };
+      var countSpan = function (value) {
+        var n = countOf(value);
+        return n === null ? "" : '<span class="cat-mega-sub-count">' + n + "</span>";
+      };
+      var countTitle = function (value) {
+        var n = countOf(value);
+        return n === null ? "" : " – " + n + (en ? " products" : " termék");
+      };
       var left = '<div class="cat-mega-left">' + tree.map(function (g) {
+        var mainCount = countOf("main:" + g.main);
         return '<button type="button" class="cat-mega-main' + (g.main === activeGroup.main ? " active" : "")
-          + '" data-cat-mega-main="' + esc(g.main) + '" title="' + esc(mainLabel(g.main)) + '">' + icon(g.main)
+          + '" data-cat-mega-main="' + esc(g.main) + '" title="' + esc(mainLabel(g.main) + countTitle("main:" + g.main)) + '">' + icon(g.main)
           + "<span>" + esc(mainLabel(g.main)) + '</span><span class="cat-mega-count">'
-          + (g.items.filter(function (x) { return catParts(x.name).length > 1; }).length || g.items.length)
+          + (mainCount === null
+            ? (g.items.filter(function (x) { return catParts(x.name).length > 1; }).length || g.items.length)
+            : mainCount)
           + "</span></button>";
       }).join("") + "</div>";
       /* Minden fő kategória saját szakaszt kap: desktopon az aktív látszik
@@ -245,8 +357,10 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
         var active = group.main === activeGroup.main;
         var subLabelOf = function (x) { return catParts(x.name).slice(2).map(conv).join(" \u203a "); };
         return '<section class="cat-mega-section' + (active ? " active" : "") + '">'
-          + '<h3><button type="button" class="cat-mega-title" data-cat-mega-view="' + esc(group.main) + '">'
-          + esc(mainLabel(group.main)) + "</button></h3>"
+          + '<h3><button type="button" class="cat-mega-title" data-cat-mega-view="' + esc(group.main)
+          + '" title="' + esc(mainLabel(group.main) + countTitle("main:" + group.main)) + '">'
+          + '<span class="cat-mega-label">' + esc(mainLabel(group.main)) + "</span>"
+          + countSpan("main:" + group.main) + "</button></h3>"
           + (active && megaGroups.length
             ? '<p class="cat-mega-hint">' + (en ? "Choose a category (A–Z):" : "Válassz kategóriát (ABC sorrendben):") + "</p>"
             : "")
@@ -259,11 +373,14 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
                   var headTitle = g.head ? catParts(g.head.name).map(conv).join(" \u203a ")
                     : [group.main, g.mid].map(conv).join(" \u203a ");
                   var head = '<button type="button" class="cat-mega-group-head" data-cat-mega-cat="' + esc(headValue)
-                    + '" title="' + esc(headTitle) + '">' + esc(conv(g.mid)) + "</button>";
+                    + '" title="' + esc(headTitle + countTitle(headValue)) + '"><span class="cat-mega-label">'
+                    + esc(conv(g.mid)) + "</span>" + countSpan(headValue) + "</button>";
                   return '<div class="cat-mega-group">' + head
                     + g.subs.map(function (x) {
                         return '<button type="button" class="cat-mega-sub" data-cat-mega-cat="' + esc(x.slug)
-                          + '" title="' + esc(catParts(x.name).map(conv).join(" \u203a ")) + '">' + esc(subLabelOf(x)) + "</button>";
+                          + '" title="' + esc(catParts(x.name).map(conv).join(" \u203a ") + countTitle(x.slug))
+                          + '"><span class="cat-mega-label">' + esc(subLabelOf(x)) + "</span>"
+                          + countSpan(x.slug) + "</button>";
                       }).join("") + "</div>";
                 }).join("") + "</div>"
             : "")
@@ -293,16 +410,7 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
         closeBrand();
         position();
         render();
-        if (!tree && !loading) {
-          loading = loadCategories().then(function (cats) {
-            tree = buildTree(cats);
-            if (open) render();
-          }).catch(function () {
-            loading = null;
-            tree = [];
-            if (open) render();
-          });
-        }
+        if (!tree && !loading) ensureLoaded();
       }
       panel.hidden = !open;
       panel.style.display = open ? "grid" : "none";
@@ -358,8 +466,23 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     new MutationObserver(function () { btnLabel(); if (open) render(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
+    function ensureLoaded() {
+      loading = loadCategories().then(function (cats) {
+        tree = buildTree(cats);
+        if (open) render();
+        return loadCounts(cats).then(function (c) {
+          counts = c;
+          if (open) render();
+        }).catch(function () { /* darabszám nélkül is működik a menü */ });
+      }).catch(function () {
+        loading = null;
+        tree = [];
+        if (open) render();
+      });
+    }
+
     btnLabel();
-    loading = loadCategories().then(function (cats) { tree = buildTree(cats); }).catch(function () { loading = null; });
+    ensureLoaded();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
