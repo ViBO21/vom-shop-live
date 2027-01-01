@@ -129,7 +129,7 @@ function inject() {
     + '<button id="vomChatClose" type="button" aria-label="Bezárás">×</button></div>'
     + '<div id="vomChatMessages"><div class="vom-chat-message bot" id="vomChatGreeting"></div></div>'
     + '<div class="vom-chat-actions">'
-    + '<a class="vom-chat-messenger" id="vomChatMessenger" href="https://m.me/nemes.adam.9" target="_blank" rel="noopener noreferrer">💬 Üzenet Ádámnak Messengerben</a>'
+    + '<a class="vom-chat-messenger" id="vomChatMessenger" href="https://www.messenger.com/t/1059830291" target="_blank" rel="noopener noreferrer">💬 Üzenet Ádámnak Messengerben</a>'
     + '<form id="vomChatForm"><input id="vomChatInput" placeholder="Írd be a kérdésed…" autocomplete="off" required>'
     + '<button type="submit" id="vomChatSend">Küldés</button></form>'
     + '<p class="vom-chat-footnote" id="vomChatFootnote"></p>'
@@ -481,7 +481,7 @@ $("vomChatClose").addEventListener("click",()=>{$("vomChatPanel").classList.remo
 $("vomChatClear")?.addEventListener("click",()=>{chatHistory=[];lastChatProducts=[];try{localStorage.removeItem(CHAT_MEMORY_KEY)}catch{}$("vomChatMessages").innerHTML='<div class="vom-chat-message bot" id="vomChatGreeting"></div>';applyLang()});
 window.addEventListener("beforeunload",saveChatMemory);
 function chatShowContactLink(restore=false){
- const box=$("vomChatMessages"),link=document.createElement("a");link.href="https://m.me/nemes.adam.9";link.target="_blank";link.rel="noopener noreferrer";link.className="vom-chat-contact-link";link.textContent=T("Üzenet küldése Ádámnak Messengerben","Send Ádám a message on Messenger");box.appendChild(link);box.scrollTop=box.scrollHeight;
+ const box=$("vomChatMessages"),link=document.createElement("a");link.href="https://www.messenger.com/t/1059830291";link.target="_blank";link.rel="noopener noreferrer";link.className="vom-chat-contact-link";link.textContent=T("Üzenet küldése Ádámnak Messengerben","Send Ádám a message on Messenger");box.appendChild(link);box.scrollTop=box.scrollHeight;
  if(!restore){chatHistory.push({type:"contact"});saveChatMemory()}
 }
 function chatAsk(q){chatSay(q,"user");const result=chatAnswer(q);if(result.type==="products"){chatRenderProducts(result.products,result.matched,false,false,result.intro)}else if(result.type==="recommendation"){chatSay(result.text,"bot");chatRenderProducts(result.products||[result.product],["az előző keresésed találatai közül"],true)}else if(result.type==="contact"){chatSay(result.text);chatShowContactLink()}else{chatSay(result.text,"bot")}}

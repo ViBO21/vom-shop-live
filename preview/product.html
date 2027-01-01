@@ -300,7 +300,7 @@ $("vomProductChatForm").addEventListener("submit",async e=>{
  e.preventDefault();const q=$("vomProductChatInput").value.trim();if(!q)return;$("vomProductChatInput").value="";productChatSay(q);
  const normalized=q.toLocaleLowerCase("hu").replace(/[áàâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[íìîï]/g,"i").replace(/[óòôöő]/g,"o").replace(/[úùûüű]/g,"u").trim();
  if(/(^|\\s)(adam|adammal|adamnak)(\\s|$)/.test(normalized)||/^(vele|emberrel|szemelyes segitseg)$/.test(normalized)){
-  productChatSay("Rendben! Itt tudsz közvetlenül üzenetet küldeni Ádámnak Messengerben:");const a=document.createElement("a");a.className="vom-product-chat-link";a.href="https://m.me/nemes.adam.9";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Üzenet küldése Ádámnak Messengerben";productChatMessages.appendChild(a);productChatMessages.scrollTop=productChatMessages.scrollHeight;return;
+  productChatSay("Rendben! Itt tudsz közvetlenül üzenetet küldeni Ádámnak Messengerben:");const a=document.createElement("a");a.className="vom-product-chat-link";a.href="https://www.messenger.com/t/1059830291";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Üzenet küldése Ádámnak Messengerben";productChatMessages.appendChild(a);productChatMessages.scrollTop=productChatMessages.scrollHeight;return;
  }
  try{
   if(!productChatCache.items)productChatCache.items=await rest("shop_products?organization_id=eq.c5540e5b-5012-4316-aee1-cf43b18841c1&select=id,name,brand,description,customer_price,customer_currency&active=eq.true&catalog_status=eq.ready&order=name.asc&limit=2000");
