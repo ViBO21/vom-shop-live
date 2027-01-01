@@ -87,7 +87,8 @@ var css = ""
 + " #vomChatForm button{font-size:14px;min-width:76px}"
 + " .vom-chat-message{max-width:92%}.vom-chat-card{width:100%;max-width:100%}"
 + "}"
-+ "@media(prefers-reduced-motion:reduce){#vomChatLauncher{transition:none}}";
++ "@media(max-width:480px){.vom-chat-head{flex-wrap:wrap}.vom-chat-head>div{min-width:0;flex:1}.vom-chat-clear{min-height:44px}.vom-chat-message,.vom-chat-card-name,.vom-chat-card-meta{overflow-wrap:anywhere}.vom-chat-card-actions a,.vom-chat-card-actions button{min-height:44px}}"
+ + "@media(prefers-reduced-motion:reduce){#vomChatLauncher{transition:none}}";
 
 function greeting() {
   return T("Szia! Miben segíthetek? Kérdezhetsz termékekről, márkákról vagy kategóriákról. Ádámnak az alábbi Messenger gombbal tudsz írni.",
