@@ -1375,7 +1375,7 @@ function renderMegaMenu(){
 }
 function setMegaOpen(open){
  megaOpen=open;const panel=$("megaMenu"),btn=$("megaBtn");if(!panel||!btn)return;
- if(open)renderMegaMenu();
+ if(open){document.dispatchEvent(new CustomEvent("vom-close-brand-menu"));renderMegaMenu()}
  panel.hidden=!open;btn.setAttribute("aria-expanded",String(open));
 }
 function megaSelect(value){
@@ -1386,7 +1386,10 @@ function megaSelect(value){
 }
 (function bindMegaMenu(){
  const wrap=$("megaWrap"),btn=$("megaBtn"),panel=$("megaMenu");if(!wrap||!btn||!panel)return;
+ /* Panel a bodyba (portal): iOS-en a görgetheto menusor levaghatja a fixed panelt. */
+ document.body.appendChild(panel);
  btn.addEventListener("click",()=>setMegaOpen(!megaOpen));
+ document.addEventListener("vom-close-category-menu",()=>{if(megaOpen)setMegaOpen(false)});
  /* Mega menü csak kattintásra nyílik (Ádám, 2026-12-31) */
  panel.addEventListener("mouseover",e=>{const m=e.target.closest("[data-mega-main]");if(m&&m.dataset.megaMain!==megaMain){megaMain=m.dataset.megaMain;renderMegaMenu()}});
  panel.addEventListener("click",e=>{
@@ -1395,7 +1398,7 @@ function megaSelect(value){
   if(e.target.closest("[data-mega-all]"))return megaSelect("");
   const m=e.target.closest("[data-mega-main]");if(m){megaMain=m.dataset.megaMain;renderMegaMenu()}
  });
- document.addEventListener("click",e=>{if(megaOpen&&!wrap.contains(e.target))setMegaOpen(false)});
+ document.addEventListener("click",e=>{if(megaOpen&&!wrap.contains(e.target)&&!panel.contains(e.target))setMegaOpen(false)});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&megaOpen){setMegaOpen(false);btn.focus()}});
  document.addEventListener("click",e=>{if(e.target.closest("#vomLanguageSwitcher button"))setTimeout(()=>{if(megaOpen)renderMegaMenu()},0)});
 })();
@@ -2463,8 +2466,8 @@ body.cart-open header.top{display:none!important}
  show(1);
 })();
 </script>
-<script src="./account.js?v=mobil-20270101"></script><script src="./oauth.js?v=fiok-aloldal-20261231"></script><script src="./stock-alert.js?v=mobil-20270101"></script><script src="./abandoned-cart.js?v=elhagyott-kosar-20261229"></script><script src="./order-tracking.js?v=rendeleskovetes-20261229"></script><script src="./gift-cards.js?v=mobil-20270101"></script><script src="./subscriptions.js?v=mobil-20270101"></script><script src="./analytics.js?v=analytics-20261229"></script><script>/* vom-subpage-hash: menu links from subpages */(function(){var h=location.hash;if(h==="#ujdonsagok"){if(window.clearNavFilters){clearNavFilters();activeGoal="";var catEl=document.getElementById("category"),brandEl=document.getElementById("brand");if(catEl)catEl.value="";if(brandEl)brandEl.value="";if(window.renderCategoryChips)renderCategoryChips();}var sortEl=document.getElementById("sort");if(sortEl){sortEl.value="newest";sortEl.dispatchEvent(new Event("change",{bubbles:true}));}setTimeout(function(){if(window.scrollToProductList)scrollToProductList();else{var t=document.getElementById("termekek");if(t)t.scrollIntoView({behavior:"smooth"})}},600);}else if(h==="#rendeleskovetes"){setTimeout(function(){if(window.__vomOpenOrderTracking)window.__vomOpenOrderTracking();},400);}})();</script><script src="./brand-menu.js?v=mobil-20270101"></script><script>/* Mega menük váltása: az előző azonnal bezáródik, nincs átfedés (Ádám, 2026-12-31) */
-(()=>{const catWrap=document.getElementById("megaWrap"),catBtn=document.getElementById("megaBtn"),catPanel=document.getElementById("megaMenu"),brandWrap=document.querySelector(".brand-mega-wrap"),brandBtn=document.querySelector(".brand-mega-btn"),brandPanel=document.getElementById("brandMegaMenu");if(!catWrap||!catBtn||!catPanel||!brandWrap||!brandBtn||!brandPanel||typeof setMegaOpen!=="function")return;let syncing=false;function closeBrand(){if(syncing||brandPanel.hidden)return;syncing=true;brandBtn.click();syncing=false}function closeCat(){if(syncing||catPanel.hidden)return;syncing=true;setMegaOpen(false);syncing=false}brandBtn.addEventListener("click",()=>{if(!brandPanel.hidden)closeCat()});catBtn.addEventListener("click",()=>{if(!catPanel.hidden)closeBrand()});new MutationObserver(()=>{if(!brandPanel.hidden)closeCat()}).observe(brandPanel,{attributes:true,attributeFilter:["hidden"]});new MutationObserver(()=>{if(!catPanel.hidden)closeBrand()}).observe(catPanel,{attributes:true,attributeFilter:["hidden"]})})();</script><style id="vom-frontend-20261231-chat">
+<script src="./account.js?v=mobil-20270101"></script><script src="./oauth.js?v=fiok-aloldal-20261231"></script><script src="./stock-alert.js?v=mobil-20270101"></script><script src="./abandoned-cart.js?v=elhagyott-kosar-20261229"></script><script src="./order-tracking.js?v=rendeleskovetes-20261229"></script><script src="./gift-cards.js?v=mobil-20270101"></script><script src="./subscriptions.js?v=mobil-20270101"></script><script src="./analytics.js?v=analytics-20261229"></script><script>/* vom-subpage-hash: menu links from subpages */(function(){var h=location.hash;if(h==="#ujdonsagok"){if(window.clearNavFilters){clearNavFilters();activeGoal="";var catEl=document.getElementById("category"),brandEl=document.getElementById("brand");if(catEl)catEl.value="";if(brandEl)brandEl.value="";if(window.renderCategoryChips)renderCategoryChips();}var sortEl=document.getElementById("sort");if(sortEl){sortEl.value="newest";sortEl.dispatchEvent(new Event("change",{bubbles:true}));}setTimeout(function(){if(window.scrollToProductList)scrollToProductList();else{var t=document.getElementById("termekek");if(t)t.scrollIntoView({behavior:"smooth"})}},600);}else if(h==="#rendeleskovetes"){setTimeout(function(){if(window.__vomOpenOrderTracking)window.__vomOpenOrderTracking();},400);}})();</script><script src="./brand-menu.js?v=mega-mobil-20270101"></script><script>/* Mega menük váltása: az előző azonnal bezáródik, nincs átfedés (Ádám, 2026-12-31) */
+(()=>{const catWrap=document.getElementById("megaWrap"),catBtn=document.getElementById("megaBtn"),catPanel=document.getElementById("megaMenu"),brandWrap=document.querySelector(".brand-mega-wrap"),brandBtn=document.querySelector(".brand-mega-btn"),brandPanel=document.getElementById("brandMegaMenu");if(!catWrap||!catBtn||!catPanel||!brandWrap||!brandBtn||!brandPanel||typeof setMegaOpen!=="function")return;let syncing=false;function closeBrand(){if(syncing||brandPanel.hidden)return;syncing=true;document.dispatchEvent(new CustomEvent("vom-close-brand-menu"));syncing=false}function closeCat(){if(syncing||catPanel.hidden)return;syncing=true;setMegaOpen(false);syncing=false}brandBtn.addEventListener("click",()=>{if(!brandPanel.hidden)closeCat()});catBtn.addEventListener("click",()=>{if(!catPanel.hidden)closeBrand()});new MutationObserver(()=>{if(!brandPanel.hidden)closeCat()}).observe(brandPanel,{attributes:true,attributeFilter:["hidden"]});new MutationObserver(()=>{if(!catPanel.hidden)closeBrand()}).observe(catPanel,{attributes:true,attributeFilter:["hidden"]})})();</script><style id="vom-frontend-20261231-chat">
 /* Chatgomb dinamikus offset: compare-dock / cookie-banner fole kerul (JS allitja a valtozot) */
 :root{--vom-chat-bottom:22px}
 @media(max-width:850px){:root{--vom-chat-bottom:12px}}
