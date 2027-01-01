@@ -663,7 +663,7 @@ async function showSearchSuggestions(value){
 const headerSearch=$("headerSearch"),suggestions=$("searchSuggestions");
 headerSearch.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>showSearchSuggestions(headerSearch.value),140)});
 headerSearch.addEventListener("focus",()=>{if(headerSearch.value.trim().length>=2)showSearchSuggestions(headerSearch.value)});
-headerSearch.addEventListener("keydown",e=>{if(e.key==="Escape"){suggestions.hidden=true;return}if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(moveSearchSuggestion(e.key==="ArrowDown"?1:-1))e.preventDefault();return}if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!clickActiveSuggestion())location.href="./shop.html?search="+encodeURIComponent(headerSearch.value.trim())}});
+headerSearch.addEventListener("keydown",e=>{if(e.key==="Escape"){suggestions.hidden=true;return}if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(moveSearchSuggestion(e.key==="ArrowDown"?1:-1))e.preventDefault();return}if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!clickActiveSuggestion())location.href="./termekek.html?search="+encodeURIComponent(headerSearch.value.trim())}});
 suggestions.addEventListener("click",e=>{
  const productItem=e.target.closest("[data-suggestion-product]");
  if(productItem){location.href="./product.html?id="+encodeURIComponent(productItem.dataset.suggestionProduct);return}
@@ -671,7 +671,7 @@ suggestions.addEventListener("click",e=>{
  if(categoryItem){location.href="./termekek.html?category="+encodeURIComponent(categoryItem.dataset.suggestionCategory);return}
  const brandItem=e.target.closest("[data-suggestion-brand]");
  if(brandItem){location.href="./termekek.html?brand="+encodeURIComponent(brandItem.dataset.suggestionBrand);return}
- if(e.target.closest("[data-suggestion-all]"))location.href="./shop.html?search="+encodeURIComponent(headerSearch.value.trim());
+ if(e.target.closest("[data-suggestion-all]"))location.href="./termekek.html?search="+encodeURIComponent(headerSearch.value.trim());
 });
 document.addEventListener("click",e=>{if(!e.target.closest(".header-search"))suggestions.hidden=true});
 let descHuMap=null,descEnMap=null;const descLoad=lang=>{if(lang==="en"?!descEnMap:!descHuMap)return fetch("./descriptions-"+lang+".json?v=20261228").then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{if(lang==="en")descEnMap=m;else descHuMap=m;window.dispatchEvent(new CustomEvent("vom-language"))});return Promise.resolve()};const descHuReady=descLoad(localStorage.getItem("vom_shop_language_v2")==="en"?"en":"hu");window.addEventListener("vom-language",()=>descLoad(localStorage.getItem("vom_shop_language_v2")==="en"?"en":"hu"));
