@@ -773,6 +773,15 @@ footer.vom-footer{margin:44px 0 8px;padding:0;border-radius:22px;overflow:hidden
 .card .name,.card .brand-slot{text-align:left}
 </style>
 <style>
+/* Mega menu csoportok a középső szint szerint (Ádám, 2027-01-01) */
+.mega-group{break-inside:avoid;margin:0 0 10px}
+.mega-group-head{display:flex;align-items:center;width:100%;border:0;background:transparent;padding:5px 9px;font:800 13.5px inherit;line-height:1.25;color:#176b3a;cursor:pointer;text-align:left;border-radius:11px}
+button.mega-group-head:hover{background:#e9f5ec}
+.mega-group-head.active{background:#eaf6ee}
+.mega-group .mega-sub{padding-left:22px}
+@media(max-width:850px){#megaMenu .mega-group{margin-bottom:6px}#megaMenu .mega-group-head{min-height:44px;padding:8px 9px;font-size:14.5px}#megaMenu .mega-group .mega-sub{padding-left:24px}}
+</style>
+<style>
 /* Webshop homepage 2026-12-29: hero, benefits, featured, trust */
 .home-hero{position:relative;overflow:hidden;margin:14px 0 12px;border-radius:24px;background:linear-gradient(120deg,#0f3d24,#176b3a 55%,#2e9e5b);color:#fff;padding:28px 34px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:26px;align-items:center;box-shadow:0 18px 38px rgba(15,61,36,.22)}
 .home-hero::after{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.10)}
@@ -1266,9 +1275,18 @@ function catFilterGroups(){
 }
 function catCounts(){
  const bySlug=new Map(),byMain=new Map();
+ const byPath=new Map();
+ for(const g of categoryTree)for(const x of g.items)byPath.set(catPathKey(catParts(x.name)),x);
  for(const p of (typeof products!=="undefined"?products:[])){
-  const seenMain=new Set();
-  for(const c of (p.shop_categories||[])){bySlug.set(c.slug,(bySlug.get(c.slug)||0)+1);const m=catMain(c.name);if(!seenMain.has(m)){seenMain.add(m);byMain.set(m,(byMain.get(m)||0)+1)}}
+  const seenMain=new Set(),seenSlug=new Set();
+  for(const c of (p.shop_categories||[])){
+   if(c.slug)seenSlug.add(c.slug);
+   /* Őskategóriák is számolnak: a darabszám az egész ágra szól */
+   const parts=catParts(c.name);
+   for(let i=2;i<parts.length;i++){const anc=byPath.get(catPathKey(parts.slice(0,i)));if(anc&&anc.slug)seenSlug.add(anc.slug)}
+   const m=catMain(c.name);if(!seenMain.has(m)){seenMain.add(m);byMain.set(m,(byMain.get(m)||0)+1)}
+  }
+  for(const slug of seenSlug)bySlug.set(slug,(bySlug.get(slug)||0)+1);
  }
  return {bySlug,byMain};
 }
@@ -1372,11 +1390,16 @@ function renderCategoryChips(selected){
  if(activeGoal){const g=GOALS.find(x=>x.id===activeGoal);html+='<div class="cat-breadcrumb">'+esc(en?g.en:g.name)+' <button type="button" data-goal="">✕ '+(en?"Clear":"Szűrés törlése")+'</button></div>'}
  $("categoryChips").innerHTML=html;if(typeof renderMegaMenu==="function")renderMegaMenu();
 }
+const catPathKey=parts=>parts.map(x=>x.trim().toLocaleLowerCase("hu")).join(">");
 function productInCategory(p,k){
  if(activeGoal){const g=GOALS.find(x=>x.id===activeGoal);if(g)return productInGoal(p,g)}
  if(!k)return true;
  if(k.startsWith("main:"))return (p.shop_categories||[]).some(x=>catMain(x.name)===k.slice(5));
- return (p.shop_categories||[]).some(x=>x.slug===k);
+ /* Szülőkategória az alkategóriák termékeit is mutatja (Ádám, 2027-01-01) */
+ let rec=null;for(const g of categoryTree){rec=g.items.find(x=>x.slug===k);if(rec)break}
+ if(!rec)return (p.shop_categories||[]).some(x=>x.slug===k);
+ const recKey=catPathKey(catParts(rec.name));
+ return (p.shop_categories||[]).some(x=>x.slug===k||catPathKey(catParts(x.name)).startsWith(recKey+">"));
 }
 function categoryNames(p){return (p.shop_categories||[]).map(x=>catShortLabel(x.name))}
 function cardCategoryChips(p,selected){return (p.shop_categories||[]).slice(0,2).map(x=>{const label=catShortLabel(x.name);const filterable=x.slug&&categoryTree.some(g=>g.items.some(i=>i.slug===x.slug));if(!filterable)return '<span class="card-category">'+esc(label)+'</span>';const en=isEn();return '<button type="button" class="card-category'+(x.slug===selected?' active':'')+'" data-card-category="'+esc(x.slug)+'" title="'+esc((en?'Show products in this category: ':'Kategória termékei: ')+label)+'" aria-label="'+esc((en?'Show products in this category: ':'Kategória termékei: ')+label)+'">'+esc(label)+'</button>'}).join('')}
@@ -1405,13 +1428,21 @@ function renderMegaMenu(){
  const group=menuTree.find(g=>g.main===megaMain)||menuTree[0];
  const subsWithParent=group.items.filter(x=>catParts(x.name).length>1);
  const subsRaw=subsWithParent.length?subsWithParent:group.items;
- const shortOf=x=>catParts(x.name).slice(-1)[0].trim();
- const shortCounts={};subsRaw.forEach(x=>{const k=shortOf(x).toLocaleLowerCase("hu");shortCounts[k]=(shortCounts[k]||0)+1});
- const labelOf=x=>{const p=catParts(x.name);const last=p.slice(-1)[0].trim();const conv=en?catEn:catHu;return shortCounts[last.toLocaleLowerCase("hu")]>1&&p.length>2?conv(last)+" ("+conv(p[p.length-2].trim()).toLowerCase()+")":conv(last)};
- const subs=subsRaw.slice().sort((a,b)=>labelOf(a).localeCompare(labelOf(b),en?"en":"hu",{sensitivity:"base"}));
+ /* Csoportosítás a középső szint szerint (Ádám, 2027-01-01):
+    a középső kategória fejléc (kattintva az egész ág termékeit
+    mutatja), alatta az alkategóriák. */
+ const convSeg=en?catEn:catHu;
+ const subLabelOf=x=>catParts(x.name).slice(2).map(convSeg).join(" \u203a ");
+ const groupsMap=new Map();
+ subsRaw.forEach(x=>{const parts=catParts(x.name);const mid=parts[1]||parts[0]||"";const key=mid.toLocaleLowerCase("hu");if(!groupsMap.has(key))groupsMap.set(key,{mid,head:null,subs:[]});const g=groupsMap.get(key);if(parts.length<=2)g.head=x;else g.subs.push(x)});
+ const megaGroups=[...groupsMap.values()].map(g=>({mid:g.mid,head:g.head,subs:g.subs.slice().sort((a,b)=>subLabelOf(a).localeCompare(subLabelOf(b),en?"en":"hu",{sensitivity:"base"}))}))
+  .sort((a,b)=>convSeg(a.mid).localeCompare(convSeg(b.mid),en?"en":"hu",{sensitivity:"base"}));
  const left='<div class="mega-left">'+menuTree.map(g=>'<button type="button" class="mega-main'+(g.main===group.main?' active':'')+'" data-mega-main="'+esc(g.main)+'" aria-current="'+(g.main===group.main)+'">'+megaIcon(g.main)+'<span>'+esc(catMainLabel(g.main))+'</span><span class="mega-count">'+(g.items.filter(x=>catParts(x.name).length>1).length||g.items.length)+'</span></button>').join("")+'</div>';
  const right='<div class="mega-right"><h3>'+esc(catMainLabel(group.main))+'</h3>'+
-  (subs.length?'<p class="mega-hint">'+(en?"Choose a subcategory (A–Z):":"Válassz alkategóriát (ABC sorrendben):")+'</p><div class="mega-subs">'+subs.map(x=>'<button type="button" class="mega-sub'+(x.slug===sel?' active':'')+'" data-mega-cat="'+esc(x.slug)+'" title="'+esc(catLabel(x.name))+'">'+esc(labelOf(x))+'</button>').join("")+'</div>':'')+
+  (megaGroups.length?'<p class="mega-hint">'+(en?"Choose a category (A–Z):":"Válassz kategóriát (ABC sorrendben):")+'</p><div class="mega-subs">'+megaGroups.map(g=>{
+   const head=g.head?'<button type="button" class="mega-group-head'+(g.head.slug===sel?' active':'')+'" data-mega-cat="'+esc(g.head.slug)+'" title="'+esc(catLabel(g.head.name))+'">'+esc(convSeg(g.mid))+'</button>':'<div class="mega-group-head">'+esc(convSeg(g.mid))+'</div>';
+   return '<div class="mega-group">'+head+g.subs.map(x=>'<button type="button" class="mega-sub'+(x.slug===sel?' active':'')+'" data-mega-cat="'+esc(x.slug)+'" title="'+esc(catLabel(x.name))+'">'+esc(subLabelOf(x))+'</button>').join("")+'</div>';
+  }).join("")+'</div>':'')+
   '<div class="mega-foot"><button type="button" data-mega-view="'+esc(group.main)+'">'+(en?"View category →":"Kategória megtekintése →")+'</button>'+
   '<button type="button" class="mega-all" data-mega-all>'+(en?"View all →":"Összes megtekintése →")+'</button></div></div>';
  panel.innerHTML=left+right;

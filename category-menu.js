@@ -82,6 +82,12 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
     + "@media(max-width:850px){.cat-mega-panel{left:12px;right:12px;transform:none;width:auto;grid-template-columns:150px minmax(0,1fr)}.cat-mega-left{padding:10px 6px}.cat-mega-main{padding:9px 8px;font-size:13px;gap:7px}.cat-mega-main svg{display:none}.cat-mega-right{padding:14px 14px 10px}.cat-mega-subs{columns:1}.cat-mega-sub{font-size:13.5px;padding:7px 8px}}"
     + "@media(max-width:640px){.cat-mega-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.cat-mega-left{display:flex;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;padding:10px;border-right:0;border-bottom:1px solid #edf1ee;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cat-mega-left::-webkit-scrollbar{display:none}.cat-mega-main{width:auto;flex:0 0 auto;min-height:44px;padding:9px 12px;white-space:nowrap}.cat-mega-main .cat-mega-count{margin-left:6px}.cat-mega-right{padding:14px 14px 10px}.cat-mega-sub{min-height:44px;padding:8px 9px;font-size:14px}.cat-mega-foot button{min-height:44px;padding:8px 0}}"
  + "@media(max-width:850px){.cat-mega-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.cat-mega-left{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;padding:10px;border-right:0;border-bottom:1px solid #edf1ee}.cat-mega-main{width:100%;min-width:0;min-height:44px;padding:8px 10px;white-space:normal;text-align:left;justify-content:flex-start;gap:6px;font-size:13.5px;line-height:1.25;box-sizing:border-box}.cat-mega-main>span:first-of-type{min-width:0;overflow-wrap:break-word}.cat-mega-main .cat-mega-count{margin-left:auto;flex:0 0 auto}.cat-mega-right{overflow-y:auto;min-height:0}}"
+    + ".cat-mega-group{break-inside:avoid;margin:0 0 10px}"
+    + ".cat-mega-group-head{display:flex;align-items:center;width:100%;border:0;background:transparent;padding:5px 9px;font:800 13.5px inherit;line-height:1.25;color:#176b3a;cursor:pointer;text-align:left;border-radius:11px}"
+    + "button.cat-mega-group-head:hover{background:#e9f5ec}"
+    + ".cat-mega-group-head.active{background:#eaf6ee}"
+    + ".cat-mega-group .cat-mega-sub{padding-left:22px}"
+    + "@media(max-width:850px){.cat-mega-group{margin-bottom:6px}.cat-mega-group-head{min-height:44px;padding:8px 9px;font-size:14.5px}.cat-mega-group .cat-mega-sub{padding-left:24px}}"
     + "@media(max-width:380px){.cat-mega-main{font-size:12.5px;padding:8px}}";
 
   function buildTree(cats) {
@@ -179,20 +185,27 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
       var group = tree.filter(function (g) { return g.main === activeMain; })[0] || tree[0];
       var subsWithParent = group.items.filter(function (x) { return catParts(x.name).length > 1; });
       var subsRaw = subsWithParent.length ? subsWithParent : group.items;
-      var shortOf = function (x) { return catParts(x.name).slice(-1)[0].trim(); };
-      var shortCounts = {};
+      /* Csoportosítás a középső szint szerint (Ádám, 2027-01-01):
+         a középső kategória fejléc (kattintva az egész ág termékeit
+         mutatja), alatta az alkategóriák. */
+      var subLabelOf = function (x) { return catParts(x.name).slice(2).map(conv).join(" \u203a "); };
+      var groupsMap = {};
       subsRaw.forEach(function (x) {
-        var k = shortOf(x).toLocaleLowerCase("hu");
-        shortCounts[k] = (shortCounts[k] || 0) + 1;
+        var parts = catParts(x.name);
+        var mid = parts[1] || parts[0] || "";
+        var key = mid.toLocaleLowerCase("hu");
+        if (!groupsMap[key]) groupsMap[key] = { mid: mid, head: null, subs: [] };
+        if (parts.length <= 2) groupsMap[key].head = x;
+        else groupsMap[key].subs.push(x);
       });
-      var labelOf = function (x) {
-        var p = catParts(x.name), last = p.slice(-1)[0].trim();
-        return shortCounts[last.toLocaleLowerCase("hu")] > 1 && p.length > 2
-          ? conv(last) + " (" + conv(p[p.length - 2].trim()).toLowerCase() + ")"
-          : conv(last);
-      };
-      var subs = subsRaw.slice().sort(function (a, b) {
-        return labelOf(a).localeCompare(labelOf(b), en ? "en" : "hu", { sensitivity: "base" });
+      var megaGroups = Object.keys(groupsMap).map(function (key) {
+        var g = groupsMap[key];
+        g.subs.sort(function (a, b) {
+          return subLabelOf(a).localeCompare(subLabelOf(b), en ? "en" : "hu", { sensitivity: "base" });
+        });
+        return g;
+      }).sort(function (a, b) {
+        return conv(a.mid).localeCompare(conv(b.mid), en ? "en" : "hu", { sensitivity: "base" });
       });
       var left = '<div class="cat-mega-left">' + tree.map(function (g) {
         return '<button type="button" class="cat-mega-main' + (g.main === group.main ? " active" : "")
@@ -202,11 +215,18 @@ const catEn=seg=>{const t=String(seg||"").trim();if(CAT_EN[t])return CAT_EN[t];i
           + "</span></button>";
       }).join("") + "</div>";
       var right = '<div class="cat-mega-right"><h3>' + esc(mainLabel(group.main)) + "</h3>"
-        + (subs.length
-          ? '<p class="cat-mega-hint">' + (en ? "Choose a subcategory (A–Z):" : "Válassz alkategóriát (ABC sorrendben):") + '</p><div class="cat-mega-subs">'
-            + subs.map(function (x) {
-                return '<button type="button" class="cat-mega-sub" data-cat-mega-cat="' + esc(x.slug)
-                  + '" title="' + esc(catParts(x.name).map(conv).join(" › ")) + '">' + esc(labelOf(x)) + "</button>";
+        + (megaGroups.length
+          ? '<p class="cat-mega-hint">' + (en ? "Choose a category (A–Z):" : "Válassz kategóriát (ABC sorrendben):") + '</p><div class="cat-mega-subs">'
+            + megaGroups.map(function (g) {
+                var head = g.head
+                  ? '<button type="button" class="cat-mega-group-head" data-cat-mega-cat="' + esc(g.head.slug)
+                    + '" title="' + esc(catParts(g.head.name).map(conv).join(" \u203a ")) + '">' + esc(conv(g.mid)) + "</button>"
+                  : '<div class="cat-mega-group-head">' + esc(conv(g.mid)) + "</div>";
+                return '<div class="cat-mega-group">' + head
+                  + g.subs.map(function (x) {
+                      return '<button type="button" class="cat-mega-sub" data-cat-mega-cat="' + esc(x.slug)
+                        + '" title="' + esc(catParts(x.name).map(conv).join(" \u203a ")) + '">' + esc(subLabelOf(x)) + "</button>";
+                    }).join("") + "</div>";
               }).join("") + "</div>"
           : "")
         + '<div class="cat-mega-foot"><button type="button" data-cat-mega-view="' + esc(group.main) + '">'

@@ -446,6 +446,15 @@ var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és g
   };
   function conv(seg){ return lang() === "en" ? catEn(seg) : catHuSeg(seg); }
   function catPathLabel(name){ return catParts(name).map(conv).join(" › "); }
+  function catPathKey(parts){ return parts.map(function(x){ return x.trim().toLocaleLowerCase("hu"); }).join(">"); }
+  var catPathMapCache = null;
+  function categoryByPath(){
+    if (!catPathMapCache) {
+      catPathMapCache = {};
+      categories.forEach(function(c){ catPathMapCache[catPathKey(catParts(c.name))] = c; });
+    }
+    return catPathMapCache;
+  }
   function categoryRecord(){
     if (!category || category.indexOf("main:") === 0) return null;
     return categories.find(function(c){ return c.slug === category; }) || null;
@@ -504,7 +513,13 @@ var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és g
       var main = category.slice(5);
       return (p.shop_categories || []).some(function(x){ return catMain(x.name) === main; });
     }
-    return (p.shop_categories || []).some(function(x){ return x.slug === category; });
+    /* Szülőkategória az alkategóriák termékeit is mutatja (Ádám, 2027-01-01) */
+    var rec = categoryRecord();
+    if (!rec) return (p.shop_categories || []).some(function(x){ return x.slug === category; });
+    var recKey = catPathKey(catParts(rec.name));
+    return (p.shop_categories || []).some(function(x){
+      return x.slug === category || catPathKey(catParts(x.name)).indexOf(recKey + ">") === 0;
+    });
   }
   function applyFilters(){
     var availOnly = document.getElementById("vomAvailOnly").checked;
@@ -565,13 +580,25 @@ var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és g
         .map(function(b){ return '<option value="' + esc(b) + '">' + esc(b) + " (" + brandCounts[b] + ")</option>"; }).join("");
     brandSel.value = brand;
     var catCounts = {}, catNames = {};
+    var byPath = categoryByPath();
     all.forEach(function(p){
       if (brand && p.brand !== brand) return;
+      var slugs = {};
       (p.shop_categories || []).forEach(function(x){
-        if (!x.slug) return;
         if (catMain(x.name).toLocaleUpperCase("hu") === "GYÁRTÓK") return;
-        catCounts[x.slug] = (catCounts[x.slug] || 0) + 1;
-        catNames[x.slug] = x.name;
+        if (x.slug) slugs[x.slug] = x.name;
+        /* Őskategóriák is számolnak: a darabszám az egész ágra szól,
+           és a szülőkategória akkor is választható, ha közvetlenül
+           nincs termék besorolva alá. */
+        var parts = catParts(x.name);
+        for (var i = 2; i < parts.length; i++) {
+          var anc = byPath[catPathKey(parts.slice(0, i))];
+          if (anc && anc.slug) slugs[anc.slug] = anc.name;
+        }
+      });
+      Object.keys(slugs).forEach(function(slug){
+        catCounts[slug] = (catCounts[slug] || 0) + 1;
+        catNames[slug] = slugs[slug];
       });
     });
     var catOptions = Object.keys(catCounts).map(function(slug){
@@ -702,4 +729,4 @@ var CAT_HU={"Anitoxidánsok":"Antioxidánsok","Gingko és Ginseng":"Ginkgo és g
   load();
 })();
 </script>
-<script src="./category-menu.js?v=fokategoria-racs-20270101"></script><script src="./brand-menu.js?v=fokategoria-racs-20270101"></script><script src="./chat.js?v=mobil-20270101"></script><script src="./stock-alert.js?v=mobil-20270101"></script></body></html>
+<script src="./category-menu.js?v=kategoria-csoport-20270101"></script><script src="./brand-menu.js?v=fokategoria-racs-20270101"></script><script src="./chat.js?v=mobil-20270101"></script><script src="./stock-alert.js?v=mobil-20270101"></script></body></html>
