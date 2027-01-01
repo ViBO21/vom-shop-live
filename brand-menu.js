@@ -27,18 +27,21 @@
     + ".brand-mega-head h3{margin:0;font-size:14px;font-weight:800;line-height:1.3;color:#176b3a}"
     + ".brand-mega-head p{margin:0;font-size:13px;font-weight:500;line-height:1.35;color:#66736a}"
     + ".brand-mega-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:18px}"
-    + ".brand-mega-item{display:flex;align-items:baseline;gap:7px;border:0;background:transparent;padding:5px 9px;font:500 14px inherit;line-height:1.35;color:#2c4636;cursor:pointer;text-align:left;border-radius:9px;white-space:nowrap;overflow:hidden}"
+    + ".brand-mega-item{display:flex;align-items:baseline;gap:7px;border:0;background:transparent;padding:5px 9px;font-family:inherit;font-size:14px;font-weight:500;line-height:1.35;color:#2c4636;cursor:pointer;text-align:left;border-radius:9px;white-space:nowrap;overflow:hidden}"
     + ".brand-mega-item span{overflow:hidden;text-overflow:ellipsis}"
     + ".brand-mega-item:hover,.brand-mega-item.active{background:#eaf6ee;color:#176b3a}"
     + ".brand-mega-item .brand-mega-count{margin-left:auto;font-size:12px;font-weight:600;color:#8aa291;flex:0 0 auto}"
     + ".brand-mega-foot{margin-top:12px;padding-top:12px;border-top:1px solid #e6eee8}"
-    + ".brand-mega-foot button{border:0;background:transparent;padding:4px 0;font:700 14px/1.3 inherit;color:#176b3a;cursor:pointer}"
+    + ".brand-mega-foot button{border:0;background:transparent;padding:4px 0;font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;color:#176b3a;cursor:pointer}"
     + ".brand-mega-empty{padding:18px 4px;font-size:14px;font-weight:500;line-height:1.35;color:#66736a}"
     + "@media(max-width:1180px){.brand-mega-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}"
     + "@media(max-width:980px){.brand-mega-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}"
     + "@media(max-width:850px){.brand-mega-panel{left:12px;right:12px;transform:none;width:auto;padding:16px}.brand-mega-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}.brand-mega-item{font-size:14px;padding:8px 9px}}"
     + "@media(max-width:640px){.brand-mega-panel{padding:14px}.brand-mega-item{min-height:44px;white-space:normal;overflow:visible;align-items:center}.brand-mega-item span{overflow:visible;text-overflow:clip;min-width:0;overflow-wrap:anywhere}.brand-mega-foot button{min-height:44px;padding:8px 0}}"
-    + "@media(max-width:380px){.brand-mega-head h3,.brand-mega-item,.brand-mega-foot button{font-size:13px}.brand-mega-head p{font-size:12.5px}}";
+    + "@media(max-width:380px){.brand-mega-head h3,.brand-mega-item,.brand-mega-foot button{font-size:13px}.brand-mega-head p{font-size:12.5px}}"
+    + ".brand-mega-head h3,.brand-mega-item,.brand-mega-foot button{font-family:inherit!important;font-size:14px!important;line-height:1.3!important}"
+    + ".brand-mega-head h3{font-weight:800!important;color:#176b3a}.brand-mega-item{font-weight:500!important}.brand-mega-foot button{font-weight:700!important}"
+    + "@media(max-width:380px){.brand-mega-head h3,.brand-mega-item,.brand-mega-foot button{font-size:13px!important}}";
 
   function loadBrands() {
     try {

@@ -775,7 +775,7 @@ footer.vom-footer{margin:44px 0 8px;padding:0;border-radius:22px;overflow:hidden
 <style>
 /* Mega menu csoportok a középső szint szerint (Ádám, 2027-01-01) */
 .mega-group{break-inside:avoid;margin:0 0 10px}
-.mega-group-head{display:flex;align-items:center;width:100%;border:0;background:transparent;padding:5px 9px;font:800 13.5px inherit;line-height:1.25;color:#176b3a;cursor:pointer;text-align:left;border-radius:11px}
+.mega-group-head{display:flex;align-items:center;width:100%;border:0;background:transparent;padding:5px 9px;font-family:inherit;font-size:14px;font-weight:800;line-height:1.25;color:#176b3a;cursor:pointer;text-align:left;border-radius:11px}
 button.mega-group-head:hover{background:#e9f5ec}
 .mega-group-head.active{background:#eaf6ee}
 .mega-group .mega-sub{padding-left:22px}
@@ -850,7 +850,7 @@ button.mega-group-head:hover{background:#e9f5ec}
 .fp-card .fp-img{display:block}
 .fp-name a{color:inherit;text-decoration:none}
 .fp-name a:hover{text-decoration:underline}
-.fp-add{margin-top:8px;background:#176b3a;color:#fff;border:0;border-radius:12px;min-height:44px;font:800 14px inherit;cursor:pointer}
+.fp-add{margin-top:8px;background:#176b3a;color:#fff;border:0;border-radius:12px;min-height:44px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .fp-add:hover{background:#12572f}
 .fp-add.vom-added{background:#2e9e5b}
 @media(max-width:1020px){.benefit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.featured-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1053,7 +1053,7 @@ html{scroll-padding-top:calc(var(--vom-sticky-header-h) + 12px)!important}
 #megaMenu.mega-menu{position:fixed;top:clamp(8px,var(--mega-top,168px),calc(100dvh - 180px));left:50%;transform:translateX(-50%);width:min(1320px,calc(100vw - 32px));max-height:calc(100dvh - var(--mega-top,168px) - 16px);display:grid;grid-template-columns:258px minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#fff;border:1px solid #e3eae4;border-radius:20px;box-shadow:0 28px 60px rgba(16,46,32,.22);z-index:1200;overflow:hidden;text-align:left}
 #megaMenu.mega-menu[hidden]{display:none!important}
 #megaMenu .mega-left{padding:14px 10px;border-right:1px solid #edf1ee;overflow-y:auto;min-height:0}
-#megaMenu .mega-main{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:14px;padding:10px 12px;font:700 14px/1.3 inherit;color:#24382b;cursor:pointer;text-align:left;box-sizing:border-box}
+#megaMenu .mega-main{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:14px;padding:10px 12px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;color:#24382b;cursor:pointer;text-align:left;box-sizing:border-box}
 #megaMenu .mega-main svg{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:#5b7a66;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #megaMenu .mega-main:hover{background:#f2f7f3}
 #megaMenu .mega-main.active{background:#eaf6ee;color:#176b3a}
@@ -1063,20 +1063,20 @@ html{scroll-padding-top:calc(var(--vom-sticky-header-h) + 12px)!important}
 #megaMenu .mega-right h3{margin:0 0 2px;font-size:14px;font-weight:800;line-height:1.3;color:#176b3a}
 #megaMenu .mega-right .mega-hint{margin:0 0 10px;font-size:13px;font-weight:500;line-height:1.35;color:#7d8f83}
 #megaMenu .mega-group{break-inside:avoid;margin:0 0 10px}
-#megaMenu .mega-group-head{display:flex;align-items:center;width:100%;border:0;background:transparent;padding:4px 9px;font:800 14px/1.3 inherit;color:#176b3a;cursor:pointer;text-align:left;border-radius:11px;box-sizing:border-box}
+#megaMenu .mega-group-head{display:flex;align-items:center;width:100%;border:0;background:transparent;padding:4px 9px;font-family:inherit;font-size:14px;font-weight:800;line-height:1.3;color:#176b3a;cursor:pointer;text-align:left;border-radius:11px;box-sizing:border-box}
 #megaMenu button.mega-group-head:hover{background:#e9f5ec}
 #megaMenu .mega-group-head.active{background:#eaf6ee}
-#megaMenu .mega-sub{display:flex;align-items:center;gap:8px;width:100%;break-inside:avoid;border:0;background:transparent;padding:4px 9px;margin-bottom:1px;font:500 14px/1.35 inherit;color:#2c4636;cursor:pointer;text-align:left;border-radius:11px;box-sizing:border-box}
+#megaMenu .mega-sub{display:flex;align-items:center;gap:8px;width:100%;break-inside:avoid;border:0;background:transparent;padding:4px 9px;margin-bottom:1px;font-family:inherit;font-size:14px;font-weight:500;line-height:1.35;color:#2c4636;cursor:pointer;text-align:left;border-radius:11px;box-sizing:border-box}
 #megaMenu .mega-group .mega-sub{padding-left:22px}
 #megaMenu .mega-sub::before{content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#b9d3c0}
 #megaMenu .mega-sub:hover{background:#e9f5ec;color:#12572f;text-decoration:none}
 #megaMenu .mega-sub:hover::before{background:#176b3a}
 #megaMenu .mega-sub.active{background:#eaf6ee;color:#176b3a;font-weight:700}
 #megaMenu .mega-foot{display:flex;gap:28px;flex-wrap:wrap;margin-top:12px;padding:12px 0 2px;border-top:1px solid #e6eee8}
-#megaMenu .mega-foot button{border:0;background:transparent;padding:4px 0;font:700 14px/1.3 inherit;color:#176b3a;cursor:pointer}
+#megaMenu .mega-foot button{border:0;background:transparent;padding:4px 0;font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;color:#176b3a;cursor:pointer}
 #megaMenu .mega-foot button:hover{text-decoration:underline}
 #megaMenu .mega-foot .mega-all{color:#33513e}
-#megaMenu .mega-empty{grid-column:1/-1;padding:26px 30px;font:600 14px/1.35 inherit;color:#6b7d70}
+#megaMenu .mega-empty{grid-column:1/-1;padding:26px 30px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;color:#6b7d70}
 @media(min-width:851px) and (max-height:760px){
  #megaMenu .mega-main,#megaMenu .mega-right h3,#megaMenu .mega-group-head,#megaMenu .mega-sub,#megaMenu .mega-foot button{font-size:13.5px}
  #megaMenu .mega-main{padding:8px 12px}
@@ -1103,6 +1103,15 @@ html{scroll-padding-top:calc(var(--vom-sticky-header-h) + 12px)!important}
  #megaMenu .mega-main{padding:8px}
  #megaMenu .mega-right .mega-hint{font-size:12.5px}
 }
+</style><style id="vom-mega-tipografia2-20270101">/* Mega menu: valoban egységes betűméret (Ádám, 2027-01-01) */
+#megaMenu .mega-main,#megaMenu .mega-right h3,#megaMenu .mega-group-head,#megaMenu .mega-sub,#megaMenu .mega-foot button{font-family:inherit!important;font-size:14px!important;line-height:1.3!important}
+#megaMenu .mega-main{font-weight:700!important}
+#megaMenu .mega-right h3,#megaMenu .mega-group-head{font-weight:800!important;color:#176b3a}
+#megaMenu .mega-sub{font-weight:500!important}
+#megaMenu .mega-sub.active{font-weight:700!important}
+#megaMenu .mega-foot button{font-weight:700!important}
+@media(min-width:851px) and (max-height:760px){#megaMenu .mega-main,#megaMenu .mega-right h3,#megaMenu .mega-group-head,#megaMenu .mega-sub,#megaMenu .mega-foot button{font-size:13.5px!important}}
+@media(max-width:380px){#megaMenu .mega-main,#megaMenu .mega-right h3,#megaMenu .mega-group-head,#megaMenu .mega-sub,#megaMenu .mega-foot button{font-size:13px!important}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="utility-bar"><a href="#termekek">Termékeink</a><a href="#termekek">Akciós ajánlatok</a><a href="#rateInfo">Árinformáció</a><a href="./kapcsolat.html">Kapcsolat</a></div><div class="masthead"><a class="brand vom-brand" href="./shop.html" aria-label="VOM – Elérhető egészség"><img src="./logo.svg" alt="VOM – Elérhető egészség"></a><form class="header-search" role="search" autocomplete="off" data-form-type="other" onsubmit="return false"><input id="headerSearch" name="vom-search-query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Keresés: termék, márka…" aria-label="Keresés terméknév vagy márka alapján"><span class="search-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span><div id="searchSuggestions" class="search-suggestions" hidden role="listbox" aria-label="Keresési javaslatok"></div></form><div class="account-actions"><a class="header-action" href="./kedvencek.html" aria-label="Kedvencek"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5-8.2 10-8.2 10s-8.2-5-8.2-10A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.2 2.4Z"/></svg><span class="action-label">Kedvencek</span></a><button class="header-action" id="authButton" type="button"><svg class="header-user-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.2-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg><span class="action-label">Bejelentkezés</span></button><a class="header-action cart-header-action" href="#cart" aria-label="Kosár"><svg class="header-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/></svg><span class="action-label">Kosár</span><span id="headerCartCount" class="header-cart-count">0</span></a></div></div><nav class="shop-menu-row" aria-label="Főmenü"><div class="mega-wrap" id="megaWrap"><button type="button" class="mega-btn" id="megaBtn" aria-haspopup="true" aria-expanded="false" aria-controls="megaMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span>Termékek</span><svg class="mega-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="mega-menu" id="megaMenu" hidden role="menu" aria-label="Termékkategóriák"></div></div><button type="button" class="shop-menu-item" data-menu-scroll="brandStrip">Márkák</button><a class="shop-menu-item" href="./ujdonsagok.html">Újdonságok</a><a class="shop-menu-item" href="./blog.html">Blog</a><a class="shop-menu-item" href="./ajandekkartya.html">Ajándékkártya</a><a class="shop-menu-item" href="./kapcsolat.html">Kapcsolat</a></nav></header>
@@ -2599,7 +2608,7 @@ body.cart-open header.top{display:none!important}
  show(1);
 })();
 </script>
-<script src="./account.js?v=mobil-20270101"></script><script src="./oauth.js?v=fiok-aloldal-20261231"></script><script src="./stock-alert.js?v=mobil-20270101"></script><script src="./abandoned-cart.js?v=elhagyott-kosar-20261229"></script><script src="./order-tracking.js?v=rendeleskovetes-20261229"></script><script src="./gift-cards.js?v=mobil-20270101"></script><script src="./subscriptions.js?v=mobil-20270101"></script><script src="./analytics.js?v=analytics-20261229"></script><script>/* vom-subpage-hash: menu links from subpages */(function(){var h=location.hash;if(h==="#ujdonsagok"){if(window.clearNavFilters){clearNavFilters();activeGoal="";var catEl=document.getElementById("category"),brandEl=document.getElementById("brand");if(catEl)catEl.value="";if(brandEl)brandEl.value="";if(window.renderCategoryChips)renderCategoryChips();}var sortEl=document.getElementById("sort");if(sortEl){sortEl.value="newest";sortEl.dispatchEvent(new Event("change",{bubbles:true}));}setTimeout(function(){if(window.scrollToProductList)scrollToProductList();else{var t=document.getElementById("termekek");if(t)t.scrollIntoView({behavior:"smooth"})}},600);}else if(h==="#rendeleskovetes"){setTimeout(function(){if(window.__vomOpenOrderTracking)window.__vomOpenOrderTracking();},400);}})();</script><script src="./brand-menu.js?v=mega-tipografia-20270101"></script><script>/* Mega menük váltása: az előző azonnal bezáródik, nincs átfedés (Ádám, 2026-12-31) */
+<script src="./account.js?v=mobil-20270101"></script><script src="./oauth.js?v=fiok-aloldal-20261231"></script><script src="./stock-alert.js?v=mobil-20270101"></script><script src="./abandoned-cart.js?v=elhagyott-kosar-20261229"></script><script src="./order-tracking.js?v=rendeleskovetes-20261229"></script><script src="./gift-cards.js?v=mobil-20270101"></script><script src="./subscriptions.js?v=mobil-20270101"></script><script src="./analytics.js?v=analytics-20261229"></script><script>/* vom-subpage-hash: menu links from subpages */(function(){var h=location.hash;if(h==="#ujdonsagok"){if(window.clearNavFilters){clearNavFilters();activeGoal="";var catEl=document.getElementById("category"),brandEl=document.getElementById("brand");if(catEl)catEl.value="";if(brandEl)brandEl.value="";if(window.renderCategoryChips)renderCategoryChips();}var sortEl=document.getElementById("sort");if(sortEl){sortEl.value="newest";sortEl.dispatchEvent(new Event("change",{bubbles:true}));}setTimeout(function(){if(window.scrollToProductList)scrollToProductList();else{var t=document.getElementById("termekek");if(t)t.scrollIntoView({behavior:"smooth"})}},600);}else if(h==="#rendeleskovetes"){setTimeout(function(){if(window.__vomOpenOrderTracking)window.__vomOpenOrderTracking();},400);}})();</script><script src="./brand-menu.js?v=mega-tipografia2-20270101"></script><script>/* Mega menük váltása: az előző azonnal bezáródik, nincs átfedés (Ádám, 2026-12-31) */
 (()=>{const catWrap=document.getElementById("megaWrap"),catBtn=document.getElementById("megaBtn"),catPanel=document.getElementById("megaMenu"),brandWrap=document.querySelector(".brand-mega-wrap"),brandBtn=document.querySelector(".brand-mega-btn"),brandPanel=document.getElementById("brandMegaMenu");if(!catWrap||!catBtn||!catPanel||!brandWrap||!brandBtn||!brandPanel||typeof setMegaOpen!=="function")return;let syncing=false;function closeBrand(){if(syncing||brandPanel.hidden)return;syncing=true;document.dispatchEvent(new CustomEvent("vom-close-brand-menu"));syncing=false}function closeCat(){if(syncing||catPanel.hidden)return;syncing=true;setMegaOpen(false);syncing=false}brandBtn.addEventListener("click",()=>{if(!brandPanel.hidden)closeCat()});catBtn.addEventListener("click",()=>{if(!catPanel.hidden)closeBrand()});new MutationObserver(()=>{if(!brandPanel.hidden)closeCat()}).observe(brandPanel,{attributes:true,attributeFilter:["hidden"]});new MutationObserver(()=>{if(!catPanel.hidden)closeBrand()}).observe(catPanel,{attributes:true,attributeFilter:["hidden"]})})();</script><style id="vom-frontend-20261231-chat">
 /* Chatgomb dinamikus offset: compare-dock / cookie-banner fole kerul (JS allitja a valtozot) */
 :root{--vom-chat-bottom:22px}
